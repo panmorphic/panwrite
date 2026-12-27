@@ -1,0 +1,55 @@
+schema: panwrite.target/v1
+id: doe-sbir-sttr-phase-1
+title: DOE SBIR/STTR Phase I, pitch
+kind: grant-proposal
+checked: 2026-12-27
+deadline: none open. The Fall 2026 pitch window closed on 16 December 2026, 14:00 Eastern
+sources:
+  - https://www.energy.gov/technologycommercialization/sbirsttr-applicant-resources-0
+  - https://www.energy.gov/technologycommercialization/articles/energy-department-announces-fall-2026-sbirsttr-phase-i-topics
+fields:
+  company: ""
+
+notes:
+  - "DOE now asks for a pitch first, up to three per company and round. Only invited teams see the form for the full application."
+  - "DOE publishes no length limits for the pitch and none for the full application outside its Application Hub. Copy them from the Hub into this file: max_characters or max_pages at each part."
+  - "Register early in SAM.gov and the SBA company registry; both can take weeks."
+
+documents:
+  - id: pitch
+    title: Phase I pitch
+    form: true
+    parts:
+      - id: technology
+        title: Technical Promise
+        guide: The innovation, the topic it answers, what must be proven, and the evidence you have.
+        ask:
+          - Which DOE topic does this answer, and what is new in your solution?
+          - What do you prove in Phase I, and which number decides?
+      - id: market
+        title: Commercial Potential
+        guide: Customer, value, competition, path to market.
+        ask:
+          - Who buys it first, and why from you?
+      - id: team
+        title: Qualified Team
+        guide: Who does the work, with which partner laboratory or university.
+        ask:
+          - Who leads, and which national laboratory or university works with you?
+      - id: mission
+        title: Mission Fit
+        guide: What this changes for the DOE mission named in the topic.
+        ask:
+          - What gets better for energy, security or science if this works?
+
+review:
+  reader: a DOE program manager who reads many pitches and invites few
+  criteria:
+    - Is the technology promising and more than an increment?
+    - Is there a commercial path?
+    - Can this team do it?
+    - Does it fit the topic and the DOE mission?
+
+attachments:
+  - SAM.gov and SBA company registry registrations
+  - Letters of support, for the full application only
