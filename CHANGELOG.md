@@ -15,7 +15,7 @@ PanWrite now makes the finished files, knows the rules of the call you write for
 - **Targets.** `target.yaml` holds the rules of a call or venue. Shipped: ERC Consolidator 2027, NSF SBIR/STTR Phase I, DOE SBIR/STTR Phase I, DOE Genesis Mission Phase II, investor pitch with one-pager, business plan, research paper.
 - **Your points stay yours.** `discuss-section` keeps your points in your words, the plan names the points each paragraph rests on, and `panwrite-tool facts` lists every number, name and quotation that appears in nothing you supplied. No section is planned or drafted before you have said what it must say, and only your acceptance completes one.
 - **Confidential projects.** With `privacy.confidential` on, only the models you list may read the project, and no search, web page or network command runs until you have seen its exact words.
-- **References.** `bib-verify` asks the public indexes, through PanCite, whether each cited work exists as written and whether it was retracted.
+- **References.** `bib-verify` asks the public indexes, through PanCite, whether each cited work exists as written and whether it was retracted. It needs PanCite 0.6.0, which the plugin now declares.
 - **Word edits.** `apply-edits` reads a colleague's Word file back: tracked changes, comments, and changes made without tracking.
 
 ### Changed
