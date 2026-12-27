@@ -11,6 +11,13 @@ sources:
   - https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/guidance/information-for-applicants_he-erc-stg-cog_en.pdf
   - https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/wp-call/2027/wp_horizon-erc-2027_en.pdf
   - https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/experts/guide-for-peer-reviewers_he-erc-stg-cog_en.pdf
+  # What panels say and what funded texts do, used in `works`, `fails` and `interview` below:
+  - "Leptin (ERC President), changes to the evaluation, Sept 2025: https://erc.europa.eu/system/files/2025-09/Changes_to_ERC_evaluation_procedures_background_rationale.pdf"
+  - "ERC staff on writing a proposal, 2025: https://erc.europa.eu/system/files/2025-09/How_to_write_your_proposal.pdf"
+  - "Panel members of the 2026 Consolidator call (Valverde, Soto-Faraco), Nov 2026: https://www.youtube.com/watch?v=SVyEKKl7-Rs"
+  - "Panel chairs and members (Garcon, Klovins, Jurkowlaniec), Oct 2026: https://www.youtube.com/watch?v=FTO_gv5EUlo"
+  - "Austrian contact point, notes of July 2026: https://www.i-med.ac.at/forschung-forschungsfoerderung/media/FFG_Notes_AdG_2026_vJul26_2.pdf"
+  - "Fifteen funded proposals read for this file, most of them under examples; all in the older form"
 
 # Printed on every page and on the cover. Fill these in.
 fields:
@@ -31,6 +38,10 @@ notes:
   - "You choose the panel. A second panel must be explained in B1. You may name up to three people who must not review the proposal."
   - "A new application is barred in 2027 after a C at Step 1 in 2025, or a B or C at Step 1 of a Starting or Consolidator call in 2026 (Work Programme 2027, resubmission table)."
   - "Panels at Step 2 may recommend a lower budget. The interview follows Step 2 reading; the panel sets its format and tells you in the invitation."
+  - "About one in ten was funded in 2026: 309 of 3 060, with nearly the same rate in all three domains."
+  - "Three panel members read a proposal at Step 1. It is certain to be discussed only when at least one of them marks the project above 3.5, so one reader must be won over; three polite ones are not enough."
+  - "Sources disagree whether feasibility counts at Step 1. The ERC says it is not judged there; several panel members say they look. Part I therefore shows a convincing approach in a few sentences and leaves the detail to Part II."
+  - "Sources disagree whether first results belong in Part I. Put there the one that removes the first doubt; the rest goes to Part II."
   - "Maximum EUR 2 000 000 for 60 months, plus up to EUR 1 000 000 additional funding with a justification."
 
 documents:
@@ -44,22 +55,46 @@ documents:
       - id: summary
         title: Proposal summary
         max_characters: 2000
-        guide: Objectives and how they will be reached, readable at a glance. Plain text without formulae and without confidential information. Must be identical to the abstract in the online form.
+        guide: Objectives and how they will be reached, readable at a glance. Most of the panel may read only this before the discussion. Plain text without formulae and without confidential information. Must be identical to the abstract in the online form.
         ask:
           - In one sentence, what will we know at the end that nobody knows today?
           - What are the two or three objectives, and how will you reach them?
+        works:
+          - Somebody from another field can repeat the idea after one reading.
+          - The objectives stand here in the same words as in Part I.
+        fails:
+          - Half of it describes why the field matters, and the idea comes last.
       - id: part-i
         title: Part I of the Scientific Proposal
         max_pages: 5
         references: after
-        guide: Everything the Step 1 panel needs, for generalists. Current state of knowledge, the question and objectives, the overall approach. What changes in the field if this works.
+        guide: An argument for generalists, complete in itself. The state of knowledge, the question, the objectives, the overall approach, and what the field will think differently afterwards. The approach must be scientifically convincing; its technical detail belongs in Part II. Where the method is the idea, it belongs here.
         ask:
           - What is the question, and why has nobody answered it yet?
-          - What did you see, or what can you do, that makes it answerable now?
           - What do most people in your field believe that you think is wrong or incomplete?
           - What would change in the field if you are right? And if you are wrong?
           - Which are your objectives, and what is the riskiest one?
-          - Which of your own results show that this can work?
+          - What does the field look at today, and what will you look at instead?
+          - Which sentence in the textbooks would have to change?
+          - What did you see, or what can only you do or reach, that makes it answerable now?
+          - What will a skeptical colleague doubt first, and which result of yours removes that doubt?
+          - If you had half the money, what would you keep?
+        works:
+          - Opens with one concrete thing. A scene, a striking number, or the observation that started the idea.
+          - Gives earlier work its credit and then names the gap in one sentence.
+          - Puts one precise unresolved question at the centre, not the whole problem.
+          - States three to six objectives, each beginning with a verb, worded the same in the summary and in Part II.
+          - Names the scientific gamble plainly, and says what is learned if it fails.
+          - Uses one own result to remove the reader's first doubt.
+          - Limits the scope openly and gives the reason.
+          - Closes on what changes in the field. In the sciences two to eight figures carry part of the argument; in the humanities and social sciences often none or one.
+        fails:
+          - An idea without a strategy, so that nobody can judge whether it can work.
+          - The next step of known work, or a gap that matters only because nobody filled it.
+          - Too much at once, several projects under one roof, a long list of experiments. The complaint in all three rejections that were read.
+          - Praise of itself (ground-breaking, unique, highly ambitious). That judgement is the reader's.
+          - New coined words, and terms a neighbouring field does not know.
+          - A promise that Part II does not keep.
       - id: cv
         title: Curriculum vitae and Track Record
         max_pages: 4
@@ -68,6 +103,13 @@ documents:
           - Which outputs, at most ten, show best that you can do this project? What was your role in each?
           - Which recognition by peers do you want named?
           - Are there career breaks or an unusual path the panel should know about?
+        works:
+          - Says for each output what it opened, what the PI did in it, and how the new project goes beyond it.
+          - Shows work done without the former supervisors.
+          - Gives breaks and detours as facts, in one line each.
+        fails:
+          - A list without explanation.
+          - Impact factors, citation counts of journals and the names of famous institutions.
   - id: b2
     title: Part B2
     page: {size: A4, top: 1.5cm, bottom: 1.5cm, left: 2cm, right: 2cm}
@@ -78,12 +120,26 @@ documents:
         title: Part II of the Scientific Proposal
         max_pages: 7
         references: after
-        guide: Implementation in detail. Research methodology, work plan, risk assessment and mitigation, background that Part I left out. No budget table.
+        no_repeat_of: b1/part-i
+        guide: The project in detail, for specialists, and still readable for the panel. Research methodology, work plan, risk assessment and mitigation, background that Part I left out. It is read together with Part I and must not repeat it. No detailed budget; what it says must agree with the Resources section in the online form.
         ask:
           - For each objective, which method, on which data or system, and how will you know it worked?
           - What is the order of the work, and who does what?
           - What is most likely to fail, how early will you see it, and what do you do then?
           - Why are the team and the time the right size?
+          - How will you know that a package has succeeded? A number, an event, a decision.
+          - Which package still stands when another one fails?
+        works:
+          - Recalls the question in one or two sentences, and then goes to work.
+          - Follows the objectives of Part I in the same order and words. Each package has its aim, the method and the reason for this method, who does it, how success is recognised, and what happens if it fails.
+          - Tests the riskiest step early.
+          - Ties every person in the team to work that needs them.
+        fails:
+          - A technical annex. Methods follow each other and nobody says why these.
+          - A programme too broad for its plan. One report says that half of it would have been sufficient.
+          - Milestones without a test for success.
+          - A discipline the project needs and nobody in it masters, or the central work given away to partners.
+          - A team larger than the work.
       - id: funding-id
         title: "Appendix: All current grants and on-going and submitted grant applications of the PI (Funding ID)"
         guide: Two tables, current grants and pending applications, each with title, source, amount in euros, period, role and relation to this proposal. Write "No funding" or "None" where that is so.
@@ -118,6 +174,31 @@ review:
     - Journal impact factors
     - Results of earlier evaluations, age, nationality, gender
     - Ethics, which is checked after the scientific evaluation
+
+# Interview after Step 2, online, about 30 minutes in all with 3 to 10 minutes for your talk. Each panel sets its own form.
+# Panel members describe it as the place where the ranking changes.
+interview:
+  format: The invitation sets the minutes and the number of slides; both differ from panel to panel. The lead reviewer asks first, then the other readers, and the points of the remote referees are put to you. Short answers leave room for more questions.
+  questions:
+    - Why now, and why has nobody done it before?
+    - What exactly is new against your doctoral and postdoctoral work?
+    - Which step is the most critical, and what do you do if it fails?
+    - Who are your competitors, and what do they lack?
+    - How independent are you of your former supervisors?
+    - Could you do it with fewer people or less money, and what would you drop?
+    - What happened in the field since you submitted?
+    - Which is the weakness you know best yourself?
+
+# Funded proposals you can read in full. All use the older form, with a five-page synopsis close to today's Part I.
+examples:
+  - "Ethics in Action, Consolidator 2025, humanities. Shifts what is studied, treats a null result as a finding: https://zenodo.org/records/25532509"
+  - "MACHINE VISION, Consolidator 2017, humanities. Opens on an everyday object: https://doi.org/10.5281/zenodo.8006711"
+  - "DECRESIM, Consolidator 2014, chemistry and physics, with its evaluation report. Good risk table: https://www.uv.es/gaita/pdf/ERC_CoG_2014_B1_20-05.pdf and https://www.uv.es/gaita/pdf/ESR-PE5_647301.pdf"
+  - "FreeCo, Starting 2011, engineering. The rejected and the funded version with both reports; the best lesson for Part II: https://figshare.com/articles/journal_contribution/My_successful_ERC_Starting_Grant_Proposal/7110767"
+  - "PACE, Advanced 2012, computer science: http://pace-erc.eu/assets/PACE-Synopsis.pdf"
+  - "AMORE, Starting 2016, computational linguistics. Joins two schools that each solve half: https://gboleda.github.io/proposals/B1-AMORE-ERC_StG_2016-def.pdf"
+  - "UTHC, Advanced 2019, economics. Begins with the question: https://perso.uclouvain.be/david.delacroix/erc/UCL_delaCroix_UTHC_AdG_2019_B1.pdf"
+  - "Connecting Horizons, submitted to the 2026 call in the new form, not known to be funded. For the structure only: https://zenodo.org/records/18645584"
 
 # What you upload yourself, outside PanWrite.
 attachments:

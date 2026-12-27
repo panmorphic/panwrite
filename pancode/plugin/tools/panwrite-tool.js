@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 
 const COMMANDS = [
-  { command: 'target', usage: 'target [<id or file>] [--use]', about: 'Rules of a call or venue: list the shipped ones, show one, or copy it into the project as target.yaml with --use. Without an id in a project: show its target.yaml.', options: ['use'], effects: ['filesystem.read', 'filesystem.write'] },
+  { command: 'target', usage: 'target [<id or file>] [--part=<document>/<part>] [--use]', about: 'Rules of a call or venue: list the shipped ones, show one, or copy it into the project as target.yaml with --use. Without an id in a project: show its target.yaml. With --part: one part with its document and its readers.', options: ['part', 'use'], effects: ['filesystem.read', 'filesystem.write'] },
   { command: 'render', usage: 'render [<file.md> ...] [--to=pdf,docx,pptx,latex,txt] [--document=<id>] [--target=<file>] [--title=<text>] [--author=<text>] [--bib=<file>] [--engine=latex|web] [--out=<folder>]', about: 'Make the files a reader gets from the project\'s sections (or from the named files) and check each PDF against the target.', options: ['to', 'document', 'target', 'title', 'author', 'bib', 'engine', 'out'], effects: ['filesystem.read', 'filesystem.write'] },
   { command: 'check', usage: 'check <file.pdf> [--document=<id>] [--target=<file>]', about: 'Check any PDF, also one made in Word, against the target: pages per part, margins, fonts, links, open marks.', options: ['document', 'target'], effects: ['filesystem.read'] },
   { command: 'print', usage: 'print <page.html>', about: 'Print an HTML page such as a poster to PDF at its own @page size.', options: [], effects: ['filesystem.read', 'filesystem.write'] },
@@ -122,6 +122,7 @@ const RUN = {
       if (!name) throw new Refusal('name the target to use');
       return { copied_to: path.join(root, targets.FILE), ...shown(targets, targets.use(name, root)) };
     }
+    if (flags.has('part')) return partOf(shown(targets, name ? targets.read(targets.shipped().some((entry) => entry.id === name) ? targets.pathOf(name) : file(name)) : targetOf(flags)), text(flags, 'part', true));
     if (!name) {
       const own = targets.ofProject(root);
       return own ? shown(targets, own) : { shipped: targets.shipped(), own: 'Any other call or venue: copy a shipped file to target.yaml and change it to the rules in the call document.' };
@@ -209,6 +210,15 @@ function shown(targets, target) {
       parts: document.parts.map((part) => ({ ...part, outline_part: `${document.id}/${part.id}`, ...(part.max_pages && !document.form ? { about_words: part.max_pages * targets.wordsPerPage(document) } : {}) }))
     }))
   };
+}
+
+/** What somebody who works on one part needs of the target. */
+function partOf({ id, title, documents, review }, name) {
+  const [document, part] = documents.flatMap((entry) => entry.parts.map((item) => [entry, item])).find(([, item]) => item.outline_part === name) ?? [];
+  if (!part) throw new Refusal(`no part ${name}; use one of ${documents.flatMap((entry) => entry.parts.map((item) => item.outline_part)).join(', ')}`);
+  const { parts, page, ...rules } = document;
+  const readers = (review?.readers ?? []).filter((reader) => !reader.reads || reader.reads.includes(document.id));
+  return { target: id, title, document: { ...rules, paper: page.size }, other_parts: parts.filter((item) => item !== part).map((item) => item.title), part, readers, ...(review?.not_judged ? { not_judged: review.not_judged } : {}) };
 }
 
 // In a project its author marked confidential, no words leave the machine that the author has not read.

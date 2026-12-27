@@ -381,6 +381,11 @@ function renderOne(context, document, formats) {
   const report = checker.check({
     document, pdf, texts: Object.fromEntries(texts.map(([id, value]) => [id, document.form ? fs.readFileSync(value, 'utf8').trim() : value])), run, missingProgram: program('pdftohtml') ? null : PROGRAMS.pdftohtml.install
   });
+  for (const part of document.parts.filter((entry) => entry.no_repeat_of)) {
+    const said = plainWords(textOf(context, part.no_repeat_of));
+    const again = textOf(context, `${document.id}/${part.id}`).split(/(?<=[.!?])\s+/u).filter((sentence) => plainWords(sentence).split(' ').length > 7 && said.includes(plainWords(sentence)));
+    if (again.length) report.findings.push({ severity: 'warning', what: `${part.title} repeats ${again.length} sentence${again.length === 1 ? '' : 's'} of ${part.no_repeat_of}, which its readers already have: "${again[0].trim().slice(0, 120)}"` });
+  }
   for (const name of missing) report.findings.unshift({ severity: 'error', what: `not written yet: ${name}` });
   for (const key of context.unresolved) report.findings.unshift({ severity: 'error', what: `cited but in no bibliography: ${key}` });
   for (const line of new Set(context.problems)) report.findings.push({ severity: line.startsWith(VENUE_ERROR) || /Could not|not found/u.test(line) ? 'error' : 'warning', what: line });
@@ -399,6 +404,9 @@ function convert(name, file) {
   const result = name === 'pandoc' ? run(name, ['--to=plain', '--wrap=none', file]) : run(name, ['-q', file, '-']);
   return result.status === 0 ? String(result.stdout) : null;
 }
+
+const textOf = (context, name) => context.sections.filter((section) => section.part === name).map((section) => section.text ?? '').join('\n');
+const plainWords = (text) => text.toLowerCase().replace(/\[[^\]]*@[^\]]*\]|[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/gu, ' ').trim();
 
 // Plain text of the parts that have a limit in characters or words.
 function partTexts(context, document) {

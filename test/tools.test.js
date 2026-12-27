@@ -37,6 +37,7 @@ test('every shipped target loads, says when it was checked, and gives each writt
     assert.match(String(checked), /^\d{4}-\d{2}-\d{2}$/, id);
     const target = targets.read(targets.pathOf(id));
     for (const document of target.documents) assert.ok(document.parts.length > 0, `${id}/${document.id}`);
+    assert.ok(target.review.readers.every((reader) => reader.who && reader.criteria.length > 0), id);
   }
   assert.throws(() => targets.resolve({ schema: 'panwrite.target/v1', documents: [{ id: 'a', parts: [{ id: 'x', title: 'X', max_page: 3 }] }] }, 't'), /unknown key: max_page/);
 });
@@ -107,11 +108,13 @@ const project = (target, sections) => ({
 
 test('sections become Word and LaTeX files, and the check names what is missing', { skip: !has('pandoc') && 'pandoc is not installed' }, (t) => {
   const [part] = targets.read(targets.pathOf('erc-2027-cog')).documents.find((entry) => entry.id === 'b2').parts;
-  const root = folder(t, project('erc-2027-cog', [['plan', part.title, `b2/${part.id}`, 'We build on clocks [@lamport1978] and @ghost2020. The team has [TEAM SIZE NEEDED].']]));
+  const again = 'Nobody can say which failures a given machine will survive.';
+  const root = folder(t, project('erc-2027-cog', [['idea', 'Idea', 'b1/part-i', again], ['plan', part.title, `b2/${part.id}`, 'We build on clocks [@lamport1978] and @ghost2020. The team has [TEAM SIZE NEEDED]. ' + again]]));
   const { documents: [made] } = tool(root, 'render', '--document=b2', '--to=docx,latex');
   assert.deepEqual(made.failed, []);
   assert.ok(made.files.some((file) => file.endsWith('.docx')) && made.files.some((file) => file.endsWith('main.tex')), JSON.stringify(made.files));
   assert.ok(made.findings.some((finding) => /ghost2020/.test(finding.what)), JSON.stringify(made.findings));
+  assert.ok(made.findings.some((finding) => /repeats 1 sentence of b1\/part-i/.test(finding.what)), JSON.stringify(made.findings));
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'deliverables/b2/check.json'), 'utf8')).schema, 'panwrite.check/v1');
 });
 

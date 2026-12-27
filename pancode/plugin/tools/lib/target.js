@@ -15,12 +15,12 @@ const SLIDE = [720, 405];
 const UNIT = { pt: 1, in: 72, cm: 72 / 2.54, mm: 72 / 25.4 };
 
 const KEYS = {
-  target: ['schema', 'id', 'title', 'kind', 'checked', 'deadline', 'sources', 'fields', 'notes', 'documents', 'review', 'attachments', 'brand'],
+  target: ['schema', 'id', 'title', 'kind', 'checked', 'deadline', 'sources', 'fields', 'notes', 'documents', 'review', 'interview', 'examples', 'attachments', 'brand'],
   document: ['id', 'title', 'form', 'slides', 'template', 'page', 'text', 'header', 'cover', 'cover_page', 'title_block', 'max_pages', 'min_pages', 'counts', 'urls', 'references', 'citation_style', 'latex', 'engine', 'parts'],
   page: ['size', 'top', 'bottom', 'left', 'right', 'numbers'],
   text: ['font', 'allowed', 'size', 'min_size'],
-  part: ['id', 'title', 'max_pages', 'suggested_pages', 'max_characters', 'max_words', 'references', 'guide', 'ask'],
-  review: ['scale', 'readers', 'not_judged', 'weaknesses'],
+  part: ['id', 'title', 'max_pages', 'suggested_pages', 'max_characters', 'max_words', 'references', 'no_repeat_of', 'guide', 'ask', 'works', 'fails'],
+  review: ['scale', 'readers', 'not_judged'],
   reader: ['id', 'who', 'reads', 'criteria'],
   latex: ['class', 'options', 'bibliography_style'],
   brand: ['accent', 'second', 'font']

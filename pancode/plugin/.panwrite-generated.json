@@ -19,7 +19,7 @@
     },
     {
       "path": "dev.pancode/agents/panwrite-section-planner.md",
-      "sha256": "a3cd0ed9a8a8eef41421432c987dc3bf595ca97ce919a0807ad49c9f720fcc02"
+      "sha256": "3331f866d27fe8ba46ac21a2619005665934935384ecf79ce5928bf50bd7dfdb"
     },
     {
       "path": "dev.pancode/agents/panwrite-section-reviewer.md",
@@ -55,7 +55,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/audit-milestone.md",
-      "sha256": "9848ac785ecaf2f94330dea64b30afc3a88233f372762410def93ee6dbff314c"
+      "sha256": "ebd591822ea57cdc57dada73915ab96b466ce54ccaf5b157637be4a6339132f2"
     },
     {
       "path": "dev.pancode/prompts/panwrite/check-refs.md",
@@ -79,11 +79,11 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/create-slides.md",
-      "sha256": "a7ed6a387d41619b276e8a2920b629108c79fb941f1436a22a629f35acec95cb"
+      "sha256": "8a81c58666deed329a8175b9b51ab96924e02b6030d92e1a7c75b64583333739"
     },
     {
       "path": "dev.pancode/prompts/panwrite/discuss-section.md",
-      "sha256": "d48e0b3b0d5c8132fe8aa5bdbb8f0854f02374e3455fe98b2b4d2776a8d1f538"
+      "sha256": "260e2f19d06eb1813c4171ea5ccf81aeb4dc3609e541c4ce89f5526f6648ecdb"
     },
     {
       "path": "dev.pancode/prompts/panwrite/execute-outline.md",
@@ -115,7 +115,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/new-paper.md",
-      "sha256": "742d1f70ba526ef680ac1cd604c58fff82a82fbd1373c0f98ef13fb47df1e081"
+      "sha256": "b0eee1a0065e42c1960e8a74fba06d2689a80cb334f75f52f8c4e62a4a81d902"
     },
     {
       "path": "dev.pancode/prompts/panwrite/pause-writing.md",
@@ -131,7 +131,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/plan-section.md",
-      "sha256": "70e35a805d9df1ce1a9b951ad59293bf9801c3c4c559cff5674af66f990b7524"
+      "sha256": "3d760ed615b7f8a6c82010f038c1832d0c16d29547735796b1714dbf90c45f15"
     },
     {
       "path": "dev.pancode/prompts/panwrite/polish-prose.md",
@@ -159,7 +159,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/review-section.md",
-      "sha256": "1b62038e768703ad5e88c47c8be242ca0485d45e0db1f177faa508443c942352"
+      "sha256": "c0855a189c0264f6244ac45561dee53e89c54dbbbe2ebbfe2805972b026b61aa"
     },
     {
       "path": "dev.pancode/prompts/panwrite/settings.md",
@@ -303,7 +303,7 @@
     },
     {
       "path": "skills/panwrite/references/audit-milestone.md",
-      "sha256": "cb1bbf52cca733a41707ef36c639e0f0d54a144ea3a99f47cb22a71c768338ad"
+      "sha256": "2090ed6b60a8b67aa33b79764f4a5887347baf5e62ea99de3dd01eb287e5622e"
     },
     {
       "path": "skills/panwrite/references/check-refs.md",
@@ -327,11 +327,11 @@
     },
     {
       "path": "skills/panwrite/references/create-slides.md",
-      "sha256": "3de3817241d112e21344acbe8a98b3813523fad0358e6d10fbcb3b6cacb37e8f"
+      "sha256": "90d3e25689933296eb3a95b8e984c560b32d217592a816ae4db3c0b06a85507d"
     },
     {
       "path": "skills/panwrite/references/discuss-section.md",
-      "sha256": "0cc4607c65399dc1474a0a9401a37be9423e9d739454a602e9efb36402eb1aef"
+      "sha256": "475add73f383e7fdeca2282eef5caad13386d67dabb7893334bc88c83f076954"
     },
     {
       "path": "skills/panwrite/references/execute-outline.md",
@@ -363,7 +363,7 @@
     },
     {
       "path": "skills/panwrite/references/new-paper.md",
-      "sha256": "d9daac371869c5801531e462988136cb872feb2b7c5d8ade8451cc8b7af7409a"
+      "sha256": "b4ebd09ec87e33a9ffa9663bf7988027198e222734f2fc25e57ceb8b150844b2"
     },
     {
       "path": "skills/panwrite/references/pause-writing.md",
@@ -379,7 +379,7 @@
     },
     {
       "path": "skills/panwrite/references/plan-section.md",
-      "sha256": "38c96b423f3d73d7341ef4043e68ea0f1515fb5a46d6da4f522b16f22859b273"
+      "sha256": "9d0b90783ba2fce10f1560cce69d5183d03164e2c55ca62e2fd7500b12423965"
     },
     {
       "path": "skills/panwrite/references/polish-prose.md",
@@ -407,7 +407,7 @@
     },
     {
       "path": "skills/panwrite/references/review-section.md",
-      "sha256": "341fd5284ed542fac4a55e83a8a8f5606e19aeb622507e33d3350874ba6c5cec"
+      "sha256": "d0d7f8daa70f0cdcf1c2c9e55c71bbe02c30c024604d9f9c7c1a6c499f0f1973"
     },
     {
       "path": "skills/panwrite/references/roles/coherence-checker.md",
@@ -427,7 +427,7 @@
     },
     {
       "path": "skills/panwrite/references/roles/section-planner.md",
-      "sha256": "c131c268df78ad83664a55f5157b46b8bb820c1b92cc5f2f59bb66cf94a3da4a"
+      "sha256": "30004eb154d4b7f4660d9f79f4fe1d6837ea73c095dd490eaef937cd9eb2ee6a"
     },
     {
       "path": "skills/panwrite/references/roles/section-reviewer.md",
@@ -479,7 +479,7 @@
     },
     {
       "path": "targets/erc-2027-cog.yaml",
-      "sha256": "29fbc6c6ae0c4a5ac6ac96a72436c74dae8e61fa9fc38fdc9cd018dcea4865a0"
+      "sha256": "841803a0856bfbe21f9921ea0e82a0900ccc50d3524811203119074bceba3833"
     },
     {
       "path": "targets/investor-pitch.yaml",
@@ -527,7 +527,7 @@
     },
     {
       "path": "tools/lib/document.js",
-      "sha256": "771847a12edb47ff5e4914366c9093bb2f9417db008e5d6fe99dcd807de26258"
+      "sha256": "9e71ab25aa187c8b74d0331f24ca1f31ea4efe548147aa424e811244e7102b67"
     },
     {
       "path": "tools/lib/facts.js",
@@ -551,7 +551,7 @@
     },
     {
       "path": "tools/lib/target.js",
-      "sha256": "79e8042d1ef95d5f0df3c49b78f8a47d0c0b3aedf67d2dc3b745e4f7b8b7b9d2"
+      "sha256": "c136d7620c592de844eba9961848623038ae0d970024eaac3248321d04646345"
     },
     {
       "path": "tools/lib/yaml.js",
@@ -563,7 +563,7 @@
     },
     {
       "path": "tools/panwrite-tool.js",
-      "sha256": "10e27c8af6f3ea6910deddc7722d72796ef9e594178ae65714ba9756875dbb01"
+      "sha256": "cc839ac1c6e9efe3eeb2486cdd9ab254a09d7a419580b0b01f228e000798b7f2"
     }
   ]
 }
