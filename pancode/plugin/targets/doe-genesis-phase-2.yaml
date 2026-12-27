@@ -1,0 +1,137 @@
+schema: panwrite.target/v1
+id: doe-genesis-phase-2
+title: DOE Genesis Mission, Phase II (DE-FOA-0003612, amendment 000004)
+kind: grant-proposal
+checked: 2026-12-27
+deadline: told to each Phase I team with a "Go"; the call itself ends 30 September 2027, 23:59 Eastern
+sources:
+  - https://science.osti.gov/-/media/grants/pdf/foas/2026/DE-FOA-0003612-000004.pdf
+fields:
+  lead_institution: ""
+  address: ""
+  pi_name: ""
+  pi_contact: ""
+  admin_contact: ""
+  focus_area: ""
+
+notes:
+  - "In FY27 only teams whose FY26 Phase I award received a Go may apply. All other applications are declined."
+  - "One application from a lead institution with the partners as subawards. Collaborative applications are not allowed."
+  - "DOE calls the narrative the intellectual work of the proposed researchers, says a machine-generated one may be misconduct, and requires you to disclose AI tools unless they only edited your own draft."
+  - "Phase II is planned at 3 to 5 times the Phase I award per year, for 3 years."
+  - "Title page, narrative and all appendices go into one PDF, made with Print to PDF, without form fields, signatures or portfolios."
+
+documents:
+  - id: abstract
+    title: Project Summary/Abstract
+    page: {size: Letter, top: 1in, bottom: 1in, left: 1in, right: 1in}
+    text: {font: Times New Roman, size: 11, min_size: 11}
+    cover: ["Application stage: Phase II", "{pi_name}, {lead_institution}"]
+    parts:
+      - id: abstract
+        title: Project Summary
+        max_pages: 1
+        guide: For the public. The vision for the science or energy work, and how and why AI improves the workflow. Nothing proprietary.
+        ask:
+          - What will be possible after this project, and what does AI make better in it?
+  - id: narrative
+    title: Project Narrative
+    page: {size: Letter, top: 1in, bottom: 1in, left: 1in, right: 1in}
+    text: {font: Times New Roman, size: 11, min_size: 11}
+    cover:
+      - "Lead applicant: {lead_institution}, {address}"
+      - "Lead PI: {pi_name}, {pi_contact}"
+      - "Administrative contact: {admin_contact}"
+      - "RFA number: DE-FOA-0003612"
+      - "Application stage: Phase II"
+      - "Primary challenge and focus area: {focus_area}"
+    cover_page: true
+    max_pages: 22
+    counts: [background, objectives, methods, preliminary-results, timeline, data-models, metrics, management]
+    urls: false
+    parts:
+      - id: background
+        title: Background/Introduction
+        suggested_pages: [2, 2]
+        guide: Importance and relevance, the aspect of the challenge you solve, other efforts in the field, what is new. The Buy America statement belongs in the first two pages.
+        ask:
+          - Which part of the challenge do you solve, and why does it matter to DOE?
+          - What do others do, and what is new here?
+          - Does the project build or repair public infrastructure in the United States?
+      - id: objectives
+        title: Project Objectives
+        suggested_pages: [2, 2]
+        guide: Specific objectives, how they fit the focus area and lead to an AI advantage.
+        ask:
+          - What are the objectives, and which number says each is reached?
+      - id: methods
+        title: Proposed Research and Methods
+        suggested_pages: [5, 5]
+        guide: A 36-month plan with activities and methods, the responsible person and budget per activity, and how the team adapts.
+        ask:
+          - What are the activities, who leads each, and what does each cost?
+          - Which existing project do you build on, and how is this different?
+      - id: preliminary-results
+        title: Preliminary Results
+        suggested_pages: [4, 4]
+        guide: Results from Phase I that show the AI advantage in numbers, and where they come from.
+        ask:
+          - What did Phase I show, against which baseline, with which numbers?
+      - id: timeline
+        title: Timeline and Milestones
+        suggested_pages: [1, 1]
+        guide: Activities, yearly milestones that can be measured, deliverables per year.
+        ask:
+          - What is delivered in each year?
+      - id: data-models
+        title: Data Sources, Models, Scaling, and Generalization
+        suggested_pages: [2, 2]
+        guide: Data and your access to it, models and frameworks, how the method extends to other data and uses. Computing goes into Appendix 2.
+        ask:
+          - Which data and models do you use, and do you have access today?
+      - id: metrics
+        title: Performance Metrics
+        suggested_pages: [4, 4]
+        guide: Metrics and benchmarks against non-AI baselines, uncertainty, robustness, reproducibility.
+        ask:
+          - How do you show the AI advantage so that a statistician agrees?
+      - id: management
+        title: Management Plan
+        suggested_pages: [2, 2]
+        guide: Organization with a diagram, roles, oversight, how and when parts are changed or stopped, sharing and workforce development.
+        ask:
+          - Who decides what, and when do you stop an activity?
+      - id: references
+        title: "Appendix 1: Bibliography & References Cited"
+        references: here
+      - id: facilities
+        title: "Appendix 2: Facilities & Other Resources"
+        guide: Per institution one page, two with six or more key people. Computing needs and allocations.
+        ask:
+          - Which facilities and computing does each partner bring or need?
+      - id: equipment
+        title: "Appendix 3: Equipment"
+        guide: Per institution at most one page.
+        ask:
+          - Which major equipment is used, and where does it stand?
+      - id: data-plan
+        title: "Appendix 4: Data Management and Sharing Plan"
+        max_pages: 4
+        guide: FAIR data, software and models, open licences with SPDX identifiers and reasons for exceptions, good practice in scientific software.
+        ask:
+          - What do you share, where, under which licence, and what can you not share?
+
+review:
+  reader: a DOE merit reviewer, federal or external, expert in the focus area
+  criteria:
+    - "Scientific and technical merit and impact: How original is the work, how well does it reach an AI advantage, and what does it change?"
+    - "Approach, methods and feasibility: Is the method sound and detailed, are risks met with real mitigation, is the timeline realistic?"
+    - "Team, resources and management: Does the team cover all disciplines with clear roles, and does it have the data and the computing?"
+    - "Commercialization, for applied work only: Is there a credible path to use in industry?"
+    - Is the budget reasonable for the scope?
+
+attachments:
+  - Phase II application template (Excel) for key people, partners, budget and computing, Field 12
+  - Biographical sketches and current and pending support, on the Senior/Key Person form
+  - Budgets and budget justification of the lead and each subaward
+  - SF-424 forms in Grants.gov

@@ -1,5 +1,9 @@
 {
-  "schema": "panwrite.pancode-write-guard/v4",
+  "schema": "panwrite.pancode-write-guard/v5",
+  "paperWriters": [
+    "panwrite-prose-polisher",
+    "panwrite-section-writer"
+  ],
   "actions": {
     "add-todo": {
       "agents": [],
@@ -19,34 +23,56 @@
       "produces": []
     },
     "analyze-bib": {
-      "agents": [
-        "panwrite-citation-expert"
-      ],
+      "agents": [],
       "produces": [
         {
           "uri": "project://sources/{source}",
           "mode": "create"
         },
         {
+          "uri": "project://evidence/{evidence}",
+          "mode": "create"
+        },
+        {
+          "uri": "project://validations/{validation}",
+          "mode": "create"
+        },
+        {
           "uri": "project://sources/{source}",
           "mode": "update"
         },
         {
           "uri": "project://evidence/{evidence}",
+          "mode": "update"
+        }
+      ]
+    },
+    "apply-edits": {
+      "agents": [],
+      "produces": [
+        {
+          "uri": "project://checkpoints/{checkpoint}",
           "mode": "create"
         },
         {
-          "uri": "project://evidence/{evidence}",
+          "uri": "project://paper/{artifact}",
           "mode": "update"
         },
         {
-          "uri": "project://validations/{validation}",
-          "mode": "create"
+          "uri": "project://sections/{section}",
+          "mode": "update"
+        },
+        {
+          "uri": "project://state",
+          "mode": "update"
         }
       ]
     },
     "audit-milestone": {
-      "agents": [],
+      "agents": [
+        "panwrite-coherence-checker",
+        "panwrite-section-reviewer"
+      ],
       "produces": [
         {
           "uri": "project://validations/{validation}",
@@ -55,9 +81,7 @@
       ]
     },
     "check-refs": {
-      "agents": [
-        "panwrite-citation-formatter"
-      ],
+      "agents": [],
       "produces": [
         {
           "uri": "project://deliverables/bibliography/{artifact}",
@@ -90,16 +114,16 @@
           "mode": "create"
         },
         {
-          "uri": "project://checkpoints/{checkpoint}",
-          "mode": "update"
-        },
-        {
           "uri": "project://archives/checkpoints/{checkpoint}",
           "mode": "create"
         },
         {
           "uri": "project://archives/recovery/{artifact}",
           "mode": "create"
+        },
+        {
+          "uri": "project://checkpoints/{checkpoint}",
+          "mode": "update"
         },
         {
           "uri": "project://manifest",
@@ -112,17 +136,19 @@
       ]
     },
     "create-outline": {
-      "agents": [
-        "panwrite-outliner"
-      ],
+      "agents": [],
       "produces": [
-        {
-          "uri": "project://structure/outline",
-          "mode": "update"
-        },
         {
           "uri": "project://sections/{section}",
           "mode": "create"
+        },
+        {
+          "uri": "project://validations/{validation}",
+          "mode": "create"
+        },
+        {
+          "uri": "project://structure/outline",
+          "mode": "update"
         },
         {
           "uri": "project://decisions",
@@ -131,10 +157,6 @@
         {
           "uri": "project://state",
           "mode": "update"
-        },
-        {
-          "uri": "project://validations/{validation}",
-          "mode": "create"
         }
       ]
     },
@@ -144,6 +166,10 @@
         {
           "uri": "project://deliverables/poster/{artifact}",
           "mode": "create"
+        },
+        {
+          "uri": "project://deliverables/poster/{artifact}",
+          "mode": "update"
         }
       ]
     },
@@ -153,6 +179,10 @@
         {
           "uri": "project://deliverables/slides/{artifact}",
           "mode": "create"
+        },
+        {
+          "uri": "project://deliverables/slides/{artifact}",
+          "mode": "update"
         }
       ]
     },
@@ -164,12 +194,12 @@
           "mode": "create"
         },
         {
-          "uri": "project://sections/{section}/context",
-          "mode": "update"
-        },
-        {
           "uri": "project://checkpoints/{checkpoint}",
           "mode": "create"
+        },
+        {
+          "uri": "project://sections/{section}/context",
+          "mode": "update"
         },
         {
           "uri": "project://sections/{section}",
@@ -192,20 +222,24 @@
           "mode": "create"
         },
         {
+          "uri": "project://sections/{section}/summary",
+          "mode": "create"
+        },
+        {
+          "uri": "project://checkpoints/{checkpoint}",
+          "mode": "create"
+        },
+        {
+          "uri": "project://validations/{validation}",
+          "mode": "create"
+        },
+        {
           "uri": "project://paper/{artifact}",
           "mode": "update"
         },
         {
           "uri": "project://sections/{section}/summary",
-          "mode": "create"
-        },
-        {
-          "uri": "project://sections/{section}/summary",
           "mode": "update"
-        },
-        {
-          "uri": "project://checkpoints/{checkpoint}",
-          "mode": "create"
         },
         {
           "uri": "project://checkpoints/{checkpoint}",
@@ -220,10 +254,6 @@
           "mode": "update"
         },
         {
-          "uri": "project://validations/{validation}",
-          "mode": "create"
-        },
-        {
           "uri": "project://manifest",
           "mode": "update"
         }
@@ -233,11 +263,15 @@
       "agents": [],
       "produces": [
         {
-          "uri": "project://deliverables/latex/{artifact}",
+          "uri": "project://deliverables/{kind}/{artifact}",
           "mode": "create"
         },
         {
-          "uri": "project://deliverables/latex/{artifact}",
+          "uri": "project://deliverables/{kind}/{artifact}",
+          "mode": "update"
+        },
+        {
+          "uri": "project://target",
           "mode": "update"
         },
         {
@@ -254,12 +288,12 @@
       "agents": [],
       "produces": [
         {
-          "uri": "project://structure/outline",
-          "mode": "update"
-        },
-        {
           "uri": "project://sections/{section}",
           "mode": "create"
+        },
+        {
+          "uri": "project://structure/outline",
+          "mode": "update"
         },
         {
           "uri": "project://state",
@@ -270,6 +304,27 @@
     "list-assumptions": {
       "agents": [],
       "produces": []
+    },
+    "make-document": {
+      "agents": [],
+      "produces": [
+        {
+          "uri": "project://deliverables/{kind}/{artifact}",
+          "mode": "create"
+        },
+        {
+          "uri": "project://deliverables/{kind}/{artifact}",
+          "mode": "update"
+        },
+        {
+          "uri": "project://target",
+          "mode": "update"
+        },
+        {
+          "uri": "project://manifest",
+          "mode": "update"
+        }
+      ]
     },
     "map-project": {
       "agents": [],
@@ -322,6 +377,10 @@
         {
           "uri": "project://structure/outline",
           "mode": "create"
+        },
+        {
+          "uri": "project://target",
+          "mode": "create"
         }
       ]
     },
@@ -333,12 +392,12 @@
           "mode": "create"
         },
         {
-          "uri": "project://sections/{section}/handoff",
-          "mode": "update"
-        },
-        {
           "uri": "project://checkpoints/{checkpoint}",
           "mode": "create"
+        },
+        {
+          "uri": "project://sections/{section}/handoff",
+          "mode": "update"
         },
         {
           "uri": "project://sections/{section}",
@@ -418,12 +477,12 @@
       ],
       "produces": [
         {
-          "uri": "project://paper/{artifact}",
-          "mode": "update"
-        },
-        {
           "uri": "project://validations/{validation}",
           "mode": "create"
+        },
+        {
+          "uri": "project://paper/{artifact}",
+          "mode": "update"
         },
         {
           "uri": "project://sections/{section}",
@@ -440,9 +499,7 @@
       "produces": []
     },
     "quick": {
-      "agents": [
-        "panwrite-section-writer"
-      ],
+      "agents": [],
       "produces": [
         {
           "uri": "project://paper/{artifact}",
@@ -450,6 +507,19 @@
         },
         {
           "uri": "project://sections/{section}",
+          "mode": "update"
+        },
+        {
+          "uri": "project://state",
+          "mode": "update"
+        }
+      ]
+    },
+    "remove-section": {
+      "agents": [],
+      "produces": [
+        {
+          "uri": "project://structure/outline",
           "mode": "update"
         },
         {
@@ -468,20 +538,20 @@
           "mode": "create"
         },
         {
+          "uri": "project://evidence/{evidence}",
+          "mode": "create"
+        },
+        {
+          "uri": "project://sections/{section}/research",
+          "mode": "create"
+        },
+        {
           "uri": "project://sources/{source}",
           "mode": "update"
         },
         {
           "uri": "project://evidence/{evidence}",
-          "mode": "create"
-        },
-        {
-          "uri": "project://evidence/{evidence}",
           "mode": "update"
-        },
-        {
-          "uri": "project://sections/{section}/research",
-          "mode": "create"
         },
         {
           "uri": "project://sections/{section}/research",
@@ -538,8 +608,8 @@
       "agents": [],
       "produces": [
         {
-          "uri": "project://archives/{archive}/{artifact}",
-          "mode": "archive"
+          "uri": "project://validations/{validation}",
+          "mode": "create"
         },
         {
           "uri": "project://manifest",
@@ -550,8 +620,8 @@
           "mode": "update"
         },
         {
-          "uri": "project://validations/{validation}",
-          "mode": "create"
+          "uri": "project://archives/{archive}/{artifact}",
+          "mode": "archive"
         }
       ]
     },
@@ -563,12 +633,12 @@
           "mode": "create"
         },
         {
-          "uri": "project://validations/{validation}",
-          "mode": "update"
-        },
-        {
           "uri": "project://checkpoints/{checkpoint}",
           "mode": "create"
+        },
+        {
+          "uri": "project://validations/{validation}",
+          "mode": "update"
         },
         {
           "uri": "project://sections/{section}",
@@ -582,12 +652,23 @@
     },
     "write-section": {
       "agents": [
-        "panwrite-argument-verifier",
         "panwrite-section-writer"
       ],
       "produces": [
         {
           "uri": "project://paper/{artifact}",
+          "mode": "create"
+        },
+        {
+          "uri": "project://sections/{section}/summary",
+          "mode": "create"
+        },
+        {
+          "uri": "project://validations/{validation}",
+          "mode": "create"
+        },
+        {
+          "uri": "project://checkpoints/{checkpoint}",
           "mode": "create"
         },
         {
@@ -600,19 +681,7 @@
         },
         {
           "uri": "project://sections/{section}/summary",
-          "mode": "create"
-        },
-        {
-          "uri": "project://sections/{section}/summary",
           "mode": "update"
-        },
-        {
-          "uri": "project://validations/{validation}",
-          "mode": "create"
-        },
-        {
-          "uri": "project://checkpoints/{checkpoint}",
-          "mode": "create"
         },
         {
           "uri": "project://sections/{section}",
@@ -624,9 +693,5 @@
         }
       ]
     }
-  },
-  "paperWriters": [
-    "panwrite-prose-polisher",
-    "panwrite-section-writer"
-  ]
+  }
 }

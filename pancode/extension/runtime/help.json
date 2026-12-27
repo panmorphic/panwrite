@@ -1,81 +1,209 @@
 {
-  "schema": "panwrite.pancode-help/v1",
+  "schema": "panwrite.pancode-help/v2",
   "groups": [
     {
-      "title": "Start a project",
+      "title": "Start",
       "actions": [
-        "create-outline",
-        "map-project",
-        "new-paper"
+        {
+          "id": "new-paper",
+          "takes": "",
+          "description": "Start a document with the author. Picks the rules of the call or venue, interviews, and creates the project."
+        },
+        {
+          "id": "map-project",
+          "takes": "",
+          "description": "Find the drafts, notes, data, figures and references that already exist and list them in the project."
+        },
+        {
+          "id": "create-outline",
+          "takes": "",
+          "description": "Build the outline with the author. Sections, what each must achieve, claims, order and word budgets."
+        }
       ]
     },
     {
-      "title": "Research the literature",
+      "title": "Plan",
       "actions": [
-        "analyze-bib",
-        "check-refs",
-        "research-gap"
+        {
+          "id": "discuss-section",
+          "takes": "<section>",
+          "description": "Interview the author about one section and keep the answers in the author's own words."
+        },
+        {
+          "id": "research-gap",
+          "takes": "<section>",
+          "description": "Find and check the literature or facts a section needs, and record what each source really supports."
+        },
+        {
+          "id": "plan-section",
+          "takes": "<section>",
+          "description": "Turn the author's points and the evidence into a writing plan for one section, have it checked, and get it approved."
+        },
+        {
+          "id": "list-assumptions",
+          "takes": "<section>",
+          "description": "List what is being assumed about a section, before anything is written. Changes no file."
+        },
+        {
+          "id": "insert-section",
+          "takes": "[what you want]",
+          "description": "Add a section to the outline without disturbing the others."
+        },
+        {
+          "id": "remove-section",
+          "takes": "<section>",
+          "description": "Take an unwritten section out of the outline. Its files stay on disk."
+        }
       ]
     },
     {
-      "title": "Plan a section",
+      "title": "Write",
       "actions": [
-        "discuss-section",
-        "insert-section",
-        "list-assumptions",
-        "plan-revision",
-        "plan-section",
-        "remove-section"
+        {
+          "id": "write-section",
+          "takes": "<section>",
+          "description": "Write one section from its approved plan, the author's points and checked evidence."
+        },
+        {
+          "id": "execute-outline",
+          "takes": "",
+          "description": "Write all sections whose plans are approved, in the order their dependencies allow, and check that they fit together."
+        },
+        {
+          "id": "quick",
+          "takes": "[what you want]",
+          "description": "Make one small, clear change to the text."
+        },
+        {
+          "id": "polish-prose",
+          "takes": "<section or file>",
+          "description": "Make a text clearer and tighter in the author's voice without changing what it says."
+        }
       ]
     },
     {
-      "title": "Write a section",
+      "title": "Check",
       "actions": [
-        "execute-outline",
-        "quick",
-        "write-section"
+        {
+          "id": "review-section",
+          "takes": "<section>",
+          "description": "Have one section read by an independent, critical reader who judges it by the call's or venue's criteria."
+        },
+        {
+          "id": "plan-revision",
+          "takes": "<section>",
+          "description": "Turn review findings into a bounded plan for revising one section."
+        },
+        {
+          "id": "verify-work",
+          "takes": "<section>",
+          "description": "Check a section against its plan and ask the author to accept it."
+        },
+        {
+          "id": "audit-milestone",
+          "takes": "",
+          "description": "Judge the complete document as its reader will. Completeness, limits, coherence, evidence and the criteria of the call."
+        },
+        {
+          "id": "plan-milestone-gaps",
+          "takes": "",
+          "description": "Turn the findings on the whole document into fix plans, section by section."
+        },
+        {
+          "id": "check-refs",
+          "takes": "",
+          "description": "Find citations without a source, sources never cited, doubled entries and wrong details. Changes no manuscript and no bibliography."
+        },
+        {
+          "id": "analyze-bib",
+          "takes": "[what you want]",
+          "description": "Show what a bibliography covers. Which sources carry which claims, what is missing, what is doubled."
+        }
       ]
     },
     {
-      "title": "Review the manuscript",
+      "title": "Deliver",
       "actions": [
-        "audit-milestone",
-        "plan-milestone-gaps",
-        "polish-prose",
-        "review-section",
-        "verify-work"
+        {
+          "id": "make-document",
+          "takes": "[what you want]",
+          "description": "Make the PDF, Word, PowerPoint, LaTeX or form texts from the written sections and check them against the call's rules."
+        },
+        {
+          "id": "apply-edits",
+          "takes": "<file>",
+          "description": "Bring a colleague's changes and comments from a returned Word file back into the text."
+        },
+        {
+          "id": "create-slides",
+          "takes": "[what you want]",
+          "description": "Turn a written document into a talk as a PowerPoint file with speaker notes."
+        },
+        {
+          "id": "create-poster",
+          "takes": "[what you want]",
+          "description": "Turn a written document into a printed poster as a PDF."
+        },
+        {
+          "id": "export-latex",
+          "takes": "",
+          "description": "Make an editable LaTeX project in the class of the venue, with figures and bibliography, and compile it."
+        },
+        {
+          "id": "submit-milestone",
+          "takes": "<name>",
+          "description": "Keep an exact, unchangeable copy of the project as it was sent."
+        }
       ]
     },
     {
-      "title": "Manage the project",
+      "title": "Manage",
       "actions": [
-        "add-todo",
-        "advance",
-        "check-todos",
-        "checkpoint",
-        "pause-writing",
-        "progress",
-        "resume-writing",
-        "settings"
-      ]
-    },
-    {
-      "title": "Deliver the research",
-      "actions": [
-        "create-poster",
-        "create-slides",
-        "export-latex",
-        "submit-milestone"
-      ]
-    },
-    {
-      "title": "Product operations",
-      "actions": [
-        "contribute",
-        "help",
-        "report-bug",
-        "request-feature",
-        "update"
+        {
+          "id": "progress",
+          "takes": "",
+          "description": "Say what is done, what is open and what to do next. Changes no file."
+        },
+        {
+          "id": "advance",
+          "takes": "",
+          "description": "Run the next steps one after the other and stop when only the author can decide."
+        },
+        {
+          "id": "check-todos",
+          "takes": "",
+          "description": "Go through the open questions and tasks one by one."
+        },
+        {
+          "id": "add-todo",
+          "takes": "[what you want]",
+          "description": "Write down a task or question for later without interrupting the work."
+        },
+        {
+          "id": "pause-writing",
+          "takes": "",
+          "description": "Leave a note so that the next session can go on without guessing."
+        },
+        {
+          "id": "resume-writing",
+          "takes": "",
+          "description": "Pick up the work where the last session left it."
+        },
+        {
+          "id": "checkpoint",
+          "takes": "[what you want]",
+          "description": "Save the project as it is now, list saved versions, or restore one."
+        },
+        {
+          "id": "settings",
+          "takes": "[what you want]",
+          "description": "Show and change how PanWrite works in this project."
+        },
+        {
+          "id": "help",
+          "takes": "",
+          "description": "Show what PanWrite can do and which action does it."
+        }
       ]
     }
   ]

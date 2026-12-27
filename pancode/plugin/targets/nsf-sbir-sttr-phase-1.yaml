@@ -1,0 +1,133 @@
+schema: panwrite.target/v1
+id: nsf-sbir-sttr-phase-1
+title: NSF SBIR/STTR Phase I (NSF 26-510), pitch and full proposal
+kind: grant-proposal
+checked: 2026-12-27
+deadline: 4 March 2027, 17:00 your local time (next one 7 July 2027)
+sources:
+  - https://www.nsf.gov/funding/opportunities/small-business-innovation-research-small-business-technology/nsf26-510/solicitation
+  - https://seedfund.nsf.gov/solicitation-project-description/
+  - https://seedfund.nsf.gov/apply/project-pitch-information/
+  - https://www.nsf.gov/policies/pappg/24-1/ch-2-proposal-preparation
+fields:
+  company: ""
+
+notes:
+  - "A full proposal needs an NSF invitation, which you get with the Project Pitch. It is valid for the next two deadlines."
+  - "A company may send two pitches in 12 months and three in total for one technology."
+  - "Up to $305,000 for 6 to 18 months, fee and TABA included. The PI needs one calendar month per six months of work."
+  - "Research.gov numbers the pages itself; the files carry no page numbers."
+  - "NSF holds you responsible for accuracy and authenticity, also of text written with AI help."
+  - "Business development, market research and incremental engineering are not fundable under Phase I."
+
+documents:
+  - id: pitch
+    title: Project Pitch
+    form: true
+    parts:
+      - id: innovation
+        title: The Technology Innovation
+        max_characters: 3500
+        guide: The unproven, high-risk research at the core, where it comes from, and its edge over what exists. Not a feature list.
+        ask:
+          - What is the technical innovation, and why has it not been done?
+          - What is it better than, and by how much?
+      - id: objectives
+        title: The Technical Objectives and Challenges
+        max_characters: 3500
+        guide: The research to be done in Phase I, each feasibility risk with the way you will test it. No routine engineering.
+        ask:
+          - Which two or three things must be proven before anyone would build the product?
+          - How will you test each, and what number means yes?
+      - id: market
+        title: The Market Opportunity
+        max_characters: 1750
+        guide: The customer, the pain, the main competitors.
+        ask:
+          - Who pays, and what do they do about the problem today?
+      - id: team
+        title: The Company and Team
+        max_characters: 1750
+        guide: Who leads the work, why they can, and how gaps are filled.
+        ask:
+          - Who does the work, and which skill is still missing?
+  - id: summary
+    title: Project Summary
+    page: {size: Letter, top: 1in, bottom: 1in, left: 1in, right: 1in, numbers: false}
+    text: {font: Times New Roman, allowed: [Times New Roman, Arial, Palatino Linotype, Courier New, Computer Modern], size: 11, min_size: 11}
+    title_block: false
+    max_pages: 1
+    parts:
+      - id: overview
+        title: Overview
+        guide: Third person, for a technically literate lay reader. The outcome as a product, process or service. Nothing proprietary. The three headings stand alone on their lines.
+        ask:
+          - What is the product or service, and who gets what out of it?
+      - id: summary-merit
+        title: Intellectual Merit
+        guide: The research and its key technical hurdles, in a few sentences.
+      - id: summary-impacts
+        title: Broader Impacts
+        guide: The commercial potential and the benefit to society.
+  - id: description
+    title: Project Description
+    page: {size: Letter, top: 1in, bottom: 1in, left: 1in, right: 1in, numbers: false}
+    text: {font: Times New Roman, allowed: [Times New Roman, Arial, Palatino Linotype, Courier New, Computer Modern], size: 11, min_size: 11}
+    title_block: false
+    min_pages: 10
+    max_pages: 15
+    urls: false
+    references: separate
+    parts:
+      - id: intellectual-merit
+        title: Intellectual Merits
+        suggested_pages: [7, 10]
+        guide: The innovation and the insight behind it, the go/no-go technical risks, and a detailed R&D plan with timeline, milestones, risk mitigation and success criteria in numbers. A generic task list can be returned without review.
+        ask:
+          - What new scientific or engineering insight makes this possible?
+          - Which technical barrier could end the project, and how does your approach get past it?
+          - What are the tasks, how long does each take, and which number decides success?
+          - How does each milestone bring the product closer?
+      - id: company-team
+        title: Company/Team
+        suggested_pages: [1, 2]
+        guide: Founding date, revenue of the last three years, government and private money received, founders and their share of time, core skills, the company in five years.
+        ask:
+          - When was the company founded, and what money has it earned or received so far?
+          - Who are the founders, what have they done before, and how much time do they give?
+          - What does the company look like in five years?
+      - id: broader-impacts
+        title: Broader Impacts
+        suggested_pages: [1, 2]
+        guide: Why the company does this, who benefits and when, how you will measure it, and which harm you prevent.
+        ask:
+          - Who is better off, by when, and how will you measure it?
+          - What could go wrong for people, and what do you do about it?
+      - id: commercialization
+        title: Commercialization Potential
+        suggested_pages: [1, 3]
+        guide: Business model, first market with its size and how you validated it, path to revenue, value proposition, regulation, intellectual property strategy, competitors and lasting advantage.
+        ask:
+          - Who is the first customer, and what did potential customers tell you?
+          - How do you make money, and when does the company carry itself?
+          - Who competes, and why can they not follow you?
+          - How do you protect the technology?
+
+review:
+  reader: an NSF panel of technical and commercial reviewers, some of them investors or founders
+  criteria:
+    - "Intellectual Merit: Is the innovation unproven, high-risk and based on a real scientific or engineering insight?"
+    - "Intellectual Merit: Is the R&D plan specific, with risks, milestones and numbers that decide go or no-go?"
+    - "Broader Impacts: Is the benefit to society concrete and measurable?"
+    - "Commercialization Potential: Is there a market that needs this, validated with customers, and a credible path to revenue?"
+    - Can this team do the work and build the company?
+
+attachments:
+  - Invitation e-mail from the Project Pitch
+  - Budget and budget justification
+  - Facilities, equipment and other resources
+  - Biographical sketches, current and pending support, collaborators list, synergistic activities
+  - Data management and sharing plan
+  - Letters of support
+  - IP rights agreement (STTR required)
+  - Registrations in SAM.gov, the SBA company registry and Research.gov
