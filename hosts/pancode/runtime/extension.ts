@@ -115,7 +115,7 @@ const GUARD = JSON.parse(readFileSync(new URL("./write-guard.json", import.meta.
 };
 const HELP = JSON.parse(readFileSync(new URL("./help.json", import.meta.url), "utf8")) as {
 	schema: string;
-	groups: Array<{ title: string; actions: string[] }>;
+	groups: Array<{ title: string; actions: Array<{ id: string; takes: string; description: string }> }>;
 };
 const SKIN = JSON.parse(readFileSync(new URL("../skins/panwrite.json", import.meta.url), "utf8")) as ExtensionSkin;
 const RECORD_LIMIT = 1024 * 1024;
@@ -267,8 +267,28 @@ interface Desk {
 	audit: { fresh: boolean; errors: number } | null;
 	/** A passed submit-milestone validation that no later draft or record outdates. */
 	delivered: boolean;
+	/** The files made from the text, as the document tool last checked them. */
+	documents: DocumentRow[];
+	privacy: Privacy;
 	/** The PanWrite plugin while PanCode serves it; null when it is not installed and enabled. */
 	served: ServedPlugin;
+}
+
+/** The author's confidentiality switch: when it is on, only these models may read the project. */
+interface Privacy {
+	confidential: boolean;
+	models: string[];
+}
+
+/** One document of the target after `panwrite-tool render`: its files, its pages and what the check found. */
+interface DocumentRow {
+	id: string;
+	files: string[];
+	pages: string;
+	errors: number;
+	warnings: number;
+	/** No text and no rule changed since. */
+	fresh: boolean;
 }
 
 /** Actions the desk answers itself; they stay reachable as `/ext:panwrite:<name>` without the plugin. */
@@ -404,12 +424,48 @@ function manuscriptFile(workspace: string, uri: unknown, format = "markdown"): s
 /** A section-scoped artifact URI to its conventional file, or null when it names no file. */
 function artifactFile(workspace: string, uri: string, format = "markdown"): string | null {
 	if (uri.startsWith("project://paper/")) return manuscriptFile(workspace, uri, format);
+	if (uri === "project://target") return "target.yaml";
 	const named = new RegExp(`^project://sections/(${IDENTIFIER})/(context|research|summary|handoff)$`, "u").exec(uri);
 	if (named) return `.planning/sections/${named[1]}/${named[2]}.md`;
 	const listed = new RegExp(`^project://sections/(${IDENTIFIER})/(plans|reviews)/(${IDENTIFIER})$`, "u").exec(uri);
 	if (listed) return `.planning/sections/${listed[1]}/${listed[2]}/${listed[3]}.md`;
 	const route = RECORD_URIS.find((entry) => entry.pattern.test(uri));
 	return route ? route.file(route.pattern.exec(uri)?.[1] ?? "") : null;
+}
+
+/** The confidentiality switch. A config that is no JSON but says confidential stays confidential, with no model allowed. */
+function privacyOf(workspace: string): Privacy {
+	const config = readRecord(workspace, ".planning/config.json");
+	if (config === null) return { confidential: /"confidential"\s*:\s*true/u.test(readText(workspace, ".planning/config.json") ?? ""), models: [] };
+	const privacy = (config.privacy ?? {}) as Json;
+	return { confidential: privacy.confidential === true, models: strings(privacy.models) ? privacy.models : [] };
+}
+
+/** Whether a model, by its id or `connection/id`, begins with an entry of the author's list. */
+function mayRead(privacy: Privacy, model: { id: string; connection?: string } | undefined): boolean {
+	if (!privacy.confidential) return true;
+	const names = model ? [model.id, `${model.connection}/${model.id}`].map((name) => name.toLowerCase()) : [];
+	return privacy.models.some((entry) => names.some((name) => name.startsWith(entry.toLowerCase())));
+}
+
+/** The documents the tool made under `deliverables/`, from the check it writes beside each. */
+function documentsOf(workspace: string, sections: Array<{ writtenAt: number | null }>): DocumentRow[] {
+	const time = (file: string): number => writtenAt(workspace, file) ?? 0;
+	const changed = Math.max(time("target.yaml"), ...sections.map((section) => section.writtenAt ?? 0));
+	let folders: string[] = [];
+	try {
+		folders = readdirSync(path.join(workspace, "deliverables")).sort();
+	} catch {
+		return [];
+	}
+	return folders.flatMap((id) => {
+		const file = `deliverables/${id}/check.json`;
+		const check = readRecord(workspace, file);
+		if (check?.schema !== "panwrite.check/v1") return [];
+		const count = (severity: string): number => list(check.findings).filter((finding) => finding.severity === severity).length;
+		const pages = list(check.parts).flatMap((part) => (typeof part.pages === "number" ? [`${text(part.title, text(part.id))} ${part.pages}${typeof part.max_pages === "number" ? `/${part.max_pages}` : ""}`] : []));
+		return [{ id, files: strings(check.files) ? check.files : [], pages: pages.join(", "), errors: count("error"), warnings: count("warning"), fresh: time(file) >= changed }];
+	});
 }
 
 /** The one counting method every meter and tolerance uses (see WORD_METHOD). */
@@ -914,6 +970,8 @@ function loadDesk(workspace: string, key: Buffer | null = null): Desk {
 		paperExists: contained(workspace, "paper") !== null && existsSync(path.join(workspace, "paper")),
 		journal: journal !== null && existsSync(journal),
 		coverage: report,
+		documents: documentsOf(workspace, sections),
+		privacy: privacyOf(workspace),
 		served: null,
 	};
 }
@@ -1331,6 +1389,11 @@ function weakening(type: string, prior: Json | null, next: Json): string[] {
 		}
 		const from = prior ? text(prior.interaction_mode, "standard") : null;
 		const to = text(next.interaction_mode, "standard");
+		const [was, will] = [prior, next].map((config) => (config?.privacy ?? {}) as Json);
+		if (was?.confidential === true) {
+			if (will?.confidential !== true) changes.push("privacy.confidential: on → off, so every model and every outside service may get this project's content");
+			else for (const model of (will.models as string[]) ?? []) if (!strings(was.models) || !was.models.includes(model)) changes.push(`privacy.models: ${model} may read the project too`);
+		}
 		if (from === null ? to === "autonomous" : MODES.indexOf(to) < MODES.indexOf(from)) changes.push(`interaction_mode: ${from ?? "unset"} → ${to}`);
 	}
 	if (type === "outline" && prior) {
@@ -1499,12 +1562,15 @@ function prepareRecord(workspace: string, input: RecordWrite, origin: "agent" | 
 	const record = input.record;
 	if (record === null || typeof record !== "object" || Array.isArray(record)) throw new Error(`${uri}: record must be a JSON object`);
 	const route = RECORD_URIS.find((entry) => entry.pattern.test(uri));
-	if (!route) throw new Error(notARecord(uri));
+	if (!route) throw new Error(notARecord(workspace, uri));
 	if (route.type === "interaction" && origin === "agent")
 		throw new Error(`${uri}: only the desk records an author's answer; ask with extension_panwrite__gate`);
 	const id = route.pattern.exec(uri)?.[1] ?? "";
 	if (record.schema !== `panwrite.project.${route.type}/v1`) throw new Error(`${uri} holds panwrite.project.${route.type}/v1 records`);
 	if (id && record.id !== id) throw new Error(`${uri} must hold the record whose id is ${id}`);
+	const privacy = record.privacy as Json | undefined;
+	if (route.type === "config" && privacy?.confidential === true && Array.isArray(privacy.models) && privacy.models.length === 0)
+		throw new Error(`${uri}: a confidential project names in privacy.models at least one model that may read it, or no model could; ask the author which`);
 	const file = route.file(id);
 	if (contained(workspace, file) === null) throw new Error(`refusing to write ${uri} through a symbolic link or outside the project`);
 	const manifest = readRecord(workspace, ".planning/project.json");
@@ -1653,6 +1719,8 @@ function nextAction(desk: Desk): Next {
 	if (desk.phase === "ready" || (desk.audit?.fresh && desk.audit.errors === 0)) return step(served, "submit-milestone", "", "Every section is complete and audited.");
 	if (desk.audit?.fresh)
 		return step(served, "plan-milestone-gaps", "", `The milestone audit found ${desk.audit.errors} ${desk.audit.errors === 1 ? "error" : "errors"} to close before delivery.`);
+	if (!desk.documents.some((document) => document.fresh))
+		return step(served, "make-document", "", desk.documents.length > 0 ? "The text changed after its files were made; make them again." : "Every section is complete; make the files and check them against the rules.");
 	return step(served, "audit-milestone", "", "Every section is complete; audit before delivery.");
 }
 
@@ -1737,7 +1805,7 @@ function sectionNext(served: ServedPlugin, section: SectionRow): Next {
  * driver never runs an action that starts, maps or reshapes the project, since
  * those are the author's to begin.
  */
-const DRIVEN = new Set(["create-outline", "discuss-section", "research-gap", "plan-section", "write-section", "review-section", "verify-work", "plan-revision", "audit-milestone", "submit-milestone"]);
+const DRIVEN = new Set(["create-outline", "discuss-section", "research-gap", "plan-section", "write-section", "review-section", "verify-work", "plan-revision", "make-document", "audit-milestone", "submit-milestone"]);
 /** Steps one advance run may take before it hands the session back. */
 const MAX_DRIVE_STEPS = 24;
 
@@ -1776,6 +1844,7 @@ function driveFingerprint(desk: Desk): string {
 			checkpoints: desk.checkpoints.map((checkpoint) => [checkpoint.id, checkpoint.status, checkpoint.trust]),
 			sources: desk.sources,
 			evidence: desk.evidence,
+			documents: desk.documents,
 		}),
 	);
 }
@@ -1844,7 +1913,7 @@ const STEP_IS_A_PROCEDURE =
 
 /** Where a step's prompt lives, stated so it survives the loss of the advance prompt's resolved plugin root. */
 function stepPrompt(prompt: string): string {
-	return `<plugin root>/${prompt}, where <plugin root> is the PanWrite plugin root (two directories above the base_dir of the loaded panwrite-manage-project skill; the prompt's \${pluginRoot} paths mean that root)`;
+	return `<plugin root>/${prompt}, where <plugin root> is the PanWrite plugin root (two directories above the base_dir of the loaded panwrite skill; the prompt's \${pluginRoot} paths mean that root)`;
 }
 
 /** The arming of an advance run between steps: nothing may be written until the desk arms a step. */
@@ -2539,8 +2608,11 @@ async function startGates(ctx: ExtensionContextV2): Promise<ExtensionOutputV2> {
 			text: "No pending gates or author tasks.",
 			card: { t: "text", text: "✓ No pending gates or author tasks.", tone: "positive" },
 		};
+	const waiting = `${pending.length} gate${pending.length === 1 ? "" : "s"} want${pending.length === 1 ? "s" : ""} your answer`;
+	if (ctx.snapshot.mode === "headless")
+		return { text: `${waiting}, and this session has nobody to ask, so none was asked: ${pending.map((gate) => `${gate.id} (${gate.request})`).join("; ")}. Open PanCode in this folder and run ${actionName(ctx.snapshot.plugin ?? null, "check-todos")}.` };
 	return {
-		text: `${pending.length} gate${pending.length === 1 ? "" : "s"} want${pending.length === 1 ? "s" : ""} your answer.`,
+		text: `${waiting}.`,
 		interview: { id: "gate", title: "PanWrite gates", total: pending.length, step: await ask(ctx, desk, pending[0] as Checkpoint) },
 	};
 }
@@ -2700,22 +2772,10 @@ async function recordTool(ctx: ExtensionContextV2, input: Json): Promise<{ text:
 	};
 }
 
-/**
- * Authored artifacts keep their own format and are read and written with
- * PanCode's file tools; a refusal names the conventional file so the model does
- * not search the workspace for it.
- */
-const ARTIFACT_URIS: ReadonlyArray<{ pattern: RegExp; file: (match: RegExpExecArray) => string }> = [
-	{ pattern: new RegExp(`^project://sections/(${IDENTIFIER})/(context|research|summary|handoff)$`, "u"), file: (m) => `.planning/sections/${m[1]}/${m[2]}.md` },
-	{ pattern: new RegExp(`^project://sections/(${IDENTIFIER})/(plans|reviews)/(${IDENTIFIER})$`, "u"), file: (m) => `.planning/sections/${m[1]}/${m[2]}/${m[3]}.md` },
-	{ pattern: /^project:\/\/paper\/([^\s]+)$/u, file: (m) => `paper/${m[1]}` },
-];
-
-function notARecord(uri: string): string {
-	for (const artifact of ARTIFACT_URIS) {
-		const match = artifact.pattern.exec(uri);
-		if (match) return `${uri} is an authored artifact, not a JSON record; read or write ${artifact.file(match)} with the file tools`;
-	}
+/** Why an address holds no JSON record; for an authored file, the path the file tools take. */
+function notARecord(workspace: string, uri: string): string {
+	const file = artifactFile(workspace, uri);
+	if (file) return `${uri} is an authored artifact, not a JSON record; read or write ${file} with the file tools`;
 	const family = /^project:\/\/(sections|sources|evidence|checkpoints|validations)\/([^/]+)$/u.exec(uri);
 	if (family && !IDENTIFIER_ONLY.test(family[2] ?? ""))
 		return `${uri} has an invalid id; record ids are lowercase letters and digits joined by single hyphens, such as ${(family[2] ?? "").toLowerCase().replace(/[^a-z0-9]+/gu, "-").replace(/^-+|-+$/gu, "") || "outline-gate"}`;
@@ -2902,7 +2962,7 @@ function readTool(ctx: ExtensionContextV2, desk: Desk, uri: string): { text: str
 	const family = FAMILY_URI.exec(uri);
 	if (family) return readFamily(ctx, desk, family[1] as string, familyQuery(uri, family[2]));
 	const route = RECORD_URIS.find((entry) => entry.pattern.test(uri));
-	if (!route) throw new Error(notARecord(uri));
+	if (!route) throw new Error(notARecord(workspace, uri));
 	const file = route.file(route.pattern.exec(uri)?.[1] ?? "");
 	const bytes = readBytes(workspace, file);
 	if (bytes === null) {
@@ -2933,8 +2993,8 @@ function readTool(ctx: ExtensionContextV2, desk: Desk, uri: string): { text: str
 }
 
 /**
- * An immutable milestone snapshot: every `.planning` file outside the archives
- * and every `paper/` file, copied byte for byte under
+ * An immutable milestone snapshot: every `.planning` file outside the archives,
+ * the text, the files made from it, the target and the bibliographies, copied byte for byte under
  * `.planning/archives/<archive>/` beside a manifest of their sha256 digests.
  * Live, a model could not copy a whole project by hand within a turn. Only an
  * armed action that declares the archive may make one, links are never
@@ -2952,6 +3012,12 @@ function archiveProject(workspace: string, archive: string, armed: Armed | null,
 		if (destination === null) throw new Error(`${target} is reached through a symbolic link; the desk does not follow links`);
 		if (existsSync(destination)) throw new Error(`${uri} already exists, and an archive is immutable; choose another id`);
 		const files: Array<{ path: string; sha256: string; bytes: number }> = [];
+		const add = (relative: string): void => {
+			const file = contained(workspace, relative);
+			if (file === null || !lstatSync(file).isFile()) return;
+			const bytes = readFileSync(file);
+			files.push({ path: relative, sha256: sha256(bytes), bytes: bytes.length });
+		};
 		const walk = (relative: string): void => {
 			const directory = contained(workspace, relative);
 			if (directory === null || !existsSync(directory) || !lstatSync(directory).isDirectory()) return;
@@ -2959,15 +3025,11 @@ function archiveProject(workspace: string, archive: string, armed: Armed | null,
 				const child = path.posix.join(relative, entry.name);
 				if (entry.name.startsWith(".") || child === ".planning/archives" || entry.isSymbolicLink()) continue;
 				if (entry.isDirectory()) walk(child);
-				else if (entry.isFile()) {
-					const bytes = readBytes(workspace, child);
-					if (bytes === null) throw new Error(`${child} could not be read whole, so the archive would be incomplete`);
-					files.push({ path: child, sha256: sha256(bytes), bytes: bytes.length });
-				}
+				else add(child);
 			}
 		};
-		walk(".planning");
-		walk("paper");
+		for (const folder of [".planning", "paper", "deliverables"]) walk(folder);
+		for (const name of readdirSync(workspace)) if (name === "target.yaml" || name.endsWith(".bib")) add(name);
 		const staging = `${destination}.staging-${randomBytes(4).toString("hex")}`;
 		mkdirSync(staging, { recursive: true });
 		for (const file of files) {
@@ -3052,6 +3114,12 @@ function progressCard(desk: Desk): View {
 					},
 					...(desk.journal ? [{ label: "interrupted write", value: "pending recovery", tone: "error" as ViewTone }] : []),
 					...(daysLeft(desk.deadline) ? [{ label: "deadline", value: daysLeft(desk.deadline) as string }] : []),
+					...desk.documents.map((document) => ({
+						label: document.id,
+						value: [document.pages, document.errors ? `${document.errors} to fix` : "check passed", ...(document.warnings ? [`${document.warnings} to look at`] : []), ...(document.fresh ? [] : ["made before the last change"])].filter(Boolean).join(" · "),
+						tone: (document.errors ? "error" : document.fresh ? "positive" : "warning") as ViewTone,
+					})),
+					...(desk.privacy.confidential ? [{ label: "confidential", value: `read by ${desk.privacy.models.join(", ") || "no model"}; outside calls ask you first` }] : []),
 					{ label: "next", value: next.command ? `${next.command} · ${next.reason}` : next.reason, tone: "info" },
 				],
 			},
@@ -3123,6 +3191,8 @@ function statusDigest(desk: Desk): Json {
 					})),
 					open_gates: openGates(desk).map((gate) => ({ id: gate.id, kind: gate.kind, scope: gate.scope_uri, request: gate.request, trust: gate.trust })),
 					evidence: { sources: desk.sources, evidence: desk.evidence },
+					documents: desk.documents,
+					confidential: desk.privacy.confidential,
 					issues: desk.issues,
 					invalid_records: desk.invalid.map((entry) => entry.file),
 					interrupted_write: desk.journal,
@@ -3146,6 +3216,8 @@ function clip(message: string, tail: string): string {
 
 /** The desk's status as one reminder within PanCode's effect limit. */
 function statusReminder(desk: Desk): string {
+	// PanCode's information flow labels what a tool returns and never a reminder, so a confidential project's content waits for the call.
+	if (desk.privacy.confidential) return "PanWrite: this project is confidential. Call extension_panwrite__status for its state.";
 	const gates = openGates(desk);
 	const lines = [
 		"PanWrite desk status at the start of this turn (extension_panwrite__status returns it as structured data):",
@@ -3156,42 +3228,23 @@ function statusReminder(desk: Desk): string {
 }
 
 function helpCard(served: ServedPlugin): { text: string; card: View } {
-	const availability = JSON.parse(
-		readFileSync(path.join(PACKAGE_ROOT, "compatibility", "action-availability.json"), "utf8"),
-	) as { actions: Array<{ id: string; status: string; unavailableCapabilities: string[] }> };
-	const rows = availability.actions.map((entry) => {
-		const contract = JSON.parse(readFileSync(path.join(PACKAGE_ROOT, "actions", `${entry.id}.json`), "utf8")) as {
-			description?: string;
-		};
-		return [
-			actionName(served, entry.id),
-			entry.status === "available" ? text(contract.description) : `unavailable: ${entry.unavailableCapabilities.join(", ")}`,
-		];
-	});
 	const local = [...DESK_COMMANDS].map((id) => actionName(served, id));
-	const unavailable = new Set(availability.actions.filter((entry) => entry.status !== "available").map((entry) => entry.id));
+	const actions = HELP.groups.flatMap((group) => group.actions);
 	return {
-		text: rows.map((row) => `${row[0]}  ${row[1]}`).join("\n"),
+		text: actions.map((action) => `${actionName(served, action.id)}${action.takes ? ` ${action.takes}` : ""}  ${action.description}`).join("\n"),
 		card: {
 			t: "box",
 			dir: "col",
 			border: "round",
 			title: "PanWrite actions",
-			meta: `${rows.length}`,
+			meta: `${actions.length}`,
 			children: [
-				{
-					t: "kv",
-					items: HELP.groups.map((group) => ({
-						label: group.title,
-						value: group.actions.map((id) => `${actionName(served, id)}${unavailable.has(id) ? " (unavailable)" : ""}`).join("  "),
-					})),
-				},
-				...(served ? [{ t: "text", wrap: "wrap", tone: "muted", text: "Type /panwrite: in the prompt to see what each action does." } as View] : []),
+				{ t: "kv", items: HELP.groups.map((group) => ({ label: group.title, value: group.actions.map((action) => actionName(served, action.id)).join("  ") })) },
 				{
 					t: "text",
 					wrap: "wrap",
 					tone: "muted",
-					text: `${served ? "" : "The PanWrite plugin is not installed and enabled, so the actions above are not commands here; install and enable it to run them. "}Answered locally with no model: ${local.join(", ")}, /ext:panwrite:checkpoints, /ext:panwrite:validate. Write guard: a running action may write only what its contract declares, and the workers it dispatches are confined to the same roots. A section's manuscript waits for its blocking gates, an approved plan whose bytes the author approved, and verified evidence for required claims in literature-heavy sections. Only your answers at the desk count as yours. ${WORD_METHOD}`,
+					text: `${served ? "Type /panwrite: in the prompt to see what each action does. " : "The PanWrite plugin is not installed and enabled, so the actions above are not commands here; install and enable it to run them. "}Answered here without a model: ${local.join(", ")}, /ext:panwrite:checkpoints, /ext:panwrite:validate. A running action, and every worker it starts, may write only the files it declares. A section's text waits for your open gates, the plan you approved, and evidence for the claims that need it. Only your answers at the desk count as yours. ${WORD_METHOD}`,
 				},
 			],
 		},
@@ -3307,6 +3360,7 @@ function writeRoots(desk: Desk, armed: Armed): string[] {
 	for (const output of armed.produces) {
 		const uri = output.uri;
 		if (uri.startsWith("project://paper/")) roots.add("paper");
+		else if (uri === "project://target") roots.add("target.yaml");
 		else if (uri.startsWith("project://deliverables/")) {
 			const kind = uri.split("/")[3] ?? "";
 			roots.add(kind.startsWith("{") ? "deliverables" : `deliverables/${kind}`);
@@ -3363,8 +3417,7 @@ function block(reason: string): ExtensionHookResult {
  * (public-api-v2 ExtensionToolHookLanding): where a path-taking tool lands,
  * and a dispatch call's tasks as admission parsed them. The desk judges only
  * these, never its own reading of a call, so it cannot drift from PanCode's
- * grammar. When a host sends `args` alone, the desk refuses writes and
- * dispatches inside a PanWrite project or action and leaves the rest alone.
+ * grammar.
  */
 interface HostTarget {
 	path: string;
@@ -3385,8 +3438,7 @@ interface HostDispatchTask {
 
 type HostDispatch =
 	| { kind: "tasks"; mode: string; tasks: HostDispatchTask[]; candidates?: number }
-	| { kind: "list" }
-	| { kind: "apply-winner"; branch: string; cwd: string };
+	| { kind: "list" | "apply-winner" | "land" | "discard" };
 
 interface HostLanding {
 	target?: HostTarget;
@@ -3421,9 +3473,8 @@ function hostLanding(event: unknown): HostLanding & { malformed?: string } {
 	if (fields.dispatch !== undefined) {
 		const dispatch = fields.dispatch;
 		const tasks = isObject(dispatch) && dispatch.kind === "tasks" && typeof dispatch.mode === "string" && Array.isArray(dispatch.tasks) ? dispatch.tasks : null;
-		if (isObject(dispatch) && dispatch.kind === "list") landing.dispatch = { kind: "list" };
-		else if (isObject(dispatch) && dispatch.kind === "apply-winner" && typeof dispatch.branch === "string" && typeof dispatch.cwd === "string")
-			landing.dispatch = { kind: "apply-winner", branch: dispatch.branch, cwd: dispatch.cwd };
+		const plain = (["list", "apply-winner", "land", "discard"] as const).find((kind) => isObject(dispatch) && dispatch.kind === kind);
+		if (plain) landing.dispatch = { kind: plain };
 		else if (
 			tasks !== null &&
 			tasks.every(
@@ -3508,13 +3559,9 @@ function projectFolder(workspace: string): boolean {
 	}
 }
 
-/** Why a host that sends no landing or dispatch plan cannot be guarded. */
-const NEEDS_HOST_FACTS = "PanWrite needs PanCode 0.9.0 or later, which tells the desk where each call lands and what each dispatch starts; this PanCode does not, so the desk refuses the call inside a PanWrite project or action.";
-
-/** Why a call PanCode sent no usable facts for is refused, once this PanCode has shown it sends them. */
-async function missingFacts(ctx: ExtensionContextV2, malformed: string | undefined): Promise<string> {
-	if (malformed) return `PanCode's ${malformed} for this call is in a form the desk cannot read; refused.`;
-	return (await ctx.state.get<boolean>("host-facts")).value ? "PanCode sent no landing for this call, so the desk cannot see where it lands; refused." : NEEDS_HOST_FACTS;
+/** Why a call PanCode sent no usable facts for is refused. */
+function missingFacts(malformed: string | undefined): string {
+	return malformed ? `PanCode's ${malformed} for this call is in a form the desk cannot read; refused.` : "PanCode sent no landing for this call, so the desk cannot see where it lands; refused.";
 }
 
 /**
@@ -3533,7 +3580,7 @@ function writeLanding(target: string, workspace: string, host: HostTarget): { re
 async function guardWrite(ctx: ExtensionContextV2, target: string, host?: HostTarget, malformed?: string): Promise<ExtensionHookResult> {
 	const workspace = ctx.snapshot.workspace;
 	const served = ctx.snapshot.plugin ?? null;
-	if (!host) return (await projectOrArmed(ctx)) ? block(`PanWrite write guard: ${await missingFacts(ctx, malformed)}`) : {};
+	if (!host) return (await projectOrArmed(ctx)) ? block(`PanWrite write guard: ${missingFacts(malformed)}`) : {};
 	const landed = writeLanding(target, workspace, host);
 	if ("refused" in landed) return block(landed.refused);
 	if (landed.relative === null) return {};
@@ -3683,7 +3730,7 @@ async function guardDispatch(ctx: ExtensionContextV2, args: Json, host?: HostDis
 	if (args.list === true || host?.kind === "list") return {};
 	// PanCode could not prepare this call and refuses it itself, with its own reason; nothing of it runs.
 	if (!host && typeof args.__pancode_dispatch_plan_preparation_error === "string") return {};
-	if (!host) return (await projectOrArmed(ctx)) ? block(`PanWrite dispatch guard: ${await missingFacts(ctx, malformed)}`) : {};
+	if (!host) return (await projectOrArmed(ctx)) ? block(`PanWrite dispatch guard: ${missingFacts(malformed)}`) : {};
 	const workspace = ctx.snapshot.workspace;
 	const served = ctx.snapshot.plugin ?? null;
 	const desk = loadDesk(workspace, await storedKey(ctx, false));
@@ -3697,6 +3744,7 @@ async function guardDispatch(ctx: ExtensionContextV2, args: Json, host?: HostDis
 	}
 	if (desk.present && (args.from_scout !== undefined || host.kind === "apply-winner"))
 		return block("PanWrite dispatch guard: the desk cannot see what a scout continuation or a compete winner writes, so a PanWrite project refuses them.");
+	// Landing or discarding a finished branch is the author's own card; the worker's roots were confined when it started.
 	if (host.kind !== "tasks") return {};
 	const entries = planTasks(host, workspace, desk.present);
 	if (!armed) {
@@ -3803,280 +3851,89 @@ async function guardDispatch(ctx: ExtensionContextV2, args: Json, host?: HostDis
 	};
 }
 
+/** A command that names the desk's own records. It stops accidents; the seals on the author's answers stop the rest. */
 const BASH_DESK_PATHS = /\.planning\/(?:interactions\b|\.panwrite-)/u;
 
-type ShellCommand = { words: string[]; targets: string[]; bodies: string[] };
+const COMMAND_TOOLS = new Set(["bash", "run_script", "job", "git"]);
 
-/** The text of a bash $'...' word: its backslash escapes decoded as the shell decodes them. */
-function ansiC(body: string): string {
-	const simple: Record<string, string> = { a: "\u0007", b: "\b", e: "\u001b", E: "\u001b", f: "\f", n: "\n", r: "\r", t: "\t", v: "\v" };
-	const decoded = body.replace(/\\(?:([0-7]{1,3})|x([0-9a-fA-F]{1,2})|u([0-9a-fA-F]{1,4})|U([0-9a-fA-F]{1,8})|c(.)|(.))/gsu, (_all, octal, hex, u4, u8, control, other) => {
-		if (octal) return String.fromCharCode(Number.parseInt(octal, 8) & 0xff);
-		if (hex || u4 || u8) return String.fromCodePoint(Number.parseInt(hex ?? u4 ?? u8, 16));
-		if (control) return String.fromCharCode(control.charCodeAt(0) & 0x1f);
-		return simple[other] ?? other;
-	});
-	// Bash ends the word's text at a decoded NUL.
-	const nul = decoded.indexOf("\u0000");
-	return nul < 0 ? decoded : decoded.slice(0, nul);
+// --- confidential projects -----------------------------------------------------
+
+/** Tools whose arguments leave this machine, or go to a model or a memory the author did not list. */
+const OUTSIDE_TOOLS = /^(?:mcp_.*|web_read|web_fetch|browser|consult|vision|report|fleet_transfer|memory_note)$/u;
+/** Commands that reach another machine. */
+const NETWORK = /--author-approved|https?:\/\/|\b(?:curl|wget|ssh|scp|sftp|rsync|ftp|nc|ncat|telnet|gh|glab|rclone|aws|gsutil|lynx|w3m)\b|\bgit\s+(?:push|pull|fetch|clone|remote)\b|"(?:push|pull|fetch|clone)"/u;
+
+/** One call as the author approves it: a command by its line, every other tool by all its arguments. */
+const outsideCall = (tool: string, args: Json): Json => ({ tool, args: tool === "bash" ? { command: args.command } : withoutHostKeys(args) });
+
+/** What a call would send, spelled out in full. */
+const wordsOf = (call: Json): string =>
+	Object.entries(call.args as Json)
+		.map(([key, value]) => `${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`)
+		.join("\n");
+
+/** Whether every worker a dispatch starts names a model of the list; PanCode names a worker's model only by the route the call gives. */
+function dispatchReads(privacy: Privacy, args: Json): boolean {
+	const allowed = (route: unknown): boolean =>
+		[route].flat().every((target) => typeof target === "string" && mayRead(privacy, { connection: target.split("/")[0] as string, id: target.split("/").slice(1).join("/") }));
+	const routed = (item: unknown): boolean => allowed((item as Json | null)?.route ?? args.route);
+	const seats = [args.tasks, args.members, args.candidates].flatMap((group) => (Array.isArray(group) ? group : []));
+	const nested = Object.entries(args).filter(([key, value]) => key !== "intent" && isObject(value) && "route" in value);
+	return (seats.length > 0 ? seats : [args]).every(routed) && nested.every(([, value]) => routed(value));
 }
 
-/**
- * The simple commands of a bash line, with the files each redirects into and the heredoc or here-string data it is fed.
- * Null where the line is beyond this reader (command or process substitution, an unclosed quote or heredoc), so the caller fails closed.
- */
-function shellCommands(line: string): (ShellCommand[] & { expands: boolean; piped: boolean }) | null {
-	const commands: ShellCommand[] = [];
-	let current: ShellCommand = { words: [], targets: [], bodies: [] };
-	let word: string | null = null;
-	let redirect: "target" | "input" | "heredoc" | "herestring" | null = null;
-	let strip = false;
-	// Whether the word being read had any quoting, which for a heredoc delimiter keeps its body from expanding.
-	let quoted = false;
-	// Whether any word or expanding heredoc holds a parameter expansion, which may assemble a path the text never spells.
-	let expands = false;
-	// Whether a pipe joins two commands, so one may feed what the other reads to a writer.
-	let piped = false;
-	const pending: { delimiter: string; strip: boolean; quoted: boolean; owner: ShellCommand }[] = [];
-	const flush = () => {
-		if (word === null) return;
-		if (redirect === "target") current.targets.push(word);
-		else if (redirect === "heredoc") pending.push({ delimiter: word, strip, quoted, owner: current });
-		else if (redirect === "herestring") current.bodies.push(word);
-		else if (redirect !== "input") current.words.push(word);
-		redirect = null;
-		strip = false;
-		quoted = false;
-		word = null;
-	};
-	const end = () => {
-		flush();
-		if (current.words.length + current.targets.length + current.bodies.length > 0) commands.push(current);
-		current = { words: [], targets: [], bodies: [] };
-	};
-	for (let i = 0; i < line.length; i++) {
-		const c = line[i] as string;
-		if (c === "$" && line[i + 1] === "'") {
-			// $'...' is a quoted word whose escapes the shell decodes, so $'\056planning' spells .planning.
-			let j = i + 2;
-			for (; j < line.length && line[j] !== "'"; j++) if (line[j] === "\\") j++;
-			if (j >= line.length) return null;
-			word = (word ?? "") + ansiC(line.slice(i + 2, j));
-			quoted = true;
-			i = j;
-		} else if (c === "'") {
-			const close = line.indexOf("'", i + 1);
-			if (close < 0) return null;
-			word = (word ?? "") + line.slice(i + 1, close);
-			quoted = true;
-			i = close;
-		} else if (c === '"') {
-			let value = "";
-			let j = i + 1;
-			for (; j < line.length && line[j] !== '"'; j++) {
-				if (line[j] === "`" || (line[j] === "$" && line[j + 1] === "(")) return null;
-				if (line[j] === "$") expands = true;
-				if (line[j] === "\\" && j + 1 < line.length) j++;
-				value += line[j];
-			}
-			if (j >= line.length) return null;
-			word = (word ?? "") + value;
-			quoted = true;
-			i = j;
-		} else if (c === "\\") {
-			if (line[i + 1] === "\n") i++;
-			else {
-				word = (word ?? "") + (line[++i] ?? "");
-				quoted = true;
-			}
-		} else if (c === "`" || (c === "$" && line[i + 1] === "(") || ((c === "<" || c === ">") && line[i + 1] === "(")) {
-			return null;
-		} else if (c === "#" && word === null) {
-			while (i + 1 < line.length && line[i + 1] !== "\n") i++;
-		} else if (c === ">" || (c === "&" && line[i + 1] === ">")) {
-			if (word !== null && /^\d+$/u.test(word)) word = null;
-			flush();
-			if (c === "&") i++;
-			if (line[i + 1] === ">" || line[i + 1] === "|") i++;
-			if (line[i + 1] === "&" && /^(?:\d+|-)(?=[\s;|&<>()]|$)/u.test(line.slice(i + 2))) {
-				// >&2 and >&- duplicate or close a descriptor; >&file, like &>file, writes the file.
-				i++;
-				redirect = "input";
-			} else {
-				if (line[i + 1] === "&") i++;
-				redirect = "target";
-			}
-		} else if (c === "<") {
-			if (word !== null && /^\d+$/u.test(word)) word = null;
-			flush();
-			if (line.startsWith("<<<", i)) {
-				i += 2;
-				redirect = "herestring";
-			} else if (line.startsWith("<<", i)) {
-				i++;
-				if (line[i + 1] === "-") {
-					i++;
-					strip = true;
-				}
-				redirect = "heredoc";
-			} else redirect = "input";
-		} else if (c === "\n" || c === ";" || c === "|" || c === "&" || c === "(" || c === ")" || (c === "{" && word === null && /[\s]/u.test(line[i + 1] ?? " ")) || (c === "}" && word === null)) {
-			end();
-			if (c === "|") {
-				if (line[i + 1] === "|") i++;
-				else piped = true;
-			}
-			if (c === "\n" && pending.length > 0) {
-				// The heredoc bodies start on the next line, in the order their operators appeared.
-				let at = i + 1;
-				for (const doc of pending.splice(0)) {
-					const body: string[] = [];
-					for (;;) {
-						if (at > line.length) return null;
-						const stop = line.indexOf("\n", at);
-						const row = line.slice(at, stop < 0 ? line.length : stop);
-						at = stop < 0 ? line.length + 1 : stop + 1;
-						if ((doc.strip ? row.replace(/^\t+/u, "") : row) === doc.delimiter) break;
-						body.push(row);
-					}
-					// An unquoted delimiter lets the body expand, after its line continuations join, and a command substitution there runs.
-					const text = doc.quoted ? body.join("\n") : body.join("\n").replace(/\\\n/gu, "");
-					if (!doc.quoted && /\$\(|`/u.test(text)) return null;
-					if (!doc.quoted && text.includes("$")) expands = true;
-					doc.owner.bodies.push(text);
-				}
-				i = at - 1;
-			}
-		} else if (c === " " || c === "\t") flush();
-		else {
-			if (c === "$") expands = true;
-			word = (word ?? "") + c;
-		}
-	}
-	end();
-	// A heredoc whose body never came is beyond this reader.
-	return pending.length > 0 ? null : Object.assign(commands, { expands, piped });
+/** In a confidential project: refuses a model the author did not list, and an outside call whose exact words the author has not approved. */
+async function guardPrivacy(ctx: ExtensionContextV2, tool: string, args: Json, model: { id: string; connection?: string } | undefined, kind?: string): Promise<ExtensionHookResult | null> {
+	const privacy = privacyOf(ctx.snapshot.workspace);
+	if (!privacy.confidential) return null;
+	if (!mayRead(privacy, model)) return block(unlisted(privacy, model));
+	if (tool === "dispatch")
+		return !kind || kind === "tasks" ? (dispatchReads(privacy, args) ? null : block(`PanWrite: this project is confidential, so every worker names its model with route: "<connection>/<model>", one of ${privacy.models.join(", ")}. The model you run on is ${model?.connection}/${model?.id}.`)) : null;
+	if (!OUTSIDE_TOOLS.test(tool) && !(COMMAND_TOOLS.has(tool) && NETWORK.test(JSON.stringify(args)))) return null;
+	const approved = (await ctx.state.get<string[]>("outside-approved")).value ?? [];
+	if (approved.includes(sha256(canonical(outsideCall(tool, args))))) return null;
+	return block(
+		`PanWrite: this project is confidential, and ${tool} would send these words out of it. Call extension_panwrite__outside with calls: [{tool: "${tool}", args: <exactly these arguments>}]; the author reads them and decides. Put all the calls you need now into one list, and use public terms only.`,
+	);
 }
 
-/** Programs that only read: they are judged by their redirects alone, so the desk paths they read or print are not writes. */
-const SHELL_READS = new Set(["cat", "grep", "egrep", "fgrep", "rg", "head", "tail", "ls", "wc", "diff", "cmp", "stat", "file", "echo", "printf", "test", "["]);
-/** Programs that run code they are handed: a script, a -c or -e string, a heredoc or here-string. */
-const INTERPRETER = /^(?:python[\d.]*|pypy[\d.]*|node|nodejs|deno|bun|tsx|ts-node|perl[\d.]*|ruby|irb|php|lua[\d.]*|luajit|tclsh|wish|Rscript|R|julia|osascript|sh|bash|zsh|dash|ksh|mksh|yash|fish|csh|tcsh|busybox|awk|gawk|mawk|nawk|eval|source|\.|exec)$/u;
-/** Programs that rename a program or run names they are fed: alias, function and option definitions, xargs and its kin. */
-const SHELL_DEFINES = new Set(["alias", "unalias", "shopt", "function", "hash", "enable", "unset", "xargs", "parallel"]);
-/** Reserved words that may open a simple command's word list before the program it runs. */
-const SHELL_KEYWORDS = new Set(["if", "then", "else", "elif", "fi", "while", "until", "do", "done", "for", "case", "esac", "select", "!", "{", "}", "[[", "]]", "coproc"]);
-/** A function definition, `name () {`, once quoted text is set aside. */
-const SHELL_FUNCTION = /(?:^|[\s;&|(){}])[\w.:-]+\s*\(\s*\)/u;
-/** Assignments that change which program a bare name runs or what a shell sources first. */
-const SHELL_REBINDS = /^(?:PATH|BASH_ENV|ENV|BASH_ALIASES|BASH_CMDS|BASH_LOADABLES_PATH)(?:\[[^\]]*\])?\+?=/u;
-/** Git subcommands that change no working file, judged as reads unless an option names an output file. */
-const GIT_READS = new Set(["log", "status", "grep", "commit"]);
-/** A desk record, the .planning folder itself, or a glob or brace under it that may expand to one. */
-const BASH_DESK_REACH = new RegExp(`${BASH_DESK_PATHS.source}|\\.planning(?:\\/[^\\s;|&<>()]*[*?[{]|\\/?(?=[\\s;|&<>()]|$))`, "u");
-/** Any leading part of the folder's name, `.planning` itself included. */
-const PLANNING_PREFIX = "\\.(?:p(?:l(?:a(?:n(?:n(?:i(?:n(?:g)?)?)?)?)?)?)?)?";
-/** A word segment whose literal start could begin .planning before a glob, brace or expansion takes over: .planni?g, .[p]lanning, .$X, .planning{,}. */
-const NEAR_DESK_WORD = new RegExp(`(?:^|[/\\s=:,])${PLANNING_PREFIX}[*?[{$]`, "u");
-/** The same in a raw line, where quotes and backslashes still stand, or an ANSI-C word that may decode to it. */
-const NEAR_DESK_TEXT = new RegExp(`(?:^|[/\\s=:,;|&<>()'"\`{}])${PLANNING_PREFIX}[*?[{$\\\\'"]|\\$'|planning`, "u");
+const unlisted = (privacy: Privacy, model: { id: string; connection?: string } | undefined): string =>
+	`PanWrite: this project is confidential, and ${model ? `${model.connection}/${model.id}` : "a model PanCode did not name"} is not on its list (${privacy.models.join(", ") || "the list is empty"}). Switch the model with /model, or add this one to privacy.models in .planning/config.json yourself.`;
 
-/**
- * Whether a bash command may write one of the desk's own records. Redirect targets always count. A program known only to read is judged by
- * those alone; any other program, writers and interpreters included, by every desk path in its operands or the data it is fed. A wrapper,
- * an assignment, a cd into .planning, or a line beyond the reader that reaches a desk path counts as a write: what the desk cannot tell is one.
- */
-function bashTouchesDesk(command: string, startsInside = false): boolean {
-	// Quotes, line continuations and `/./` may split or pad a path the shell joins again.
-	const normal = (value: string) => value.replace(/\/\.(?=\/)/gu, "").replace(/\/{2,}/gu, "/");
-	const joined = normal(command.replace(/\\\n/gu, "").replace(/["'\\]/gu, ""));
-	// A fragment of the folder's name beside an expansion may assemble a desk path the text never spells.
-	const assembles = /\.plan/u.test(joined);
-	if (!startsInside && !NEAR_DESK_TEXT.test(command) && !BASH_DESK_REACH.test(command) && !BASH_DESK_REACH.test(joined) && !(assembles && command.includes("$"))) return false;
-	const commands = shellCommands(command);
-	if (commands === null || (commands.expands && assembles)) return true;
-	// An interpreter's code can spell any path, so one in a call that mentions .planning at all is refused; reads go through the desk's readOnly tools.
-	if (/planning/u.test(command) || /planning/u.test(joined)) {
-		// Any token of any word may start one (find -exec, flock, env -S, uv run, npx), so every token is tested.
-		for (const simple of commands) {
-			const words = simple.words.filter((value) => !/^[A-Za-z_][A-Za-z0-9_]*\+?=/u.test(value));
-			while (words.length > 0 && SHELL_KEYWORDS.has(words[0] as string)) words.shift();
-			const name = words[0] ?? "";
-			const operands = words.slice(1);
-			// A reader's operands never start a program; rg --pre and git grep -O are judged below as they always were.
-			const runs = name === "rg" && operands.some((value) => /^--(?:pre|pre-glob|search-zip)(?:=|$)/u.test(value) || /^-[A-Za-z]*z/u.test(value));
-			if ((SHELL_READS.has(name) && !runs) || (name === "git" && GIT_READS.has(operands[0] ?? ""))) continue;
-			// find's `.` is a path, not the source builtin; what follows -exec, -execdir, -ok or -okdir is a program.
-			let execs = false;
-			const starts = words.some((value, index) => {
-				if (name === "find" && /^-(?:exec|execdir|ok|okdir)$/u.test(value)) execs = true;
-				if (name === "find" && index > 0 && !execs && value === ".") return false;
-				return value.split(/[\s=!]+/u).some((token) => INTERPRETER.test(path.posix.basename(token)));
-			});
-			if (starts) return true;
-		}
-	}
-	// Each word is judged as the path it names once `..` folds away, and by whether a glob, brace or expansion could make it a desk path.
-	const reaches = (value: string) => {
-		const plain = normal(value);
-		return [plain, ...plain.split(/[\s'"=,:;|&<>()]+/u)].some((part) => BASH_DESK_REACH.test(part) || BASH_DESK_REACH.test(path.posix.normalize(part))) || NEAR_DESK_WORD.test(value) || (/[*?[{$]/u.test(value) && /plan|lann|anni|nning/u.test(value));
+/** Asks the author which of these exact calls may leave the machine. */
+async function outsideTool(ctx: ExtensionContextV2, input: Json): Promise<{ text: string; isError?: boolean; interview?: { id: string; title: string; total: number; step: InterviewStep } }> {
+	if (!privacyOf(ctx.snapshot.workspace).confidential) return { text: "This project is not confidential; make the calls." };
+	const calls = list(input.calls).map((call) => outsideCall(text(call.tool), isObject(call.args) ? call.args : {}));
+	if (calls.length === 0) return { text: "Name the calls: calls: [{tool, args}].", isError: true };
+	const nonce = randomBytes(6).toString("hex");
+	await ctx.state.set(`outside:${nonce}`, calls);
+	return {
+		text: "Asking the author which of these calls may leave the machine.",
+		interview: {
+			id: "outside",
+			title: "PanWrite · confidential",
+			total: 1,
+			step: {
+				key: `outside.${nonce}`,
+				title: "These words would leave this machine",
+				intro: { t: "box", dir: "col", children: calls.map((call, index) => ({ t: "text", text: `${index + 1}. ${text(call.tool)}\n${wordsOf(call)}`, wrap: "wrap" }) as View) },
+				questions: [
+					{
+						id: "choice",
+						label: "Which of them may go?",
+						kind: "multi",
+						options: [...calls.map((call, index) => ({ value: String(index), label: `${index + 1}. ${text(call.tool)}`, detail: wordsOf(call).slice(0, 200) })), { value: "none", label: "Send nothing" }],
+					},
+				],
+			},
+		},
 	};
-	const mentions = (values: string[]) => values.some(reaches);
-	// A reader's option, or the value after it, may name a program it runs or a file it writes (rg --pre, git grep -O).
-	const optionReaches = (operands: string[]) => operands.some((value, index) => value.startsWith("-") && mentions([value, operands[index + 1] ?? ""]));
-	let inside = startsInside;
-	const named = inside || commands.some((simple) => mentions(simple.words) || mentions(simple.targets) || mentions(simple.bodies));
-	// In a call that names a desk path, a command may be renamed (alias, function, hash, PATH) or fed names to run on (xargs): none is a reader.
-	if (
-		named &&
-		(SHELL_FUNCTION.test(command.replace(/\\\n/gu, "").replace(/'[^']*'|"(?:\\.|[^"\\])*"/gu, "")) ||
-			commands.some((simple) => simple.words.some((value) => SHELL_REBINDS.test(value)) || simple.words.some((value) => SHELL_DEFINES.has(path.posix.basename(value)))))
-	)
-		return true;
-	let writes = false;
-	for (const simple of commands) {
-		if (mentions(simple.targets)) return true;
-		const words = [...simple.words];
-		while (words.length > 0 && /^[A-Za-z_][A-Za-z0-9_]*\+?=/u.test(words[0] as string)) if (mentions([words.shift() as string])) return true;
-		while (words.length > 0 && SHELL_KEYWORDS.has(words[0] as string)) words.shift();
-		// A bare redirect, `> x.json`, writes where the shell stands.
-		if (words.length === 0) {
-			if (inside && simple.targets.length > 0) return true;
-			continue;
-		}
-		// A reader is known by its bare name only: ./tools/cat is whatever that script is.
-		const name = words[0] as string;
-		const operands = words.slice(1);
-		if (name === "cd" || name === "pushd") {
-			// After a cd into .planning, a relative path may be a desk record however it is spelled.
-			if (operands.some((value) => /\.planning/u.test(value) || NEAR_DESK_WORD.test(value))) inside = true;
-			// A cd or pushd in a pipeline is no reader either.
-			writes = true;
-			continue;
-		}
-		// rg runs a preprocessor or a decompressor on each file it searches.
-		const runs = name === "rg" && operands.some((value) => /^--(?:pre|pre-glob|search-zip)(?:=|$)/u.test(value) || /^-[A-Za-z]*z/u.test(value));
-		const reader = (SHELL_READS.has(name) && !runs) || (name === "git" && GIT_READS.has(operands[0] ?? "") && !operands.some((value) => /^(?:--output|-o)/u.test(value)));
-		if (!reader) writes = true;
-		if (inside && (simple.targets.length > 0 || !reader)) return true;
-		if (reader) {
-			// A commit's message is data; any other reader is judged by its options.
-			if (!(name === "git" && operands[0] === "commit") && optionReaches(operands)) return true;
-			continue;
-		}
-		if (mentions(operands) || mentions(simple.bodies)) return true;
-	}
-	// A reader piped into any other program hands it the desk's paths or bytes.
-	return named && commands.piped && writes;
 }
-
-/** Tools that run a command or script; the desk can only refuse ones that name its own records. */
-const COMMAND_TOOLS = new Set(["bash", "run_script", "job"]);
 
 /**
  * Inside a PanWrite action every question is the author's. PanCode answers an
  * unanswered `ask_user` round with its recommended option after
- * `safety.unattendedAfterSeconds`, unless the question is `operator_only`, so
+ * `safety.unattendedAfterMs` when the operator set it, unless the question is `operator_only`, so
  * the desk marks a lone question that way and refuses a round that would need
  * splitting, since an `operator_only` question is asked alone.
  */
@@ -4099,11 +3956,9 @@ async function guardQuestions(ctx: ExtensionContextV2, input: Json): Promise<Ext
 }
 
 async function guard(ctx: ExtensionContextV2, tool: string, args: unknown, event: unknown = {}): Promise<ExtensionHookResult> {
-	const input = args !== null && typeof args === "object" ? (args as Json) : {};
+	const input = isObject(args) ? args : {};
 	const effects: ExtensionEffect[] = [];
-	// A folder with no PanWrite project, outside a PanWrite action, is not the desk's: a bash command there is left alone and nothing is protected.
-	if (tool === "bash" && !(await projectOrArmed(ctx))) return {};
-	if (!(await ctx.state.get<boolean>("protected")).value) {
+	if (!(await ctx.state.get<boolean>("protected")).value && (await projectOrArmed(ctx))) {
 		// The host's protected-artifact guard then refuses bash rm, mv, cp and redirects into the desk's own records.
 		effects.push({ kind: "protect_path", path: path.join(ctx.snapshot.workspace, ".planning", "interactions"), reason: "PanWrite author answers are written only by the desk." });
 		await ctx.state.set("protected", true);
@@ -4111,21 +3966,14 @@ async function guard(ctx: ExtensionContextV2, tool: string, args: unknown, event
 	let result: ExtensionHookResult = {};
 	try {
 		const host = hostLanding(event);
-		// A host that sends facts once sends them for every call it can resolve, so a later call without them failed in PanCode.
-		if ((host.target || host.dispatch) && !(await ctx.state.get<boolean>("host-facts")).value) await ctx.state.set("host-facts", true);
-		if (tool === "dispatch") result = await guardDispatch(ctx, input, host.dispatch, host.malformed);
+		const refused = await guardPrivacy(ctx, tool, input, (event as { model?: { id: string; connection?: string } }).model, host.dispatch?.kind);
+		if (refused) result = refused;
+		else if (tool === "dispatch") result = await guardDispatch(ctx, input, host.dispatch, host.malformed);
 		else if (tool === "ask_user") result = await guardQuestions(ctx, input);
 		else if (COMMAND_TOOLS.has(tool)) {
-			// A bash line is judged by what it writes; any other argument, or another command tool, by any mention.
-			// A bash cwd at or under .planning is judged exactly like a cd into it.
-			const cwd = typeof input.cwd === "string" ? path.relative(ctx.snapshot.workspace, path.resolve(ctx.snapshot.workspace, input.cwd)).split(path.sep).join("/") : "";
-			const startsInside = cwd === ".planning" || cwd.startsWith(".planning/");
-			const touches =
-				tool === "bash" && typeof input.command === "string" && Object.keys(input).every((key) => key === "command" || !BASH_DESK_PATHS.test(JSON.stringify(input[key])))
-					? bashTouchesDesk(input.command, startsInside)
-					: BASH_DESK_PATHS.test(JSON.stringify(input));
-			if (touches) result = block("PanWrite write guard: commands may not touch the desk's own records under .planning.");
-		} else {
+			if (BASH_DESK_PATHS.test(JSON.stringify(input)) && (await projectOrArmed(ctx)))
+				result = block("PanWrite write guard: commands leave the desk's own records under .planning alone; read them with extension_panwrite__read_record.");
+		} else if (!OUTSIDE_TOOLS.test(tool)) {
 			const raw = input.path ?? input.file_path ?? input.filePath;
 			// The artifact tool trims its path; without one it writes under PanCode's own artifact directory, where PanCode's landing still says it lands.
 			const target = typeof raw === "string" ? (tool === "artifact" ? raw.trim() : raw) : "";
@@ -4252,7 +4100,7 @@ export default function extension(api: ExtensionApiV2): void {
 		try {
 			return readTool(ctx, await deskFor(ctx), String((input as Json).uri ?? ""));
 		} catch (error) {
-			return { text: `Not read: ${error instanceof Error ? error.message : String(error)}`, isError: true };
+			return { text: `Not read: ${error instanceof Error ? error.message : String(error)}` };
 		}
 	});
 	api.tool("readiness", async (input, ctx) => {
@@ -4266,7 +4114,7 @@ export default function extension(api: ExtensionApiV2): void {
 				data: report,
 			};
 		} catch (error) {
-			return { text: `No readiness: ${error instanceof Error ? error.message : String(error)}`, isError: true };
+			return { text: `No readiness: ${error instanceof Error ? error.message : String(error)}` };
 		}
 	});
 	api.tool("archive", async (input, ctx) => {
@@ -4339,10 +4187,25 @@ export default function extension(api: ExtensionApiV2): void {
 		const id = String((input as Json).checkpoint ?? "");
 		const desk = await deskFor(ctx);
 		const checkpoint = desk.checkpoints.find((entry) => entry.id === id);
-		if (!checkpoint) return { text: `No checkpoint ${id}.`, isError: true };
+		if (!checkpoint) return { text: `No checkpoint ${id}.` };
 		if (!askable(desk, []).includes(checkpoint))
 			return { text: `${id} is already ${checkpoint.status}${sealedAnswer(checkpoint) ? ` by ${decider(checkpoint)} at this desk` : ""}.` };
 		return { text: `Asking the author: ${checkpoint.request}`, interview: { id: "gate-one", title: "PanWrite gate", total: 1, step: await ask(ctx, desk, checkpoint) } };
+	});
+	api.tool("outside", async (input, ctx) => outsideTool(ctx, (input ?? {}) as Json));
+	api.interview("outside", async (event, ctx): Promise<InterviewNext> => {
+		const key = event.step.replace(".", ":");
+		const calls = (await ctx.state.get<Json[]>(key)).value ?? [];
+		await ctx.state.delete(key);
+		// An answers file cannot approve words the author has not seen.
+		const picked = event.nav === "cancel" || event.scripted ? [] : [event.answers.choice ?? []].flat();
+		const sent = picked.includes("none") ? [] : calls.filter((_call, index) => picked.includes(String(index)));
+		const approved = (await ctx.state.get<string[]>("outside-approved")).value ?? [];
+		await ctx.state.set("outside-approved", [...approved, ...sent.map((call) => sha256(canonical(call)))].slice(-200));
+		return {
+			done: true,
+			text: sent.length > 0 ? `The author approved ${sent.map((call) => `${calls.indexOf(call) + 1}. ${text(call.tool)}`).join(", ")}. Make ${sent.length === 1 ? "that call" : "those calls"} with exactly these arguments, and no other.` : "The author approved none of these calls. Go on without them and say what stays unchecked.",
+		};
 	});
 	api.interview("gate-one", async (event, ctx): Promise<InterviewNext> => {
 		if (event.nav === "cancel")
@@ -4501,6 +4364,8 @@ export default function extension(api: ExtensionApiV2): void {
 	});
 
 	api.hook("prompt_submit", async (event, ctx) => {
+		const privacy = privacyOf(ctx.snapshot.workspace);
+		if (!mayRead(privacy, event.model)) return { effects: [{ kind: "block_prompt", reason: unlisted(privacy, event.model) }] };
 		// PanCode continuing a stopped yolo turn (tool budget, loop guard, a failure) resumes that turn's drive and armed step.
 		const held = (await ctx.state.get<{ armed?: Armed; drive?: Drive; workspace: string }>("held")).value;
 		await ctx.state.delete("held");

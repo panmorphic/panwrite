@@ -6,7 +6,7 @@ name: PanWrite
 version: 1.4.3
 description: "The PanWrite writing desk for PanCode; paper state, gates and the write guard run in code."
 license: LicenseRef-Panmorphic-1.0
-compatibility: { pancode: ">=0.9.0" }
+compatibility: { pancode: ">=0.9.16" }
 runtime:
   api: 2
   entrypoint: runtime/extension.ts
@@ -23,7 +23,7 @@ runtime:
   hooks:
     - { on: prompt_submit, timeoutMs: 1000, onTimeout: pass, onError: pass }
     - { on: turn_start, timeoutMs: 1000, onTimeout: pass, onError: pass }
-    - { on: before_tool, tools: [write, edit, artifact, dispatch, bash, run_script, job, ask_user], timeoutMs: 1500, onTimeout: block, onError: block }
+    - { on: before_tool, tools: [write, edit, artifact, dispatch, bash, run_script, job, git, ask_user, web_read, web_fetch, browser, consult, vision, report, fleet_transfer, memory_note, "mcp_*"], timeoutMs: 1500, onTimeout: block, onError: block }
     - { on: after_tool, tools: [write, edit], timeoutMs: 1000, onTimeout: pass, onError: pass }
   tools:
     - name: record
@@ -65,7 +65,7 @@ runtime:
       actionClass: execute
       inputSchema: { type: object, properties: { section: { type: string } }, required: [section], additionalProperties: false }
     - name: archive
-      description: "Inside an action that declares a milestone archive: copy every .planning record and artifact and every paper/ file into .planning/archives/<archive>/ with a sha256 manifest. An archive is immutable; an existing id is refused."
+      description: "Inside an action that declares a milestone archive: copy every .planning record and artifact, paper/, deliverables/, target.yaml and the bibliographies into .planning/archives/<archive>/ with a sha256 manifest. An archive is immutable; an existing id is refused."
       actionClass: execute
       inputSchema: { type: object, properties: { archive: { type: string } }, required: [archive], additionalProperties: false }
     - name: next_step
@@ -76,6 +76,19 @@ runtime:
       description: "Ask the author a pending checkpoint, or confirm a recorded answer the desk never saw, as an interview; only an answer at that interview resolves it, and the desk seals what was asked, what was answered and who answered: the author, or a run's answers file, which it records as scripted and never as the author's."
       actionClass: execute
       inputSchema: { type: object, properties: { checkpoint: { type: string } }, required: [checkpoint], additionalProperties: false }
+    - name: outside
+      description: "Only in a confidential project: show the author the exact calls (web, MCP, network commands) that would send words out of it, and ask which may go. An approved call then passes with exactly these arguments. Put every call you need now into one list."
+      actionClass: execute
+      inputSchema:
+        type: object
+        properties:
+          calls:
+            type: array
+            minItems: 1
+            maxItems: 12
+            items: { type: object, properties: { tool: { type: string }, args: { type: object } }, required: [tool, args], additionalProperties: false }
+        required: [calls]
+        additionalProperties: false
   ui: [status, band, card, toast, interview]
   workspaces:
     - id: desk
