@@ -120,15 +120,11 @@ const RUN = {
     const root = require('./lib/document').projectRoot();
     if (flags.has('use')) {
       if (!name) throw new Refusal('name the target to use');
-      return { copied_to: path.join(root, targets.FILE), ...shown(targets, targets.use(name, root)) };
+      return { copied_to: path.join(root, targets.FILE), ...overview(targets, targets.use(name, root)) };
     }
-    if (flags.has('part')) return partOf(shown(targets, name ? targets.read(targets.shipped().some((entry) => entry.id === name) ? targets.pathOf(name) : file(name)) : targetOf(flags)), text(flags, 'part', true));
-    if (!name) {
-      const own = targets.ofProject(root);
-      return own ? shown(targets, own) : { shipped: targets.shipped(), own: 'Any other call or venue: copy a shipped file to target.yaml and change it to the rules in the call document.' };
-    }
-    const shipped = targets.shipped().find((entry) => entry.id === name);
-    return shown(targets, targets.read(shipped ? targets.pathOf(name) : file(name)));
+    const target = name ? targets.read(targets.shipped().some((entry) => entry.id === name) ? targets.pathOf(name) : file(name)) : targets.ofProject(root);
+    if (flags.has('part')) return partOf(measured(targets, target ?? targetOf(flags)), text(flags, 'part', true));
+    return target ? overview(targets, target) : { shipped: targets.shipped(), own: 'Any other call or venue: copy a shipped file to target.yaml and change it to the rules in the call document.' };
   },
   render({ flags, positional }) {
     return require('./lib/document').render({
@@ -201,14 +197,29 @@ const RUN = {
   }
 };
 
-function shown(targets, target) {
+/** A target with the words that fit into each part. */
+function measured(targets, target) {
   return {
     ...target,
     documents: target.documents.map((document) => ({
       ...document,
       ...(document.form || document.slides ? {} : { words_per_page: targets.wordsPerPage(document) }),
-      parts: document.parts.map((part) => ({ ...part, outline_part: `${document.id}/${part.id}`, ...(part.max_pages && !document.form ? { about_words: part.max_pages * targets.wordsPerPage(document) } : {}) }))
+      parts: document.parts.map((part) => ({ outline_part: `${document.id}/${part.id}`, ...part, ...(part.max_pages && !document.form ? { about_words: part.max_pages * targets.wordsPerPage(document) } : part.max_characters ? { about_words: Math.floor(part.max_characters / 6.8) } : {}) }))
     }))
+  };
+}
+
+/** The target on one page: every part with its limit first, the questions and hints of a part only with --part. */
+function overview(targets, target) {
+  const { documents, notes, examples, attachments, fields, ...rest } = measured(targets, target);
+  return {
+    id: rest.id, title: rest.title, deadline: rest.deadline, rules_checked: rest.checked,
+    documents: documents.map(({ parts, page, text: type, ...document }) => ({
+      ...document, paper: page.size, font: `${type.font} ${type.size} pt`,
+      parts: parts.map(({ guide, ask, works, fails, id, ...part }) => part)
+    })),
+    more: 'target --part=<outline_part> gives the guide, the questions for the author, what works there and who reads it',
+    fields, notes, examples, attachments, readers: rest.review?.readers.map((reader) => reader.who)
   };
 }
 

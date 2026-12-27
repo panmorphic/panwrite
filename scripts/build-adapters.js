@@ -130,6 +130,7 @@ function skillFiles(model) {
 
 const desk = (tool) => `extension_panwrite__${tool}`;
 const DESK_CALLS = {
+  outside: '`outside {calls: [{tool, args}]}` shows the author the exact calls that would leave a confidential project',
   status: 'status {}', read_record: 'read_record {uri}', record: 'record {uri, record, expect_revision | expect_sha256} or {writes: [{uri, record, expect_...}]}',
   readiness: 'readiness {section}', measure_section: 'measure_section {section}', gate: 'gate {checkpoint}', archive: 'archive {archive}', next_step: 'next_step {after}'
 };
@@ -137,11 +138,14 @@ const PANCITE = ['search-papers', 'resolve-paper', 'verify-citation', 'get-citat
 const writesRecords = (action) => action.produces.some(isRecord);
 const writesFiles = (action) => action.produces.some((output) => !isRecord(output));
 
+// Actions that may send words out, which a confidential project's author sees first.
+const goesOut = (action) => action.search || action.web || /`(?:panwrite-tool )?(?:bib-verify|bib-impact|citation-search)/u.test(action.body);
+
 function deskTools(action) {
   return ['status', 'read_record', 'readiness',
     ...(writesRecords(action) ? ['record', 'measure_section'] : []),
     ...(writesRecords(action) || action.asks ? ['gate'] : []),
-    ...(action.archive ? ['archive'] : []), ...(action.drives ? ['next_step'] : [])];
+    ...(goesOut(action) ? ['outside'] : []), ...(action.archive ? ['archive'] : []), ...(action.drives ? ['next_step'] : [])];
 }
 
 // What one PanCode turn may use. A project's own checks (quality.yaml) run through verify.
@@ -173,6 +177,7 @@ function deskSection(action) {
   ];
   if (writesRecords(action)) lines.push('`record` writes records. Read a record first and pass back its `revision` as `expect_revision` (state, outline, decisions) or its hash as `expect_sha256` (all others); a new record needs neither. Put records that belong together into one call as `writes`. The desk sets revisions and times, checks every field and reads back. When it says a record would not validate or was read too long ago, repair or read again and resend. Any other refusal ends the action: never write a record by hand or by shell.');
   if (action.produces.some((output) => output.uri.startsWith('project://paper'))) lines.push('`readiness` says whether a section may be written; when it says no, report its reasons and stop. `measure_section` counts the words of the text and records them: call it after every change to a section\'s text and use its number.');
+  if (goesOut(action)) lines.push('In a confidential project a search or fetch is refused until the author has approved its exact words: put all of them into one `outside` call, then make the approved ones unchanged.');
   if (action.archive) lines.push('`archive` copies the whole project into the archive with a hash list. Never copy by hand.');
   if (action.tool) lines.push('`panwrite-tool` stands for `node ${pluginRoot}/tools/panwrite-tool.js`. Run it alone, with `bash`, from the project folder.');
   if (action.search) lines.push('Search with the attached PanCite tools through the gateway: `mcp_pancite__search-papers {query, providers, limit}` (at most 10 for each provider), then `mcp_pancite__resolve-paper {identifier}` or `mcp_pancite__verify-citation {citation, expected_title, expected_year}`. If PanCite is not running, use `panwrite-tool citation-search --query="..." --providers=crossref,datacite` and tell the author in one line that `pancode mcp trust pancite` gives better results. If PanCite or PanCode refuses a search, it is refused: do not try another way. Workers cannot search; hand them the results.');

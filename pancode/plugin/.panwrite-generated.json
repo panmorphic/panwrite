@@ -43,11 +43,11 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/advance.md",
-      "sha256": "1003eff4322f55d9323957fed8ba9fb2e8e9090615f8080fa5a3a0869b378589"
+      "sha256": "09f02a1b21a32d8e33bc72443887c3fc79c1a685368d277a549c07c9501c042b"
     },
     {
       "path": "dev.pancode/prompts/panwrite/analyze-bib.md",
-      "sha256": "820e93cd068de86f72a42d7fc6d4a54332f1751c7fd54690ccb257239479b281"
+      "sha256": "370b66419e5d648326702894546c77e59b3c0995ba26b525ef2d4ddc3d2be256"
     },
     {
       "path": "dev.pancode/prompts/panwrite/apply-edits.md",
@@ -55,11 +55,11 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/audit-milestone.md",
-      "sha256": "ebd591822ea57cdc57dada73915ab96b466ce54ccaf5b157637be4a6339132f2"
+      "sha256": "16c3b7c6da57ccddb2f92444dd87be2a0db68a9f42368a709e26d1c2b81231e0"
     },
     {
       "path": "dev.pancode/prompts/panwrite/check-refs.md",
-      "sha256": "3a53c37e3770df78fccb4a2163035ac47a90ebfff884e1fdc490beb291b815ae"
+      "sha256": "b246f2efae922792b825b7e6e6d60ffa3f97ad53d04827cd9be393c52720c418"
     },
     {
       "path": "dev.pancode/prompts/panwrite/check-todos.md",
@@ -71,7 +71,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/create-outline.md",
-      "sha256": "4e8dc3e462abdb8b5076f271ec33bcf9279893f747972e8a3ec3f9651347db68"
+      "sha256": "06b1d3c4fb6eea99b89632351a49a02f25c029ad011b56d4f1ffab018a9453e5"
     },
     {
       "path": "dev.pancode/prompts/panwrite/create-poster.md",
@@ -151,7 +151,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/research-gap.md",
-      "sha256": "fedde89d085ddb6880fdf487135cfaf5ec7170b9e64b97bec0d7fd05a9eb5efe"
+      "sha256": "4870c6cbf85a8c60e1a22d91b1ca085082519e24f73ebdea0802221f3973d04d"
     },
     {
       "path": "dev.pancode/prompts/panwrite/resume-writing.md",
@@ -319,7 +319,7 @@
     },
     {
       "path": "skills/panwrite/references/create-outline.md",
-      "sha256": "6acc7658450b2cce8145627aff808f2459756ef39fe5eeb4dc82f29db94d167e"
+      "sha256": "3f41d093e66bb514a8b02c992bce483acb9eb07a809fd80b854b739ffe2ee26b"
     },
     {
       "path": "skills/panwrite/references/create-poster.md",
@@ -563,7 +563,7 @@
     },
     {
       "path": "tools/panwrite-tool.js",
-      "sha256": "cc839ac1c6e9efe3eeb2486cdd9ab254a09d7a419580b0b01f228e000798b7f2"
+      "sha256": "838a2664bf2a64eec4fdad4bf21fc5efa863e83bd1849cf6eda67f6e7338ad8a"
     }
   ]
 }

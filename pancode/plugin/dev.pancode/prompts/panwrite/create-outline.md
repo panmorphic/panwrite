@@ -23,7 +23,7 @@ First load the skill `panwrite` with `context(scope="skills", name="panwrite")`,
 
 ## Steps
 
-1. Read the manifest, the outline, the decisions and the state. With `target.yaml`, run `panwrite-tool target target.yaml`: its parts, limits and guides are the frame, and every part the author writes needs at least one section with its `part`. Without one, start from `${pluginRoot}/skills/panwrite/references/templates/paper-outline.md`.
+1. Read the manifest, the outline, the decisions and the state. With `target.yaml`, run `panwrite-tool target`: its parts and limits (`about_words` is what fits without figures) are the frame, `--part=<outline_part>` says what a part must do, and every part the author writes needs at least one section with its `part`. Without one, start from `${pluginRoot}/skills/panwrite/references/templates/paper-outline.md`.
 2. For each section state its one job in the argument, what the reader must believe after it, the claims it carries (each with an id no other section uses), what those claims need as evidence, which sections it depends on, and its word budget. Claims come from what the author said; a claim you would like to see is a question to the author.
 3. Mark `research.required` where a claim needs outside evidence that no source record covers yet.
 4. Budgets: the sections' `word_target` add up to `target_words` exactly, and a part's sections stay inside its page limit with room for figures.
