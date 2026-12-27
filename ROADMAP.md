@@ -9,8 +9,8 @@ Development direction for PanWrite. Community input welcome via [GitHub Discussi
 **Focus:** Multi-Runtime Parity + GSD-Inspired Architecture
 
 ### Multi-Runtime Support
-- [x] **Gemini CLI** — 36 TOML commands + 11 agents (`npx @panstudio/panwrite --global --gemini`)
-- [x] **OpenCode** — 36 Markdown commands + 11 agents (`npx @panstudio/panwrite --global --opencode`)
+- [x] **Gemini CLI** — 36 TOML commands + 11 agents
+- [x] **OpenCode** — 36 Markdown commands + 11 agents
 - [x] MANIFEST-based installer with per-runtime file tracking
 - [x] MANIFEST-based uninstaller for clean removal
 - [x] Vendor-specific linting (VENDOR_RULES)
@@ -232,6 +232,6 @@ Analysis of earlier projects by the author informed the agentic architecture. Th
 
 | Prior work by the author | Key Learnings | Adopted |
 |--------------------------|---------------|---------|
-| [Helios-MCP](https://github.com/akougkas/helios-mcp) | Git-native memory, weighted preference inheritance | Preference inheritance (v0.5.0) |
+| Helios-MCP | Git-native memory, weighted preference inheritance | Preference inheritance (v0.5.0) |
 | cite-paper-mcp | Scholar ID anchoring, elicitation pattern, tiered APIs | Tiered search, provenance (v0.4.0) |
 | AWOC | Context priming, checkpoint bundles, handoff protocol | Context priming, checkpoints (v0.5.0) |
