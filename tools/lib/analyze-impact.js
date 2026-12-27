@@ -1,7 +1,6 @@
 const fs = require('fs');
 const pancite = require('./pancite-client');
-const ranker = require('./citation-ranker');
-const bibIndex = require('./bib-index');
+const bib = require('./bib');
 
 /**
  * Impact Analyzer
@@ -35,16 +34,20 @@ function batches(entries, providers) {
   return out;
 }
 
-function doiOf(entry) {
-  const raw = /\bdoi\s*=\s*[{"']\s*([^}"']+?)\s*[}"']/i.exec(entry.fullText || '')?.[1];
-  if (typeof raw !== 'string') return undefined;
-  const doi = raw.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').replace(/^doi:/i, '');
+function doiOf({ fields }) {
+  const doi = (fields.doi ?? '').trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').replace(/^doi:/i, '');
   return /^10\.\S+\/\S+$/.test(doi) ? doi : undefined;
 }
 
 function yearOf(entry) {
-  const year = Number.parseInt(entry.year, 10);
+  const year = Number.parseInt(entry.fields.year ?? entry.fields.date, 10);
   return Number.isInteger(year) && year >= 1000 && year <= 2200 ? year : undefined;
+}
+
+// Citations a month since January of the publication year.
+function velocityOf(citations, year, now) {
+  if (!citations || !year) return 0;
+  return citations / Math.max(1, (now.getUTCFullYear() - year) * 12 + now.getUTCMonth());
 }
 
 async function analyze(filePath, options = {}) {
@@ -57,8 +60,7 @@ async function analyze(filePath, options = {}) {
   const onProgress = typeof options.onProgress === 'function' ? options.onProgress : () => {};
   const deadline = Number.isInteger(options.timeoutSeconds) ? Date.now() + options.timeoutSeconds * 1000 : null;
 
-  const entries = bibIndex.parseEntries(fs.readFileSync(filePath, 'utf8'))
-    .filter((entry) => entry && typeof entry.key === 'string' && entry.key.trim());
+  const entries = bib.entries(fs.readFileSync(filePath, 'utf8'));
   const results = {
     seminal: [],   // > 1000 citations
     rising: [],    // > 10 citations a month, < 1000 total
@@ -70,7 +72,7 @@ async function analyze(filePath, options = {}) {
   const seen = new Set();
   const queued = [];
   for (const entry of entries) {
-    const title = typeof entry.title === 'string' && entry.title !== 'Unknown Title' ? entry.title.trim() : '';
+    const title = bib.plain(entry.fields.title);
     if (seen.has(entry.key)) {
       results.unknown.push({ key: entry.key, title, status: 'skipped', error: 'duplicate citation key' });
     } else if (entry.key.length > 200) {
@@ -112,7 +114,7 @@ async function analyze(filePath, options = {}) {
         continue;
       }
       const year = Number.isInteger(result.year) ? result.year : entry.year;
-      const velocity = ranker.calculateVelocity(result.citation_count, year, referenceDate);
+      const velocity = velocityOf(result.citation_count, year, referenceDate);
       const age = currentYear - (year || currentYear);
       const enriched = {
         key: entry.key,
