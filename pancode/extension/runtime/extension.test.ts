@@ -1593,7 +1593,7 @@ test("a review counts only for the draft it read", () =>
 		assert.deepEqual([again.data.action, again.data.section], ["review-section", "introduction"], again.text);
 	}, DRIVEN_PLUGIN));
 
-test("an accepted section is handed back to verify-work, which marks it complete", () =>
+test("only the author's acceptance completes a section, and the desk marks it with that answer", () =>
 	withDesk(async (host, workspace) => {
 		await host.hook({ point: "prompt_submit", text: "/panwrite:advance" });
 		await answer(host, GATE, "protocol-first");
@@ -1636,10 +1636,9 @@ test("an accepted section is handed back to verify-work, which marks it complete
 		const complete = () => host.tool("record", { uri: "project://sections/introduction", record: { ...read(workspace, sectionFile), status: "complete" }, expect_sha256: sha(workspace, sectionFile) });
 		assert.match((await complete()).text, /only the author's acceptance completes a section/);
 		await answer(host, "accept-introduction", "accept");
-		const apply = await nextStep(host);
-		assert.deepEqual([apply.data.kind, apply.data.action, apply.data.section], ["step", "verify-work", "introduction"], apply.text);
-		assert.match(apply.text, /accepted Introduction; verify-work marks it complete/);
-		assert.match((await complete()).text, /^Wrote/);
+		assert.equal(read(workspace, sectionFile).status, "complete");
+		assert.equal((read(workspace, ".planning/state.json").progress as Json).sections_complete, 1);
+		assert.match((await nextStep(host)).text, /Every section is complete/);
 	}, DRIVEN_PLUGIN));
 
 test("the desk's advance key fills the advance prompt only while the plugin serves it", () =>

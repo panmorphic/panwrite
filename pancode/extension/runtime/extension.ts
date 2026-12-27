@@ -2549,6 +2549,7 @@ async function answer(ctx: ExtensionContextV2, stepKey: string, picked: unknown,
 	const writes: Array<{ input: RecordWrite }> = [{ input: { uri: `project://interactions/${String(interaction.id)}`, record: interaction } }];
 	let linkedIn: string | null = null;
 	let resumed = false;
+	let completed: string | null = null;
 	if (!stale && picked !== KEEP) {
 		const { file: _file, trust: _trust, answer: _answer, ...stored } = checkpoint;
 		const who = script ? "A scripted answer" : "The author";
@@ -2575,17 +2576,27 @@ async function answer(ctx: ExtensionContextV2, stepKey: string, picked: unknown,
 				},
 			},
 		});
+		// The author's acceptance of the draft that was reviewed completes the section in the same commit; no model does it.
+		const judged = option?.id === ACCEPT && acceptanceGate(checkpoint) ? readRecord(workspace, `.planning/validations/${checkpoint.scope_uri.split("/").pop()}.json`) : null;
+		const sections = judged ? (await deskFor(ctx)).sections : [];
+		const done = sections.find((row) => row.record && row.status !== "complete" && row.acceptance.reviewed && row.acceptance.verified && validates(judged as Json, row.id, text((row.record.artifacts as Json | undefined)?.manuscript, `project://paper/${row.id}`)));
+		if (done) {
+			completed = `project://sections/${done.id}`;
+			writes.push({ input: { uri: completed, expect_sha256: sha256(readBytes(workspace, `.planning/sections/${done.id}/section.json`) ?? ""), record: { ...(done.record as Json), status: "complete" } } });
+		}
 		const state = readRecord(workspace, ".planning/state.json");
 		const uri = `project://checkpoints/${checkpoint.id}`;
-		if (state && Array.isArray(state.active_checkpoint_uris) && state.active_checkpoint_uris.includes(uri)) {
-			resumed = option?.id === RESUME && state.status === "paused";
+		const active = strings(state?.active_checkpoint_uris) ? state.active_checkpoint_uris : [];
+		if (state && (done || active.includes(uri))) {
+			resumed = active.includes(uri) && option?.id === RESUME && state.status === "paused";
 			writes.push({
 				input: {
 					uri: "project://state",
 					expect_revision: typeof state.revision === "number" ? state.revision : 0,
 					record: {
 						...state,
-						active_checkpoint_uris: (state.active_checkpoint_uris as string[]).filter((entry) => entry !== uri),
+						active_checkpoint_uris: active.filter((entry) => entry !== uri),
+						...(done && isObject(state.progress) ? { progress: { ...state.progress, sections_complete: sections.filter((row) => row === done || row.status === "complete").length } } : {}),
 						...(resumed
 							? { status: "active", last_transition: { from: "paused", to: "active", reason: `${who} chose to resume at ${checkpoint.id}.`, at: now } }
 							: {}),
@@ -2637,7 +2648,7 @@ async function answer(ctx: ExtensionContextV2, stepKey: string, picked: unknown,
 	}${resumed ? ". The project is active again" : ""}`;
 	return {
 		kind: "recorded",
-		text: `${chosen}${linkedIn ? `. The desk linked ${checkpoint.scope_uri} in ${linkedIn} with this answer; do not link it again` : ""}. The desk wrote ${writes
+		text: `${chosen}${linkedIn ? `. The desk linked ${checkpoint.scope_uri} in ${linkedIn} with this answer; do not link it again` : ""}${completed ? `. The desk marked ${completed} complete with this answer` : ""}. The desk wrote ${writes
 			.slice(1)
 			.map((entry) => entry.input.uri)
 			.join(", ")}; read any of them again before writing it`,

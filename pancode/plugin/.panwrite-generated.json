@@ -171,7 +171,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/verify-work.md",
-      "sha256": "3f7a367e8acec482f8b29cade659edbc60a2ce075dda7280e709df3495bd764b"
+      "sha256": "e6e340ed99744981d2d20958b582b144cfdd4ca66f45feee1d53420899c9ec7d"
     },
     {
       "path": "dev.pancode/prompts/panwrite/write-section.md",
@@ -459,7 +459,7 @@
     },
     {
       "path": "skills/panwrite/references/verify-work.md",
-      "sha256": "0efbef1f402412b10d031bff9e5015485af29caf4184fed1d6a2ed82f13be5b3"
+      "sha256": "036aaed5736db35f1da8178450cf7e18dbec070dae7335f15fb8fff783a57a72"
     },
     {
       "path": "skills/panwrite/references/write-section.md",
