@@ -913,7 +913,7 @@ function standardPluginManifest(version, name = 'panwrite', pancodeExtension) {
     author: { name: 'Anthony Kougkas' },
     homepage: 'https://github.com/panmorphic/panwrite',
     repository: 'https://github.com/panmorphic/panwrite',
-    license: 'Apache-2.0',
+    license: 'LicenseRef-Panmorphic-1.0',
     ...(pancodeExtension ? { extensions: { 'dev.pancode': pancodeExtension } } : {})
   });
 }

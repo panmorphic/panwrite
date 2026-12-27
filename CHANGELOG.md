@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- PanWrite is now source-available under the Panmorphic License 1.0. Releases up to 1.4.3 stay under Apache-2.0.
+
 ### Changed
 
 - The npm package name is now `@panmorphic/panwrite` (private development tooling; nothing is published to npm).

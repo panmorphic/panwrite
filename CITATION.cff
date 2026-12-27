@@ -18,7 +18,7 @@ contact:
     affiliation: Panmorphic
 repository-code: "https://github.com/panmorphic/panwrite"
 url: "https://github.com/panmorphic/panwrite"
-license: Apache-2.0
+license-url: "https://github.com/panmorphic/panwrite/blob/main/LICENSE"
 version: "1.4.3"
 date-released: "2026-12-23"
 keywords:
