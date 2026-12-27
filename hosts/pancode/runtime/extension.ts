@@ -433,6 +433,11 @@ function artifactFile(workspace: string, uri: string, format = "markdown"): stri
 	return route ? route.file(route.pattern.exec(uri)?.[1] ?? "") : null;
 }
 
+/** Whether an authored file says something. An empty one, or one with headings only, is not an interview that took place. */
+function holdsText(workspace: string, file: string): boolean {
+	return (readText(workspace, file) ?? "").replace(/^\s*#.*$/gmu, "").replace(/\s+/gu, "").length >= 20;
+}
+
 /** The confidentiality switch. A config that is no JSON but says confidential stays confidential, with no model allowed. */
 function privacyOf(workspace: string): Privacy {
 	const config = readRecord(workspace, ".planning/config.json");
@@ -754,6 +759,11 @@ function planReady(plan: PlanState): boolean {
 	return plan.state === "approved" || plan.state === "policy";
 }
 
+/** Whether a text would rest on nothing the author said: no interview about the section, and no plan the author approved. */
+function unasked(section: SectionRow): boolean {
+	return !section.stages.discuss && section.plan.state !== "approved";
+}
+
 /** Why a section's manuscript may not be written now; empty when it may. */
 function blockers(desk: Desk, section: SectionRow): string[] {
 	const reasons: string[] = [];
@@ -763,6 +773,7 @@ function blockers(desk: Desk, section: SectionRow): string[] {
 				? `the author has not answered "${gate.request}" (${gate.id})`
 				: `the recorded answer to ${gate.id} was not observed by this desk and must be confirmed`,
 		);
+	if (unasked(section)) reasons.push("the author has not said what it must say; run discuss-section first");
 	if (!planReady(section.plan)) reasons.push(`${section.plan.reason}`);
 	const gap = evidenceGap(section);
 	if (gap) reasons.push(`${gap}; run research-gap first`);
@@ -908,7 +919,7 @@ function loadDesk(workspace: string, key: Buffer | null = null): Desk {
 				unsupported: unsupported.length,
 			},
 			stages: {
-				discuss: readBytes(workspace, `${base}/context.md`) !== null,
+				discuss: holdsText(workspace, `${base}/context.md`),
 				plan: plans.length > 0 || ["planned", "writing", "reviewing", "complete"].includes(status),
 				write: words > 0 || ["reviewing", "complete"].includes(status),
 				review: reviews.length > 0 || status === "complete",
@@ -916,7 +927,7 @@ function loadDesk(workspace: string, key: Buffer | null = null): Desk {
 			gates: sectionGates(checkpoints, id, manuscript),
 			research: {
 				required: research.required === true,
-				present: readBytes(workspace, `${base}/research.md`) !== null,
+				present: holdsText(workspace, `${base}/research.md`),
 				claimless: !claims.some((claim) => claim.evidence_required === true && claim.status !== "rejected"),
 			},
 			dependsOn: Array.isArray(entry.depends_on) ? entry.depends_on.filter((dep): dep is string => typeof dep === "string") : [],
@@ -1487,6 +1498,8 @@ interface Prepared {
 	prior: Json | null;
 	priorSha: string | null;
 	confirm: string[];
+	/** Links the desk left out because their file does not exist or says nothing. */
+	left: string[];
 }
 
 /**
@@ -1523,13 +1536,23 @@ function prepareAll(workspace: string, writes: RecordWrite[], armed: Armed | nul
 	return prepared;
 }
 
+/** The notes of a section, each linked by the action that writes it. */
+const NOTES = ["context", "research", "summary", "handoff"];
+
+/** A section record without links to notes nobody has written, and which they were: a link waits for its file, never the other way round. */
+function withoutEmptyLinks(workspace: string, record: Json): { record: Json; left: string[] } {
+	const artifacts = isObject(record.artifacts) ? record.artifacts : {};
+	const left = NOTES.filter((key) => typeof artifacts[key] === "string" && !holdsText(workspace, artifactFile(workspace, artifacts[key] as string) ?? ""));
+	return left.length === 0 ? { record, left } : { record: { ...record, artifacts: Object.fromEntries(Object.entries(artifacts).filter(([key]) => !left.includes(key))) }, left };
+}
+
 /** The artifact URIs a section record links, manuscript aside: the links reconcile resolves. */
 function sectionLinks(record: Json | null): string[] {
 	const artifacts = isObject(record?.artifacts) ? (record.artifacts as Json) : {};
 	return [
 		...(Array.isArray(artifacts.plans) ? artifacts.plans : []),
 		...(Array.isArray(artifacts.reviews) ? artifacts.reviews : []),
-		...["context", "research", "summary", "handoff"].map((key) => artifacts[key]),
+		...NOTES.map((key) => artifacts[key]),
 	].filter((uri): uri is string => typeof uri === "string");
 }
 
@@ -1575,10 +1598,10 @@ function sectionRefusal(workspace: string, uri: string, prior: Json | null, reco
 
 function prepareRecord(workspace: string, input: RecordWrite, origin: "agent" | "desk", armed: Armed | null): Prepared {
 	const { uri } = input;
-	const record = input.record;
-	if (record === null || typeof record !== "object" || Array.isArray(record)) throw new Error(`${uri}: record must be a JSON object`);
+	if (!isObject(input.record)) throw new Error(`${uri}: record must be a JSON object`);
 	const route = RECORD_URIS.find((entry) => entry.pattern.test(uri));
 	if (!route) throw new Error(notARecord(workspace, uri));
+	const { record, left } = route.type === "section" && origin === "agent" ? withoutEmptyLinks(workspace, input.record) : { record: input.record, left: [] };
 	if (route.type === "interaction" && origin === "agent")
 		throw new Error(`${uri}: only the desk records an author's answer; ask with extension_panwrite__gate`);
 	const id = route.pattern.exec(uri)?.[1] ?? "";
@@ -1669,6 +1692,7 @@ function prepareRecord(workspace: string, input: RecordWrite, origin: "agent" | 
 		prior,
 		priorSha,
 		confirm: origin === "agent" ? weakening(route.type, prior, next) : [],
+		left,
 	};
 }
 
@@ -1802,6 +1826,7 @@ function sectionNext(served: ServedPlugin, section: SectionRow): Next {
 			return reviewNext(served, section);
 		case "writing":
 		case "planned":
+			if (unasked(section)) return step(served, "discuss-section", id, `Settle what ${section.title} must say.`);
 			if (evidenceGap(section))
 				return step(served, "research-gap", id, `${section.title}: ${evidenceGap(section)}.`);
 			if (!planReady(section.plan))
@@ -2781,6 +2806,9 @@ async function recordTool(ctx: ExtensionContextV2, input: Json): Promise<{ text:
 			...(folded.length > 0 ? [`${folded.join(", ")} arrived beside record and were moved inside it; send record fields inside record.`] : []),
 			...done.map((write) => `Wrote ${write.uri}${write.revision === null ? "" : ` at revision ${write.revision}`}; it validated and read back (sha256 ${write.sha256}).`),
 			...(done.length > 1 ? ["They committed together."] : []),
+			...(prepared.some((entry) => entry.left.length > 0)
+				? [`Left out links to notes that are not written yet: ${prepared.filter((entry) => entry.left.length > 0).map((entry) => `${entry.write.uri} (${entry.left.join(", ")})`).join("; ")}. The action that writes a note links it; do not create an empty file for it.`]
+				: []),
 		].join(" "),
 		data:
 			done.length === 1

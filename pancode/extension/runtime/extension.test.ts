@@ -496,7 +496,7 @@ test("record writes at the revision or digest the caller read and refuses stale,
 		assert.match(gone.text, /holds panwrite.project.source\/v1|no longer exists/);
 	}));
 
-test("a section write may not add a link to a missing artifact or a claim id another claim holds", () =>
+test("a section write keeps no link to an unwritten note and no claim id another claim holds", () =>
 	withDesk(async (host, workspace) => {
 		const sectionFile = ".planning/sections/introduction/section.json";
 		const section = read(workspace, sectionFile);
@@ -506,9 +506,11 @@ test("a section write may not add a link to a missing artifact or a claim id ano
 			record: { ...section, artifacts: { ...artifacts, context: "project://sections/introduction/context" } },
 			expect_sha256: sha(workspace, sectionFile),
 		});
-		assert.match(dangling.text, /links project:\/\/sections\/introduction\/context, which has no file yet\. Write the artifact first/);
+		assert.match(dangling.text, /Left out links to notes that are not written yet: project:\/\/sections\/introduction \(context\)/);
 		assert.deepEqual(read(workspace, sectionFile).artifacts, artifacts);
-		put(workspace, ".planning/sections/introduction/context.md", "# Context\n");
+		put(workspace, ".planning/sections/introduction/context.md", "# Points\n");
+		assert.equal((((await host.tool("status", {})).data as Json).sections as Json[])[0]?.stages && ((((await host.tool("status", {})).data as Json).sections as Json[])[0]?.stages as Json).discuss, false, "an empty note is no interview");
+		put(workspace, ".planning/sections/introduction/context.md", "# Points\n\n- P1 The flush is half of the commit.\n");
 		const linked = await host.tool("record", {
 			uri: "project://sections/introduction",
 			record: { ...section, artifacts: { ...artifacts, context: "project://sections/introduction/context" } },
@@ -1248,6 +1250,8 @@ test("turning a gate off needs the author's confirmation at the desk", () =>
 		rmSync(path.join(workspace, `.planning/checkpoints/${PLAN_GATE}.json`));
 		assert.match(blocked(await write(host, "paper/introduction.md")) ?? "", /has not answered "Lead with the protocol/);
 		await answer(host, GATE, "protocol-first");
+		assert.match(blocked(await write(host, "paper/introduction.md")) ?? "", /the author has not said what it must say; run discuss-section/, "nobody has said what this section argues");
+		put(workspace, ".planning/sections/introduction/context.md", "# Points\n\n- P1 The flush is half of the commit.\n");
 		assert.equal(blocked(await write(host, "paper/introduction.md")), null);
 	}));
 
