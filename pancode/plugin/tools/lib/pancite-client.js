@@ -143,6 +143,20 @@ async function impact(entries, options = {}) {
   return exchange(request, request.providers || IMPACT_PROVIDERS, (text) => validateImpactResponse(text, keys), options);
 }
 
+const CHECK_STATUSES = new Set(['verified', 'mismatch', 'retracted', 'ambiguous', 'not_found', 'unavailable', 'unsupported', 'unreadable']);
+const MAX_CHECK = { entries: 300, bytes: 900 * 1024 };
+
+/** Compares BibTeX entries with the public indexes; the caller keeps to MAX_CHECK. */
+async function check(bibliography, options = {}) {
+  refuseOffline();
+  const request = { schema_version: SCHEMA, operation: 'check', bibliography, timeout_seconds: timeoutFrom(options, 180) };
+  return exchange(request, Object.keys(PROVIDERS), (text) => {
+    const data = parseBounded(text);
+    if (data?.schema_version !== SCHEMA || data.metadata?.operation !== 'check' || !Array.isArray(data.results) || data.results.some((entry) => typeof entry?.key !== 'string' || !CHECK_STATUSES.has(entry.status))) throw new Error('PanCite returned an incompatible check response; update both companions');
+    return data;
+  }, options);
+}
+
 async function exchange(request, providers, validate, options) {
   if (options.signal && options.signal.aborted) throw new Error('PanCite request cancelled');
   const command = process.env.PANWRITE_PANCITE_COMMAND || 'pancite-panwrite';
@@ -201,4 +215,4 @@ async function exchange(request, providers, validate, options) {
   });
 }
 
-module.exports = { search, impact, requestFor, impactRequestFor, impactRequestBytes, validateResponse, validateImpactResponse, MAX_IMPACT_ENTRIES: 25, MAX_REQUEST_BYTES };
+module.exports = { search, impact, check, MAX_CHECK, requestFor, impactRequestFor, impactRequestBytes, validateResponse, validateImpactResponse, MAX_IMPACT_ENTRIES: 25, MAX_REQUEST_BYTES };

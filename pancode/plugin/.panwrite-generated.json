@@ -55,11 +55,11 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/audit-milestone.md",
-      "sha256": "7f6a037462f57fd3a846d0f54100a632ca25f1a463014235e121c73f21519c44"
+      "sha256": "1724477b65f3e25c889e20e5ab55dbc222a46be239330215bbf3453dbfdc6cc8"
     },
     {
       "path": "dev.pancode/prompts/panwrite/check-refs.md",
-      "sha256": "816352fdca8dae86968ec358aa332d7cb42f6856c85637d522f464dc2153251a"
+      "sha256": "3a53c37e3770df78fccb4a2163035ac47a90ebfff884e1fdc490beb291b815ae"
     },
     {
       "path": "dev.pancode/prompts/panwrite/check-todos.md",
@@ -303,11 +303,11 @@
     },
     {
       "path": "skills/panwrite/references/audit-milestone.md",
-      "sha256": "0fd1f090a4719b3538e7bc3cabe3c6d2cb5db686244afd5ae407333092f695c7"
+      "sha256": "a34e05e2deef66decd8e0b6a3f6c6f771ffdcbb353fa1f6fb9791787699e2a2b"
     },
     {
       "path": "skills/panwrite/references/check-refs.md",
-      "sha256": "12f65b9960c99c92dd1d03982dda564aed9679c8a78f1bdf511583228db59a8a"
+      "sha256": "8a922dcf434e41618992b8e39ea9b8dae4fb763e996753f38b54d2de1e316a96"
     },
     {
       "path": "skills/panwrite/references/check-todos.md",
@@ -519,7 +519,7 @@
     },
     {
       "path": "tools/lib/bib.js",
-      "sha256": "ddd20a784f540068de69d12201be187c5545729444d5e790a9a086688aa6ce66"
+      "sha256": "c4bccee1b0dd2acca87ace6f2ef88cd238c15574bbc4584c432076c2725b968f"
     },
     {
       "path": "tools/lib/check.js",
@@ -543,7 +543,7 @@
     },
     {
       "path": "tools/lib/pancite-client.js",
-      "sha256": "72d9e93cfd12b7fa9465fc693bb03fe5d92ea99a2a1646d8b21a320e36d38944"
+      "sha256": "da2a0aec55c4c809f94740d8d8f6f95d2305674eb2e40030fe8d288788e9b988"
     },
     {
       "path": "tools/lib/project.js",
@@ -563,7 +563,7 @@
     },
     {
       "path": "tools/panwrite-tool.js",
-      "sha256": "b1ed0b86355425e6ce9db15fafab9479e9ccd0088f6cd398d4e606f13e1c3191"
+      "sha256": "10e27c8af6f3ea6910deddc7722d72796ef9e594178ae65714ba9756875dbb01"
     }
   ]
 }

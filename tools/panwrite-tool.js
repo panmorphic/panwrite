@@ -21,6 +21,7 @@ const COMMANDS = [
   { command: 'facts', usage: 'facts [<section or file.md> ...] [--all]', about: 'Numbers, names and quotations in the text that appear in nothing the author supplied and in no source record.', options: ['all'], effects: ['filesystem.read'] },
   { command: 'validate', usage: 'validate', about: 'Check every record of the project against its schema, and the links and sums between them.', options: [], effects: ['filesystem.read'] },
   { command: 'bib-check', usage: 'bib-check [--bib=<file.bib>]', about: 'Citations in the text against the bibliography and the source records: missing, doubled, incomplete, not verified, never cited.', options: ['bib'], effects: ['filesystem.read'] },
+  { command: 'bib-verify', usage: 'bib-verify [--bib=<file.bib>] [--all] [--timeout=<seconds>]', about: 'Compare the cited entries (with --all, every entry) with the public indexes through PanCite: does the work exist, are its details right, was it retracted.', options: ['bib', 'all', 'timeout'], effects: ['filesystem.read', 'network.search'] },
   { command: 'bib-index', usage: 'bib-index <file.bib> [--key=<key>] [--query=<text>]', about: 'Entries of a bibliography, one entry, or a search in it.', options: ['key', 'query'], effects: ['filesystem.read'] },
   { command: 'bib-format', usage: 'bib-format <file.bib> --key=<key> [--style=bibtex|al-folio]', about: 'One entry in clean BibTeX. Nothing is added; missing fields are listed.', options: ['key', 'style'], effects: ['filesystem.read'] },
   { command: 'bib-impact', usage: 'bib-impact <file.bib> [--timeout=<seconds>]', about: 'Citation counts of the entries, through PanCite.', options: ['timeout'], effects: ['filesystem.read', 'network.search'] },
@@ -159,6 +160,18 @@ const RUN = {
     const root = projectRoot();
     return require('./lib/bib').check(root, texts(root), bibFiles(root, flags.get('bib')), sourcesOf(root));
   },
+  async 'bib-verify'({ flags }) {
+    const { projectRoot, bibFiles } = require('./lib/document');
+    const [bib, pancite, root] = [require('./lib/bib'), require('./lib/pancite-client'), projectRoot()];
+    const files = bibFiles(root, flags.get('bib'));
+    if (files.length === 0) throw new Refusal('no .bib file in this project; name one with --bib=<file.bib>');
+    const list = files.flatMap((name) => bib.entries(fs.readFileSync(name, 'utf8')));
+    const cited = flags.has('all') ? null : new Set(texts(root).flatMap((entry) => bib.citations(entry.text)).map((use) => use.key));
+    const chosen = cited ? list.filter((entry) => cited.has(entry.key)) : list;
+    if (chosen.length === 0) throw new Refusal('the text cites no entry of this bibliography; check every entry with --all');
+    const seconds = number(flags, 'timeout', 180, 1, LIMITS.seconds);
+    return bib.verify(chosen, { limits: pancite.MAX_CHECK, ask: (bibliography) => pancite.check(bibliography, { timeoutSeconds: seconds }), onProgress: (done, total) => process.stderr.write(`bib-verify: ${done}/${total}\n`) });
+  },
   'bib-index'({ flags, positional: [source] }) {
     const bib = require('./lib/bib');
     const list = bib.entries(read(source));
@@ -217,7 +230,7 @@ async function main(argv) {
   if (!declared) throw new Refusal(`unknown command: ${command}; run list for the commands`);
   if (flags.has('help')) return declared;
   for (const name of flags.keys()) if (!declared.options.includes(name) && !['offline', 'author-approved'].includes(name)) throw new Refusal(`unknown --${name} for ${command}: ${declared.usage}`);
-  if (rest.length > ({ render: 200, facts: 200, validate: 0, 'bib-check': 0, 'citation-search': 0 }[command] ?? 1)) throw new Refusal(`too many arguments: ${declared.usage}`);
+  if (rest.length > ({ render: 200, facts: 200, validate: 0, 'bib-check': 0, 'bib-verify': 0, 'citation-search': 0 }[command] ?? 1)) throw new Refusal(`too many arguments: ${declared.usage}`);
   if (declared.effects.some((effect) => effect.startsWith('network.'))) {
     if (flags.has('offline') || /^(?:1|true)$/u.test(process.env.PANWRITE_TOOL_OFFLINE ?? '')) throw new Refusal(`${command} is refused in offline mode: it sends data to outside services`);
     if (!flags.has('author-approved') && confidential()) throw new Refusal(`this project is confidential: show the author the exact words ${command} would send and to whom, and repeat the command with --author-approved only after their yes to these words`);

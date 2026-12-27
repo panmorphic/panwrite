@@ -144,4 +144,33 @@ function check(root, texts, files, sources) {
   return { ok: result.not_in_bibliography.length === 0 && result.doubled_keys.length === 0 && result.retracted.length === 0, ...result };
 }
 
-module.exports = { entries, row, doubled, search, format, missing, citations, check, plain };
+/** Asks the public indexes whether each entry exists as written; entries they could not answer in time are asked once more. */
+async function verify(list, { ask, limits, onProgress = () => {} }) {
+  const results = new Map();
+  const pass = async (open) => {
+    for (let from = 0; from < open.length;) {
+      let to = from, bytes = 0;
+      while (to < open.length && to - from < limits.entries && (bytes += Buffer.byteLength(open[to].text) + 2) <= limits.bytes) to += 1;
+      if (to === from) throw new Error(`the entry ${open[from].key} is too large to check`);
+      const { results: found } = await ask(open.slice(from, to).map((entry) => entry.text).join('\n\n'));
+      for (const entry of found) results.set(entry.key, entry);
+      onProgress(from = to, open.length);
+    }
+  };
+  await pass(list);
+  await pass(list.filter((entry) => results.get(entry.key)?.status === 'unavailable'));
+  const rows = list.map((entry) => results.get(entry.key) ?? { key: entry.key, status: 'unavailable', explanation: 'no answer' });
+  const unsure = (entry) => Object.entries(entry.fields ?? {}).filter(([, match]) => match === 'unknown').map(([field]) => field);
+  const fine = rows.filter((entry) => entry.status === 'verified' && !(entry.notices ?? []).length);
+  return {
+    ok: rows.every((entry) => ['verified', 'unsupported'].includes(entry.status)), checked: rows.length,
+    counts: rows.reduce((counts, { status }) => ({ ...counts, [status]: (counts[status] ?? 0) + 1 }), {}),
+    verified: fine.map((entry) => ({ key: entry.key, identifier: entry.identifier ?? null, ...(unsure(entry).length ? { not_confirmed: unsure(entry) } : {}) })),
+    look_at: rows.filter((entry) => !fine.includes(entry)).map(({ key, status, explanation, issues, differences, notices, duplicate_of: twin, correction, candidates }) => Object.fromEntries(Object.entries({
+      key, status, explanation, issues, differences, notices, duplicate_of: twin, correction,
+      candidates: (candidates ?? []).slice(0, 3).map((work) => `${work.authors?.[0]?.name ?? '?'}: ${work.title} (${work.year ?? 'no year'}) ${work.id ?? ''}`.trim())
+    }).filter(([, value]) => value != null && value.length !== 0)))
+  };
+}
+
+module.exports = { verify, entries, row, doubled, search, format, missing, citations, check, plain };
