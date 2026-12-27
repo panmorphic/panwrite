@@ -2788,6 +2788,12 @@ async function recordTool(ctx: ExtensionContextV2, input: Json): Promise<{ text:
 	const writes = normalizeWrites(input);
 	const uris = writes.map((write) => write.uri);
 	if (new Set(uris).size !== uris.length) throw new Error("each record may appear once in writes");
+	const finished = writes.filter((write) => /^project:\/\/sections\/[^/]+$/u.test(write.uri) && (write.record as Json | null)?.status === "complete");
+	for (const { uri } of finished) {
+		const section = (await deskFor(ctx)).sections.find((row) => uri === `project://sections/${row.id}`);
+		if (section?.status !== "complete" && section?.acceptance.decision !== ACCEPT)
+			throw new Error(`${uri}: only the author's acceptance completes a section, and none is recorded for this text. Leave its status at reviewing; verify-work asks the author`);
+	}
 	const starts = armed !== null && declares(armed, "project://manifest", "create");
 	const { recovered, prepared, confirm } = withLock(workspace, () => {
 		const recovered = recover(workspace);
@@ -4245,7 +4251,7 @@ export default function extension(api: ExtensionApiV2): void {
 		const id = String((input as Json).checkpoint ?? "");
 		const desk = await deskFor(ctx);
 		const checkpoint = desk.checkpoints.find((entry) => entry.id === id);
-		if (!checkpoint) return { text: `No checkpoint ${id}.` };
+		if (!checkpoint) return { text: `gate opens a checkpoint that exists, by its id, and "${id.slice(0, 80)}" is none. Open ones: ${askable(desk, []).map((entry) => entry.id).join(", ") || "none"}. Put a new question to the author with ask_user, or end the step and say what waits for them.` };
 		if (!askable(desk, []).includes(checkpoint))
 			return { text: `${id} is already ${checkpoint.status}${sealedAnswer(checkpoint) ? ` by ${decider(checkpoint)} at this desk` : ""}.` };
 		return { text: `Asking the author: ${checkpoint.request}`, interview: { id: "gate-one", title: "PanWrite gate", total: 1, step: await ask(ctx, desk, checkpoint) } };

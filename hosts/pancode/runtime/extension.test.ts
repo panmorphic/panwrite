@@ -1633,10 +1633,13 @@ test("an accepted section is handed back to verify-work, which marks it complete
 			created_at: "2026-09-01T11:00:00Z",
 		});
 		assert.equal((await nextStep(host)).data.kind, "gate");
+		const complete = () => host.tool("record", { uri: "project://sections/introduction", record: { ...read(workspace, sectionFile), status: "complete" }, expect_sha256: sha(workspace, sectionFile) });
+		assert.match((await complete()).text, /only the author's acceptance completes a section/);
 		await answer(host, "accept-introduction", "accept");
 		const apply = await nextStep(host);
 		assert.deepEqual([apply.data.kind, apply.data.action, apply.data.section], ["step", "verify-work", "introduction"], apply.text);
 		assert.match(apply.text, /accepted Introduction; verify-work marks it complete/);
+		assert.match((await complete()).text, /^Wrote/);
 	}, DRIVEN_PLUGIN));
 
 test("the desk's advance key fills the advance prompt only while the plugin serves it", () =>
