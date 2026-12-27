@@ -3,8 +3,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const client = require('../../bin/lib/pancite-client');
-const fetcher = require('../../bin/lib/citation-fetcher');
+const client = require('../tools/lib/pancite-client');
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'panwrite-pancite-'));
 const previous = { ...process.env };
 const envelope = { schema_version: 'pancite.panwrite/v1', results: [{
@@ -22,8 +21,6 @@ async function main() {
     assert.throws(() => client.requestFor('topic', options));
   }
   assert.throws(() => client.requestFor('x'.repeat(513), {}));
-  await assert.rejects(fetcher.search('topic', { backend: 'unknown' }), /Unknown/);
-  await assert.rejects(fetcher.search('topic', { backend: 'legacy' }), /removed/);
   assert.strictEqual(client.validateResponse(JSON.stringify(envelope), 1).results[0].verification, 'candidate');
   assert.throws(() => client.validateResponse('{broken', 1), /malformed/);
   assert.throws(() => client.validateResponse(JSON.stringify({ ...envelope, schema_version: 'future/v2' }), 1), /incompatible/);
@@ -49,7 +46,7 @@ async function main() {
       if (process.env.UNRELATED_TOKEN || process.env.SERPAPI_API_KEY || process.env.PANCITE_DEFAULT_PROVIDERS || !process.env.PANCITE_CONTACT_EMAIL) process.exit(4);
       process.stdout.write(JSON.stringify(out));
     });`);
-    const result = await fetcher.search('topic; $(do-not-execute)', { backend: 'pancite', limit: 1 });
+    const result = await client.search('topic; $(do-not-execute)', { limit: 1 });
     assert.strictEqual(result.results[0].verification, 'candidate');
     assert.ok(!Object.hasOwn(result.results[0], 'citationCount'));
     companion('crash', 'process.stderr.write("private-secret"); process.exit(7);');
@@ -66,7 +63,7 @@ async function main() {
     await assert.rejects(pending, /cancelled/);
   }
   // The impact operation (pancite.panwrite/v1, operation "impact").
-  const impactFixture = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'pancite-impact-response.json'), 'utf8'));
+  const impactFixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'pancite-impact-response.json'), 'utf8'));
   const impactKeys = new Set(impactFixture.results.map((result) => result.key));
   const entry = { key: 'lecun2015', title: 'Deep learning', doi: '10.1038/nature14539', year: 2015 };
   assert.deepStrictEqual(client.impactRequestFor([entry], {}), { schema_version: 'pancite.panwrite/v1', operation: 'impact', entries: [entry], timeout_seconds: 90 });
@@ -110,6 +107,14 @@ async function main() {
     const impacted = await client.impact([entry]);
     assert.strictEqual(impacted.results[0].citation_count, 5000);
     delete process.env.SEMANTIC_SCHOLAR_API_KEY;
+    companion('check', `let input=''; process.stdin.on('data', b=>input+=b); process.stdin.on('end',()=>{
+      const { operation, bibliography } = JSON.parse(input);
+      if (operation !== 'check') process.exit(3);
+      const results = [...bibliography.matchAll(/@\\w+\\{(\\w+)/g)].map(([, key]) => ({ key, status: key === 'odd' ? 'guessed' : 'verified' }));
+      process.stdout.write(JSON.stringify({ schema_version: 'pancite.panwrite/v1', results, metadata: { operation, counts: {} } }));
+    });`);
+    assert.deepStrictEqual((await client.check('@misc{a, title={A}}')).results, [{ key: 'a', status: 'verified' }]);
+    await assert.rejects(client.check('@misc{odd, title={A}}'), /incompatible check response/);
   }
   console.log('✓ PanCite input, provenance, environment, offline, failure, size, timeout and cancellation contracts, and the impact operation');
 }

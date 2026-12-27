@@ -4,7 +4,7 @@ display-only: true
 ---
 
 ```text
-PanWrite 1.4.3
+PanWrite 1.5.0
 
 Begin with /panwrite:new-paper. Then /panwrite:advance runs the next steps until you are needed.
 

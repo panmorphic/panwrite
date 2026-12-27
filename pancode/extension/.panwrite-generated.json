@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "pancode-extension.yaml",
-      "sha256": "06b653b6fbfc460748bb31243cf55ee7f0adfbcb8016e52eeba122c106b949e8"
+      "sha256": "d4a0d6e2fcf9e0329518d69cbb89cf366a90cb0efb27c81f18133924f034768d"
     },
     {
       "path": "project/schemas/checkpoint.schema.json",

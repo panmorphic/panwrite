@@ -5,10 +5,10 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const pancite = require('../../bin/lib/pancite-client');
-const analyzer = require('../../bin/lib/analyze-impact');
+const pancite = require('../tools/lib/pancite-client');
+const analyzer = require('../tools/lib/analyze-impact');
 
-const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'pancite-impact-response.json'), 'utf8'));
+const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'pancite-impact-response.json'), 'utf8'));
 const originalImpact = pancite.impact;
 
 function respond(entries) {

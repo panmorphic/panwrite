@@ -95,7 +95,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/help.md",
-      "sha256": "af325c1151b99dfaa4c7cc6d8c7892fe96d41175c41a158983d2b73a822d7a1c"
+      "sha256": "c9da86f274049f820f2a3556831b7605134d0e60b4040a6ce9fba8dad707db40"
     },
     {
       "path": "dev.pancode/prompts/panwrite/insert-section.md",
@@ -183,7 +183,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "8bf11d589db47db74ae055a8c610379747444d32be2e2a33af3cfb35311d1e02"
+      "sha256": "95992341588e9da32922edcf997b69d25903a6251383c8ffd4a866e215cc4785"
     },
     {
       "path": "project/README.md",

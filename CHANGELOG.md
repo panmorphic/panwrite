@@ -5,13 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.5.0] - unreleased
 
-- PanWrite is now source-available under the Panmorphic License 1.0. Releases up to 1.4.3 stay under Apache-2.0.
+PanWrite now makes the finished files, knows the rules of the call you write for, and keeps a confidential project closed. Existing projects keep working. It needs PanCode 0.9.16 or later.
+
+### Added
+
+- **Files.** `make-document` turns the written sections into PDF, Word, PowerPoint, LaTeX and form texts, and measures them: pages of each part, margins, fonts, open marks, text that runs off a slide. `create-slides` and `create-poster` make real files too. Your own Word or PowerPoint template can carry the layout.
+- **Targets.** `target.yaml` holds the rules of a call or venue. Shipped: ERC Consolidator 2027, NSF SBIR/STTR Phase I, DOE SBIR/STTR Phase I, DOE Genesis Mission Phase II, investor pitch with one-pager, business plan, research paper.
+- **Your points stay yours.** `discuss-section` keeps your points in your words, the plan names the points each paragraph rests on, and `panwrite-tool facts` lists every number, name and quotation that appears in nothing you supplied.
+- **Confidential projects.** With `privacy.confidential` on, only the models you list may read the project, and no search, web page or network command runs until you have seen its exact words.
+- **References.** `bib-verify` asks the public indexes, through PanCite, whether each cited work exists as written and whether it was retracted.
+- **Word edits.** `apply-edits` reads a colleague's Word file back: tracked changes, comments, and changes made without tracking.
 
 ### Changed
 
-- The npm package name is now `@panmorphic/panwrite` (private development tooling; nothing is published to npm).
+- PanWrite is source-available under the Panmorphic License 1.0. Releases up to 1.4.3 stay under Apache-2.0.
+- One skill, `panwrite`, replaces the seven skills. Every action is one Markdown file, in the plugin and in the sources.
+- The desk refuses only commands that name its own records. Ordinary shell commands are no longer stopped.
+- A milestone archive also holds `deliverables/`, `target.yaml` and the bibliographies.
+
+### Removed
+
+- The actions `contribute`, `report-bug`, `request-feature` and `update`, which no host could run.
+- The citation ranker and the roles that repeated another role's work.
 
 ## [1.4.3] - 2026-12-23
 
