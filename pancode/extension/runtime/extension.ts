@@ -1837,7 +1837,7 @@ function sectionNext(served: ServedPlugin, section: SectionRow): Next {
 				return step(served, "plan-section", id, `${section.title} cannot be drafted: ${section.plan.reason}.`);
 			// A draft written and validated after its plan's approval is past drafting even when the record still says writing.
 			if (section.plan.state === "approved" && section.plan.approvedAt && !unappliedPlan(section)) return reviewNext(served, section);
-			return step(served, "write-section", id, section.plan.state === "approved" && section.writtenAt !== null && section.plan.approvedAt && section.writtenAt >= Date.parse(section.plan.approvedAt) ? unappliedReason(section) : `${section.title} has ${section.plan.state === "approved" ? "an approved plan" : "a plan, and plans need no approval here"}.`);
+			return step(served, "write-section", id, section.plan.state === "approved" && section.writtenAt !== null && section.plan.approvedAt && section.writtenAt >= Date.parse(section.plan.approvedAt) ? unappliedReason(section) : `${section.title} has ${section.plan.state === "approved" ? "an approved plan" : "a plan, and plans need no approval here"}.${section.plan.state === "policy" && section.writeValidatedAt !== null ? " When the draft already follows it, only set the section to reviewing." : ""}`);
 		default:
 			if (!section.stages.discuss) return step(served, "discuss-section", id, `Settle what ${section.title} must argue.`);
 			if (section.research.required && !section.research.present)

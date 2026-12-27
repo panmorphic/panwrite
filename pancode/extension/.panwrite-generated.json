@@ -111,7 +111,7 @@
     },
     {
       "path": "runtime/extension.ts",
-      "sha256": "d35867ee00350e7bed55ce79b319dd794d6692fc374f490e58fb2f6818ba8d6f"
+      "sha256": "7179c1a9b424dce96a17ed7633745c8e127512b3585081d1bccc1f45329aee2a"
     },
     {
       "path": "runtime/help.json",
