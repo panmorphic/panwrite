@@ -138,6 +138,7 @@ const PANCITE = ['search-papers', 'resolve-paper', 'verify-citation', 'get-citat
 const writesRecords = (action) => action.produces.some(isRecord);
 const writesFiles = (action) => action.produces.some((output) => !isRecord(output));
 
+const verifies = (action) => /`(?:panwrite-tool )?bib-verify/u.test(action.body);
 // Actions that may send words out, which a confidential project's author sees first.
 const goesOut = (action) => action.search || action.web || /`(?:panwrite-tool )?(?:bib-verify|bib-impact|citation-search)/u.test(action.body);
 
@@ -152,7 +153,7 @@ function deskTools(action) {
 function promptTools(action) {
   return ['read', 'grep', 'find', 'ls', 'context',
     ...(writesFiles(action) ? ['write', 'edit', 'verify'] : []), ...(action.asks ? ['ask_user'] : []), ...(action.roles.length ? ['dispatch', 'monitor'] : []),
-    ...(action.web ? ['web_fetch'] : []), ...(action.tool ? ['bash'] : []), ...deskTools(action).map(desk), ...(action.search ? PANCITE : [])];
+    ...(action.web ? ['web_fetch'] : []), ...(action.tool ? ['bash'] : []), ...deskTools(action).map(desk), ...(action.search ? PANCITE : []), ...(verifies(action) ? ['mcp_pancite__check-bibliography'] : [])];
 }
 
 const roleTools = (role) => (role.writes
@@ -180,6 +181,7 @@ function deskSection(action) {
   if (goesOut(action)) lines.push('In a confidential project a search or fetch is refused until the author has approved its exact words: put all of them into one `outside` call, then make the approved ones unchanged.');
   if (action.archive) lines.push('`archive` copies the whole project into the archive with a hash list. Never copy by hand.');
   if (action.tool) lines.push('`panwrite-tool` stands for `node ${pluginRoot}/tools/panwrite-tool.js`. Run it alone, with `bash`, from the project folder.');
+  if (verifies(action)) lines.push('Here `bib-verify` is the PanCite tool `mcp_pancite__check-bibliography {file: "<the .bib file>"}`, called through the gateway: it runs outside the shell\'s sandbox, which lets no command reach the indexes before the author allows each one. Only when PanCite is not running, use the command `panwrite-tool bib-verify`, and tell the author in one line that `/mcp trust pancite` makes this work. An answer `unavailable` or a refused network says nothing about a reference.');
   if (action.search) lines.push('Search with the attached PanCite tools through the gateway: `mcp_pancite__search-papers {query, providers, limit}` (at most 10 for each provider), then `mcp_pancite__resolve-paper {identifier}` or `mcp_pancite__verify-citation {citation, expected_title, expected_year}`. If PanCite is not running, use `panwrite-tool citation-search --query="..." --providers=crossref,datacite` and tell the author in one line that `pancode mcp trust pancite` gives better results. If PanCite or PanCode refuses a search, it is refused: do not try another way. Workers cannot search; hand them the results.');
   return lines;
 }

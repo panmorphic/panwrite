@@ -15,9 +15,12 @@ PanWrite runs `pancite-panwrite` from `PATH`. For another place, set
 `PANWRITE_PANCITE_COMMAND` to its absolute path before you start the agent.
 
 **In PanCode** the plugin also declares PanCite as an MCP server, started with `uvx`. PanCode starts
-it only after your trust: `pancode mcp trust pancite --network`, then `/reload mcp`. An update of the
-plugin needs the trust again. If you have `plugin:pancite` as well, PanCode keeps one of the two
-declarations, and PanWrite works with either. Your own entry `pancite` in PanCode's user `mcp.yaml` wins over both.
+it only after your trust: `/mcp trust pancite` in the session, or `pancode mcp trust pancite` in the
+project's folder. An update of the plugin needs the trust again. This is the way to check references
+in PanCode, which asks you before it hands over the `.bib` file. With PanCite 0.6.0 a command in
+PanCode's shell sandbox cannot reach the indexes. If you have `plugin:pancite` as well, PanCode keeps
+one of the two declarations, and PanWrite works with either. Your own entry `pancite` in PanCode's
+user `mcp.yaml` wins over both.
 
 ## What asks the indexes
 

@@ -18,6 +18,7 @@ allowed-tools:
   - extension_panwrite__measure_section
   - extension_panwrite__gate
   - extension_panwrite__outside
+  - mcp_pancite__check-bibliography
 delegated-tools:
   - context
   - find
@@ -53,6 +54,7 @@ Start from the desk's status, which this turn began with, or call `status`. Then
 `record` writes records. Read a record first and pass back its `revision` as `expect_revision` (state, outline, decisions) or its hash as `expect_sha256` (all others); a new record needs neither, but read its address before you create it: the answer shows a record of that kind. Put records that belong together into one call as `writes`. The desk sets revisions and times, checks every field and reads back. When it says a record would not validate or was read too long ago, repair or read again and resend. Any other refusal ends the action: never write a record by hand or by shell.
 In a confidential project a search or fetch is refused until the author has approved its exact words: put all of them into one `outside` call, then make the approved ones unchanged.
 `panwrite-tool` stands for `node ${pluginRoot}/tools/panwrite-tool.js`. Run it alone, with `bash`, from the project folder.
+Here `bib-verify` is the PanCite tool `mcp_pancite__check-bibliography {file: "<the .bib file>"}`, called through the gateway: it runs outside the shell's sandbox, which lets no command reach the indexes before the author allows each one. Only when PanCite is not running, use the command `panwrite-tool bib-verify`, and tell the author in one line that `/mcp trust pancite` makes this work. An answer `unavailable` or a refused network says nothing about a reference.
 
 ## Questions
 

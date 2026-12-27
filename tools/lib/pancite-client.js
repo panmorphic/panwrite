@@ -11,7 +11,9 @@ const PROVIDERS = Object.freeze({
   semantic_scholar: ['SEMANTIC_SCHOLAR_API_KEY'], openalex: ['OPENALEX_API_KEY'],
   serpapi: ['SERPAPI_API_KEY'], scopus: ['SCOPUS_API_KEY', 'SCOPUS_INSTTOKEN'], wos: ['WOS_API_KEY']
 });
-const RUNTIME_ENV = ['PATH', 'PATHEXT', 'SYSTEMROOT', 'WINDIR', 'LANG', 'LC_ALL', 'TMPDIR', 'TEMP', 'TMP'];
+// A sandbox such as PanCode's lets commands out through its proxy only, so the companion must know it.
+const RUNTIME_ENV = ['PATH', 'PATHEXT', 'SYSTEMROOT', 'WINDIR', 'LANG', 'LC_ALL', 'TMPDIR', 'TEMP', 'TMP', 'SSL_CERT_FILE', 'SSL_CERT_DIR',
+  ...['http_proxy', 'https_proxy', 'all_proxy', 'no_proxy'].flatMap((name) => [name, name.toUpperCase()])];
 // The impact operation's providers, in fallback order; PanCite defaults to both.
 const IMPACT_PROVIDERS = Object.freeze(['semantic_scholar', 'openalex']);
 const IMPACT_STATUSES = new Set(['matched', 'ambiguous', 'not_found', 'unavailable']);
@@ -213,7 +215,7 @@ async function exchange(request, providers, validate, options) {
     child.stderr.on('data', (chunk) => { said = (said + chunk).slice(-4096); });
     child.on('close', (code) => {
       if (settled) return;
-      if (code !== 0) return finish(code === 124 ? timedOut() : new Error(FAILURES[/"code"\s*:\s*"(\w+)"/u.exec(said)?.[1] ?? (request.operation === 'check' ? 'unsupported_operation' : '')] ?? 'PanCite companion failed; run pancite-panwrite --check'));
+      if (code !== 0) return finish(code === 124 ? timedOut() : new Error(FAILURES[/"code"\s*:\s*"(\w+)"/u.exec(said)?.[1] ?? (request.operation === 'check' && said.includes('Invalid request or incompatible') ? 'unsupported_operation' : '')] ?? 'PanCite companion failed; run pancite-panwrite --check'));
       try { finish(null, validate(Buffer.concat(chunks).toString('utf8'))); }
       catch (error) { finish(error); }
     });

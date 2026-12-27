@@ -55,11 +55,11 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/audit-milestone.md",
-      "sha256": "948e9319324e8377db959a7a501eb7cc9201a8c2274a8a581dd1e3c2a272c350"
+      "sha256": "c277b76f32a0afc27de7b36dd385eb48b2eb9315691c1c78bd24091a8eaec072"
     },
     {
       "path": "dev.pancode/prompts/panwrite/check-refs.md",
-      "sha256": "8a17f836c2d13c3c48fce930f2b0ac5e610091e5b6b29d2504f744eab6767c74"
+      "sha256": "dcca4cd9b5edc56a79f86f61cccd9c13a5ecc0a3a307486d1fc3ade17f7c19bc"
     },
     {
       "path": "dev.pancode/prompts/panwrite/check-todos.md",
@@ -543,7 +543,7 @@
     },
     {
       "path": "tools/lib/pancite-client.js",
-      "sha256": "051c271e36afbfc763b66a30b618c7cbaf0310eeb820e3de05d901dca6cce6a8"
+      "sha256": "85be9f025cc1f0fde303ca75f401f71ce048a5a3034920570088ce958af30aa6"
     },
     {
       "path": "tools/lib/project.js",
