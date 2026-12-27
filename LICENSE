@@ -1,3 +1,47 @@
+Panmorphic License 1.0
+
+Copyright 2026 Anthony Kougkas
+
+PREAMBLE
+PanWrite is made available under the Apache License, Version 2.0 (the "Apache License", reproduced below), as modified
+by the Additional Conditions in this file. Where the Additional Conditions and the Apache License conflict, the
+Additional Conditions govern. Third-party code that a file header or NOTICE marks with another license remains under
+that license. The "Licensor" is Anthony Kougkas. The "Software" is PanWrite.
+
+ADDITIONAL CONDITIONS
+
+1. Permitted users. You may exercise the rights the Apache License grants only if you are one of these:
+   (a) an individual using the Software for yourself, including paid work you perform as a self-employed person;
+   (b) an organization that, together with its affiliates, had fewer than 100 individuals working for it (employees
+       and independent contractors) and less than 1,000,000 US dollars in total revenue during its last tax year;
+   (c) anyone using the Software only for noncommercial research, teaching or study, including at a university,
+       school, nonprofit or public research institution;
+   (d) an individual evaluating the Software on behalf of any organization, for no more than 32 consecutive days.
+   Work you do for an organization that is not a permitted user is not covered by (a), except under (c) or (d).
+
+2. Commercial license. Any other use, including use by or on behalf of an organization that is not a permitted user,
+   requires a separate written license from the Licensor.
+
+3. Commons Clause License Condition v1.0. The Software is provided to you by the Licensor under the License, as
+   defined below, subject to the following condition. Without limiting other conditions in the License, the grant of
+   rights under the License will not include, and the License does not grant to you, the right to Sell the Software.
+   For purposes of the foregoing, "Sell" means practicing any or all of the rights granted to you under the License to
+   provide to third parties, for a fee or other consideration (including without limitation fees for hosting or
+   consulting/support services related to the Software), a product or service whose value derives, entirely or
+   substantially, from the functionality of the Software. Any license notice or attribution required by the License
+   must also include this Commons Clause License Condition notice. Software: PanWrite. License: Apache License,
+   Version 2.0, with these Additional Conditions. Licensor: Anthony Kougkas.
+   Using the Software as a tool to produce your own work, such as code, documents or research results, including
+   work you are paid for, is not selling the Software.
+
+4. Attribution. Every copy and every derivative work of the Software must keep LICENSE, NOTICE and all copyright
+   notices intact, and a derivative work must state prominently that it is based on PanWrite by Anthony Kougkas. A
+   derivative work may not be named PanWrite or use the PanWrite name or marks except to state that origin.
+
+5. Ending. If you use the Software outside these conditions, your license ends. It is restored if you come into
+   compliance within 30 days after the Licensor tells you of the breach, once per 12 months.
+
+APACHE LICENSE, VERSION 2.0
 
                                  Apache License
                            Version 2.0, January 2004
@@ -175,28 +219,3 @@
       of your accepting any such warranty or additional liability.
 
    END OF TERMS AND CONDITIONS
-
-   APPENDIX: How to apply the Apache License to your work.
-
-      To apply the Apache License to your work, attach the following
-      boilerplate notice, with the fields enclosed by brackets "[]"
-      replaced with your own identifying information. (Don't include
-      the brackets!)  The text should be enclosed in the appropriate
-      comment syntax for the file format. We also recommend that a
-      file or class name and description of purpose be included on the
-      same "printed page" as the copyright notice for easier
-      identification within third-party archives.
-
-   Copyright [yyyy] [name of copyright owner]
-
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.

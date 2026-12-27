@@ -1,2 +1,11 @@
 PanWrite
 Copyright 2026 Anthony Kougkas
+
+PanWrite is licensed under the Panmorphic License 1.0 in the LICENSE file, which
+is the Apache License, Version 2.0 with Additional Conditions, including the
+Commons Clause License Condition v1.0 (Software: PanWrite; License: Apache
+License, Version 2.0, with these Additional Conditions; Licensor: Anthony
+Kougkas).
+
+test/fixtures/agent-plugin-1.0.0.schema.json comes from the Agent Plugins
+specification and stays under the Apache License, Version 2.0.
