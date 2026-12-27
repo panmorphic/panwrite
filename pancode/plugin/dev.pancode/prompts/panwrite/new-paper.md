@@ -54,6 +54,7 @@ Start from the desk's status, which this turn began with, or call `status`. Then
 ## Questions
 
 Ask with `ask_user`: one question in each call, with options where they help and always `operator_only: true`. Only the answer that comes back counts. No answer, a timeout or a cancelled question means: not decided. Then stop and say what waits.
+For the approval of what will be created, use the `header` "Create the project" every time.
 When the desk's status lists a pending checkpoint that belongs to this action, call `gate` with its id instead of asking yourself. Never write an answer into a checkpoint yourself.
 
 ## End

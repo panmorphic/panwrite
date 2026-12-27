@@ -4,6 +4,7 @@ description: Start a document with the author. Picks the rules of the call or ve
 create: [manifest, config, state, decisions, structure/outline, target]
 asks: true
 tool: true
+header: Create the project | the approval of what will be created
 ---
 
 1. If the folder already holds a project (`.planning/project.json`), change nothing. Say what it is and point to `progress`, `settings` or `create-outline`.

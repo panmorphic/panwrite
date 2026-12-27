@@ -115,7 +115,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/new-paper.md",
-      "sha256": "6feea1705d4ec2f1283bfdcb58e0834e8e292937ddef2aea769d0776a4efe25e"
+      "sha256": "4f81e253fb6f20e18ebfa234cc032aaf8f0c9dacbb81647b12316c55cb2e47a3"
     },
     {
       "path": "dev.pancode/prompts/panwrite/pause-writing.md",
@@ -519,7 +519,7 @@
     },
     {
       "path": "tools/lib/bib.js",
-      "sha256": "c4bccee1b0dd2acca87ace6f2ef88cd238c15574bbc4584c432076c2725b968f"
+      "sha256": "e3a33d78cc79ca09327c0e985f2f781d079983bffb34f51b17e319eaaa91f3dd"
     },
     {
       "path": "tools/lib/check.js",

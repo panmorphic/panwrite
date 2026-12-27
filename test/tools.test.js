@@ -79,6 +79,13 @@ test('the bibliography is read, checked against the text, and asked about only o
   assert.deepEqual(calls, [['lamport1978', 'half2020'], ['unused'], ['unused']]);
   assert.deepEqual([verified.ok, verified.counts, verified.look_at.map((entry) => entry.key)], [false, { verified: 2, not_found: 1 }, ['half2020']]);
   assert.deepEqual(verified.verified[0].not_confirmed, ['year']);
+  // An entry nobody closed hides none of those after it, and each batch carries the file's @string lines.
+  const broken = `@misc{open2020, title={Never closed, year={2020}\n${REFS}`;
+  assert.deepEqual(bib.entries(broken).map(({ key, unclosed }) => [key, unclosed]), [['open2020', true], ['lamport1978', false], ['half2020', false], ['unused', false]]);
+  await bib.verify(bib.entries(broken), { limits: { entries: 1, bytes: 1e6 }, ask: async (text) => {
+    assert.match(text, /^@string\{cacm/);
+    return { results: [] };
+  } });
 });
 
 test('the example records are a valid project, and a broken one is named', (t) => {
