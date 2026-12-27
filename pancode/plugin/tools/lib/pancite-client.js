@@ -144,6 +144,11 @@ async function impact(entries, options = {}) {
 }
 
 const CHECK_STATUSES = new Set(['verified', 'mismatch', 'retracted', 'ambiguous', 'not_found', 'unavailable', 'unsupported', 'unreadable']);
+const FAILURES = {
+  unsupported_operation: 'the installed PanCite cannot do this; checking references needs PanCite 0.6.0 or later (uv tool upgrade pancite)',
+  unusable_bibliography: 'PanCite cannot read this bibliography; panwrite-tool bib-check shows entries that are not closed or not complete',
+  request_too_large: 'the bibliography is too large for one PanCite request'
+};
 const MAX_CHECK = { entries: 300, bytes: 900 * 1024 };
 
 /** Compares BibTeX entries with the public indexes; the caller keeps to MAX_CHECK. */
@@ -203,11 +208,12 @@ async function exchange(request, providers, validate, options) {
       if (bytes > MAX_BYTES) return finish(new Error('PanCite response exceeds 2 MiB'));
       if (!settled) chunks.push(chunk);
     });
-    // Drain, but never relay child stderr (it may contain sensitive diagnostics).
-    child.stderr.on('data', () => {});
+    // Only a known error code is read from stderr, and its text never relayed: it may hold sensitive diagnostics.
+    let said = '';
+    child.stderr.on('data', (chunk) => { said = (said + chunk).slice(-4096); });
     child.on('close', (code) => {
       if (settled) return;
-      if (code !== 0) return finish(code === 124 ? timedOut() : new Error('PanCite companion failed; run pancite-panwrite --check'));
+      if (code !== 0) return finish(code === 124 ? timedOut() : new Error(FAILURES[/"code"\s*:\s*"(\w+)"/u.exec(said)?.[1] ?? (request.operation === 'check' ? 'unsupported_operation' : '')] ?? 'PanCite companion failed; run pancite-panwrite --check'));
       try { finish(null, validate(Buffer.concat(chunks).toString('utf8'))); }
       catch (error) { finish(error); }
     });

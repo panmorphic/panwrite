@@ -7,7 +7,7 @@ PanCite is a separate Python package. PanWrite does not install or update it.
 ## Install
 
 ```bash
-uv tool install pancite          # or: pip install pancite
+uv tool install pancite          # or: pip install pancite; 0.6.0 or later for bib-verify
 pancite-panwrite --check         # starts it once and lists the indexes; asks nothing
 ```
 

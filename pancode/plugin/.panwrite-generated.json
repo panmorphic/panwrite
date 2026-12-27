@@ -543,7 +543,7 @@
     },
     {
       "path": "tools/lib/pancite-client.js",
-      "sha256": "da2a0aec55c4c809f94740d8d8f6f95d2305674eb2e40030fe8d288788e9b988"
+      "sha256": "051c271e36afbfc763b66a30b618c7cbaf0310eeb820e3de05d901dca6cce6a8"
     },
     {
       "path": "tools/lib/project.js",
