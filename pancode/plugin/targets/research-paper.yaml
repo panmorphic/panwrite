@@ -55,13 +55,14 @@ documents:
         guide: What is now known, in the words of the evidence. No new claims.
 
 review:
-  reader: an expert reviewer with four other papers on the desk and a deadline tonight
-  criteria:
-    - Is the contribution new, stated precisely, and true to what the paper shows?
-    - Does every claim have evidence in the paper or a source, and does the evidence support that strength?
-    - Are the baselines fair and the comparison complete?
-    - Could a peer reproduce this?
-    - Are the limits stated by the authors, before the reviewer finds them?
+  readers:
+    - who: an expert reviewer with four other papers on the desk and a deadline tonight
+      criteria:
+        - Is the contribution new, stated precisely, and true to what the paper shows?
+        - Does every claim have evidence in the paper or a source, and does the evidence support that strength?
+        - Are the baselines fair and the comparison complete?
+        - Could a peer reproduce this?
+        - Are the limits stated by the authors, before the reviewer finds them?
 
 attachments:
   - Code, data and an artifact description where the venue asks for them

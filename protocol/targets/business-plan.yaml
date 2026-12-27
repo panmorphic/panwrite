@@ -85,12 +85,13 @@ documents:
           - How much, for what, for how long?
 
 review:
-  reader: an investor or a bank officer who must defend this decision to colleagues
-  criteria:
-    - Do the numbers add up across chapters?
-    - Which assumption carries the plan, and is it supported?
-    - Is the risk that would kill the company named and answered?
-    - Would I know in six months whether the plan works?
+  readers:
+    - who: an investor or a bank officer who must defend this decision to colleagues
+      criteria:
+        - Do the numbers add up across chapters?
+        - Which assumption carries the plan, and is it supported?
+        - Is the risk that would kill the company named and answered?
+        - Would I know in six months whether the plan works?
 
 attachments:
   - Financial model (spreadsheet)

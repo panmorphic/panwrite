@@ -43,12 +43,13 @@ documents:
           - What gets better for energy, security or science if this works?
 
 review:
-  reader: a DOE program manager who reads many pitches and invites few
-  criteria:
-    - Is the technology promising and more than an increment?
-    - Is there a commercial path?
-    - Can this team do it?
-    - Does it fit the topic and the DOE mission?
+  readers:
+    - who: a DOE program manager who reads many pitches and invites few
+      criteria:
+        - Is the technology promising and more than an increment?
+        - Is there a commercial path?
+        - Can this team do it?
+        - Does it fit the topic and the DOE mission?
 
 attachments:
   - SAM.gov and SBA company registry registrations

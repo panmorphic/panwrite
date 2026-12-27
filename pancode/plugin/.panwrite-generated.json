@@ -55,7 +55,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/audit-milestone.md",
-      "sha256": "1724477b65f3e25c889e20e5ab55dbc222a46be239330215bbf3453dbfdc6cc8"
+      "sha256": "9848ac785ecaf2f94330dea64b30afc3a88233f372762410def93ee6dbff314c"
     },
     {
       "path": "dev.pancode/prompts/panwrite/check-refs.md",
@@ -159,7 +159,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/review-section.md",
-      "sha256": "74ee037bed4803a8abbc93543d955aeacd6553164ed0aa2144e6f2cf0a0938f9"
+      "sha256": "1b62038e768703ad5e88c47c8be242ca0485d45e0db1f177faa508443c942352"
     },
     {
       "path": "dev.pancode/prompts/panwrite/settings.md",
@@ -303,7 +303,7 @@
     },
     {
       "path": "skills/panwrite/references/audit-milestone.md",
-      "sha256": "a34e05e2deef66decd8e0b6a3f6c6f771ffdcbb353fa1f6fb9791787699e2a2b"
+      "sha256": "cb1bbf52cca733a41707ef36c639e0f0d54a144ea3a99f47cb22a71c768338ad"
     },
     {
       "path": "skills/panwrite/references/check-refs.md",
@@ -407,7 +407,7 @@
     },
     {
       "path": "skills/panwrite/references/review-section.md",
-      "sha256": "882d2c3286deb183f03a6270ced3d9a038ecc321b2701bd33c31641d2850a954"
+      "sha256": "341fd5284ed542fac4a55e83a8a8f5606e19aeb622507e33d3350874ba6c5cec"
     },
     {
       "path": "skills/panwrite/references/roles/coherence-checker.md",
@@ -467,31 +467,31 @@
     },
     {
       "path": "targets/business-plan.yaml",
-      "sha256": "19c40b9cdd0ddf347ed258fcf4018c564555ff53a839984101f800a8be0769ee"
+      "sha256": "6a866986f2098f858b3d372469106d0a247cca1b16cdeecb170faabe64f08e82"
     },
     {
       "path": "targets/doe-genesis-phase-2.yaml",
-      "sha256": "02b874af78ee97642ce047aae355a93d78ba2068b4a8dd46d13665afbd8af85f"
+      "sha256": "d02aaace4fd8eb2570a229907a501782803504291887cda60b7cf484fc3e7445"
     },
     {
       "path": "targets/doe-sbir-sttr-phase-1.yaml",
-      "sha256": "8ed683b38f6f7d98641310f8aa92c6652e52dfabdc781717b9c211efbb98bc28"
+      "sha256": "e059e7bd0c3a47a77ee541ba3dd0e044ddd91a791d585d9963781810694413da"
     },
     {
       "path": "targets/erc-2027-cog.yaml",
-      "sha256": "10401a8ed013f1d61b720b349e6290c8820db6788eb651b2e3a70855af2b3435"
+      "sha256": "29fbc6c6ae0c4a5ac6ac96a72436c74dae8e61fa9fc38fdc9cd018dcea4865a0"
     },
     {
       "path": "targets/investor-pitch.yaml",
-      "sha256": "d12f4e7edad86104dfd39f9c50e6b83900fc61b01817785885678cf96a03f541"
+      "sha256": "aa553d621f41e20326d558a2991c55acd7064a87e446acfedd7c08951493a1ef"
     },
     {
       "path": "targets/nsf-sbir-sttr-phase-1.yaml",
-      "sha256": "dea6c5b9e11bab5fed510b78b151ef9027d065057c54ce7372f1109c21209d5d"
+      "sha256": "beeed1c35f9886a605c47b7888eacda172eb0a9dcc6cdac2735b4eaa43293a62"
     },
     {
       "path": "targets/research-paper.yaml",
-      "sha256": "cde888e5c8e75f0e363194a8bef781411fe11267bcd1257a5b3092b709d6903f"
+      "sha256": "f559b793af8bfe05e3847322ee98fe561204d548f3b19f4ff683f8410d644cdd"
     },
     {
       "path": "tools/assets/document.css",
@@ -551,7 +551,7 @@
     },
     {
       "path": "tools/lib/target.js",
-      "sha256": "337e67939c76bdc826caf6fdd496f6f6d188c644a32319ab707716baca994a14"
+      "sha256": "79e8042d1ef95d5f0df3c49b78f8a47d0c0b3aedf67d2dc3b745e4f7b8b7b9d2"
     },
     {
       "path": "tools/lib/yaml.js",

@@ -111,14 +111,15 @@ documents:
         guide: Amount, use of the money, milestones, contact.
 
 review:
-  reader: a partner at an early-stage fund who opens thirty decks a week and gives each three minutes
-  criteria:
-    - After one minute, do I know what the company does, for whom, and why it matters?
-    - Is the first market real, reachable and counted from customers rather than from a report?
-    - Is the traction real, dated and not dressed up?
-    - Why these people, and why can nobody else do it easily?
-    - Does the money lead to a milestone that makes the next round possible?
-    - Which number would I check first, and does it hold?
+  readers:
+    - who: a partner at an early-stage fund who opens thirty decks a week and gives each three minutes
+      criteria:
+        - After one minute, do I know what the company does, for whom, and why it matters?
+        - Is the first market real, reachable and counted from customers rather than from a report?
+        - Is the traction real, dated and not dressed up?
+        - Why these people, and why can nobody else do it easily?
+        - Does the money lead to a milestone that makes the next round possible?
+        - Which number would I check first, and does it hold?
 
 attachments:
   - Financial model (spreadsheet) behind every figure

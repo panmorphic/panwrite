@@ -10,6 +10,7 @@ sources:
   - https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/temp-form/af/af_he-erc-cog_en.pdf
   - https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/guidance/information-for-applicants_he-erc-stg-cog_en.pdf
   - https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/wp-call/2027/wp_horizon-erc-2027_en.pdf
+  - https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/experts/guide-for-peer-reviewers_he-erc-stg-cog_en.pdf
 
 # Printed on every page and on the cover. Fill these in.
 fields:
@@ -27,6 +28,9 @@ notes:
   - "The ERC holds you responsible for the whole text, also where a person or an AI helped (Information for Applicants 2027, section on AI)."
   - "Budget table and resources (8000 characters) go into the online form, Part A, not into B2."
   - "At least 40% of your working time on the project and 50% in an EU or associated country."
+  - "You choose the panel. A second panel must be explained in B1. You may name up to three people who must not review the proposal."
+  - "A new application is barred in 2027 after a C at Step 1 in 2025, or a B or C at Step 1 of a Starting or Consolidator call in 2026 (Work Programme 2027, resubmission table)."
+  - "Panels at Step 2 may recommend a lower budget. The interview follows Step 2 reading; the panel sets its format and tells you in the invitation."
   - "Maximum EUR 2 000 000 for 60 months, plus up to EUR 1 000 000 additional funding with a justification."
 
 documents:
@@ -87,16 +91,33 @@ documents:
           - Which grants do you hold, and which applications are pending? Amount, period, your role, relation to this proposal.
 
 review:
-  reader: a member of the ERC evaluation panel; at Step 1 a generalist who reads only Part B1, at Step 2 joined by specialists who read both parts
-  scale: "Step 1: A invited, A not invited, B, C. Step 2: A or B."
-  criteria:
-    - To what extent does the research address important scientific questions?
-    - Are the objectives ambitious, will the project advance the frontier of knowledge, and is the approach scientifically convincing?
-    - "Step 2: Are the methodology and the working arrangements appropriate to reach the goals?"
-    - "Step 2: Are the timescales and resources adequate and properly justified?"
-    - Has the PI shown the ability to do ground-breaking research?
-    - Does the PI give evidence of creative and original thinking?
-    - Does the PI have the expertise and capacity to carry out the project?
+  scale: "Step 1: A invited, A not invited, B, C. Step 2: A or B. The project gets a mark from 5 (outstanding) to 1 in halves, the PI a judgement in words."
+  readers:
+    - id: step-1
+      who: a member of the ERC panel who works as a generalist, reads only Part B1 with many others on the desk, and must defend it before a panel of about fifteen
+      reads: [b1]
+      criteria:
+        - To what extent does the research address important scientific questions?
+        - Are the objectives ambitious, and will the project advance the frontier of knowledge?
+        - Is the outlined approach scientifically convincing?
+        - Has the PI shown the ability to do ground-breaking research?
+        - Does the PI give evidence of creative and original thinking?
+        - Does the PI have the expertise and capacity to carry out the project?
+    - id: step-2
+      who: a remote referee, specialist in exactly this topic, who reads both parts and the budget and may send the panel questions for the interview
+      reads: [b1, b2]
+      criteria:
+        - Do the questions, the ambition and the approach still convince somebody who knows this field from the inside?
+        - Are the methodology and the working arrangements appropriate to reach the goals?
+        - Are the timescales and resources adequate and properly justified?
+        - Has the PI shown ground-breaking research, original thinking, and the expertise and capacity for this project?
+  # Reviewers are told to leave these out, so words spent on them are lost.
+  not_judged:
+    - Benefit to society or the economy
+    - The standing of the host institution
+    - Journal impact factors
+    - Results of earlier evaluations, age, nationality, gender
+    - Ethics, which is checked after the scientific evaluation
 
 # What you upload yourself, outside PanWrite.
 attachments:

@@ -114,13 +114,14 @@ documents:
           - How do you protect the technology?
 
 review:
-  reader: an NSF panel of technical and commercial reviewers, some of them investors or founders
-  criteria:
-    - "Intellectual Merit: Is the innovation unproven, high-risk and based on a real scientific or engineering insight?"
-    - "Intellectual Merit: Is the R&D plan specific, with risks, milestones and numbers that decide go or no-go?"
-    - "Broader Impacts: Is the benefit to society concrete and measurable?"
-    - "Commercialization Potential: Is there a market that needs this, validated with customers, and a credible path to revenue?"
-    - Can this team do the work and build the company?
+  readers:
+    - who: an NSF panel of technical and commercial reviewers, some of them investors or founders
+      criteria:
+        - "Intellectual Merit: Is the innovation unproven, high-risk and based on a real scientific or engineering insight?"
+        - "Intellectual Merit: Is the R&D plan specific, with risks, milestones and numbers that decide go or no-go?"
+        - "Broader Impacts: Is the benefit to society concrete and measurable?"
+        - "Commercialization Potential: Is there a market that needs this, validated with customers, and a credible path to revenue?"
+        - Can this team do the work and build the company?
 
 attachments:
   - Invitation e-mail from the Project Pitch

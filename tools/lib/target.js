@@ -20,6 +20,8 @@ const KEYS = {
   page: ['size', 'top', 'bottom', 'left', 'right', 'numbers'],
   text: ['font', 'allowed', 'size', 'min_size'],
   part: ['id', 'title', 'max_pages', 'suggested_pages', 'max_characters', 'max_words', 'references', 'guide', 'ask'],
+  review: ['scale', 'readers', 'not_judged', 'weaknesses'],
+  reader: ['id', 'who', 'reads', 'criteria'],
   latex: ['class', 'options', 'bibliography_style'],
   brand: ['accent', 'second', 'font']
 };
@@ -73,6 +75,11 @@ function resolve(raw, file) {
       };
     });
     if (raw.brand) known(raw.brand, 'brand', 'brand');
+    if (raw.review) known(raw.review, 'review', 'review');
+    for (const reader of raw.review?.readers ?? []) {
+      known(reader, 'reader', 'a reader in review');
+      for (const id of reader.reads ?? []) if (!names.has(id)) throw new Error(`a reader in review reads an unknown document: ${id}`);
+    }
     return { ...raw, file, fields: raw.fields ?? {}, documents };
   } catch (error) {
     throw new Error(`${file}: ${error.message}`);

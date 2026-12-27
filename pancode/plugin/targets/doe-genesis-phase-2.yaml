@@ -122,13 +122,14 @@ documents:
           - What do you share, where, under which licence, and what can you not share?
 
 review:
-  reader: a DOE merit reviewer, federal or external, expert in the focus area
-  criteria:
-    - "Scientific and technical merit and impact: How original is the work, how well does it reach an AI advantage, and what does it change?"
-    - "Approach, methods and feasibility: Is the method sound and detailed, are risks met with real mitigation, is the timeline realistic?"
-    - "Team, resources and management: Does the team cover all disciplines with clear roles, and does it have the data and the computing?"
-    - "Commercialization, for applied work only: Is there a credible path to use in industry?"
-    - Is the budget reasonable for the scope?
+  readers:
+    - who: a DOE merit reviewer, federal or external, expert in the focus area
+      criteria:
+        - "Scientific and technical merit and impact: How original is the work, how well does it reach an AI advantage, and what does it change?"
+        - "Approach, methods and feasibility: Is the method sound and detailed, are risks met with real mitigation, is the timeline realistic?"
+        - "Team, resources and management: Does the team cover all disciplines with clear roles, and does it have the data and the computing?"
+        - "Commercialization, for applied work only: Is there a credible path to use in industry?"
+        - Is the budget reasonable for the scope?
 
 attachments:
   - Phase II application template (Excel) for key people, partners, budget and computing, Field 12
