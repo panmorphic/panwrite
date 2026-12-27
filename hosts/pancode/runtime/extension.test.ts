@@ -1918,11 +1918,17 @@ test("new-paper's confirmed config change is written in an empty .planning/ befo
 			safety: { destructive_requires_authorization: true, external_publish_requires_authorization: true, backup_before_major_edits: true },
 			parallelism: { enabled: true, max_workers: 3 },
 		};
-		const asked = await host.tool("record", { uri: "project://config", record: config });
+		const decisions = { schema: "panwrite.project.decisions/v1", project_id: "durable-workflows", items: [] };
+		const wrong = await host.tool("record", { writes: [{ uri: "project://config", record: { ...config, depth: "deep" } }, { uri: "project://decisions", record: { ...decisions, items: 3 } }] });
+		assert.match(wrong.text, /1\. project:\/\/config would not validate[\s\S]*2\. project:\/\/decisions would not validate/, "every faulty record is named at once");
+		const asked = await host.tool("record", { writes: [{ uri: "project://config", record: config }, { uri: "project://decisions", record: decisions }] });
 		assert.equal(asked.interview?.id, "confirm-write", asked.text);
+		assert.ok(!existsSync(path.join(folder, ".planning/decisions.json")), "the whole call waits for the author");
 		const approved = await host.interview({ id: "confirm-write", step: asked.interview?.step.key as string, nav: "next", answers: { choice: "approve" } });
-		assert.match("done" in approved ? approved.text : "", /approved the change/);
+		assert.match("done" in approved ? approved.text : "", /approved the change; project:\/\/config, project:\/\/decisions were written/);
 		assert.equal((read(folder, ".planning/config.json").workflow as Json).research, false, "the approved config was written");
+		const corrected = await host.tool("record", { uri: "project://decisions", record: decisions, expect_revision: 0 });
+		assert.equal(corrected.isError, undefined, `an action may correct what it created: ${corrected.text}`);
 	} finally {
 		await host.dispose();
 		rmSync(folder, { recursive: true, force: true });

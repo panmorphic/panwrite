@@ -1464,6 +1464,7 @@ function checkpointRefusal(prior: Json | null, next: Json, superseded: boolean):
 
 /** Whether an armed action's contract declares this write. */
 function declares(armed: Armed, uri: string, mode: string): boolean {
+	if (mode === "update" && armed.created?.includes(uri)) return true;
 	return armed.produces.some((output) => output.mode === mode && patternMatches(output.uri, uri, armed.section));
 }
 
@@ -1505,6 +1506,21 @@ function prepare(workspace: string, input: RecordWrite, origin: "agent" | "desk"
 		if (creating && content && route) throw new Error(withTemplate((error as Error).message, route.type));
 		throw error;
 	}
+}
+
+/** Every record of one call, or every reason it was refused: a model that learns one fault per call resends its whole context each time. */
+function prepareAll(workspace: string, writes: RecordWrite[], armed: Armed | null): Prepared[] {
+	const refused: Error[] = [];
+	const prepared = writes.flatMap((write) => {
+		try {
+			return [prepare(workspace, write, "agent", armed)];
+		} catch (error) {
+			refused.push(error as Error);
+			return [];
+		}
+	});
+	if (refused.length > 0) throw refused.length === 1 ? refused[0] : new Error(refused.map((error, index) => `${index + 1}. ${error.message}`).join("\n"));
+	return prepared;
 }
 
 /** The artifact URIs a section record links, manuscript aside: the links reconcile resolves. */
@@ -1569,7 +1585,7 @@ function prepareRecord(workspace: string, input: RecordWrite, origin: "agent" | 
 	if (record.schema !== `panwrite.project.${route.type}/v1`) throw new Error(`${uri} holds panwrite.project.${route.type}/v1 records`);
 	if (id && record.id !== id) throw new Error(`${uri} must hold the record whose id is ${id}`);
 	const privacy = record.privacy as Json | undefined;
-	if (route.type === "config" && privacy?.confidential === true && Array.isArray(privacy.models) && privacy.models.length === 0)
+	if (route.type === "config" && privacy?.confidential === true && !(strings(privacy.models) && privacy.models.length > 0))
 		throw new Error(`${uri}: a confidential project names in privacy.models at least one model that may read it, or no model could; ask the author which`);
 	const file = route.file(id);
 	if (contained(workspace, file) === null) throw new Error(`refusing to write ${uri} through a symbolic link or outside the project`);
@@ -1624,6 +1640,11 @@ function prepareRecord(workspace: string, input: RecordWrite, origin: "agent" | 
 	if (route.type === "section") {
 		const refusal = sectionRefusal(workspace, uri, prior, record);
 		if (refusal) throw new Error(refusal);
+	}
+	if (route.type === "outline" && origin === "agent") {
+		const sum = list(record.sections).reduce((total, section) => total + Number(section.word_target ?? 0), 0);
+		if (typeof record.target_words === "number" && sum !== record.target_words)
+			throw new Error(`${uri} would not validate: the sections' word_target add up to ${sum}, and target_words says ${record.target_words}. Fix these and send the write again; a record that does not validate is not a refusal and does not end the step`);
 	}
 	const next: Json = { ...record };
 	let revision: number | null = null;
@@ -2662,26 +2683,21 @@ async function freeText(
 // --- confirmations of weakening record writes --------------------------------
 
 interface PendingConfirm {
-	write: RecordWrite;
+	writes: Array<{ write: RecordWrite; base_sha256: string | null; content_sha256: string; changes: string[] }>;
 	workspace: string;
 	project: string | null;
-	base_sha256: string | null;
-	content_sha256: string;
-	changes: string[];
 	asked_at: string;
 }
 
-async function confirmStep(ctx: ExtensionContextV2, write: RecordWrite, prepared: Prepared): Promise<InterviewStep> {
+async function confirmStep(ctx: ExtensionContextV2, writes: RecordWrite[], prepared: Prepared[]): Promise<InterviewStep> {
 	const nonce = randomBytes(6).toString("hex");
 	await ctx.state.set(`confirm:${nonce}`, {
-		write,
+		writes: writes.map((write, index) => ({ write, base_sha256: prepared[index]?.priorSha ?? null, content_sha256: sha256(canonical(write.record)), changes: prepared[index]?.confirm ?? [] })),
 		workspace: ctx.snapshot.workspace,
 		project: readRecord(ctx.snapshot.workspace, ".planning/project.json")?.id as string | null,
-		base_sha256: prepared.priorSha,
-		content_sha256: sha256(canonical(write.record)),
-		changes: prepared.confirm,
 		asked_at: timestamp(),
 	} satisfies PendingConfirm);
+	const weaker = prepared.filter((entry) => entry.confirm.length > 0);
 	return {
 		key: `confirm.${nonce}`,
 		title: "Confirm a change to your controls",
@@ -2689,8 +2705,8 @@ async function confirmStep(ctx: ExtensionContextV2, write: RecordWrite, prepared
 			t: "box",
 			dir: "col",
 			children: [
-				{ t: "text", text: `The agent wants to change ${write.uri}. This lowers what the workflow asks you or what the desk holds back:`, wrap: "wrap" },
-				...prepared.confirm.slice(0, 8).map((change) => ({ t: "text", text: `  ${change}`, tone: "warning", wrap: "wrap" }) as View),
+				{ t: "text", text: `The agent wants to write ${weaker.map((entry) => entry.write.uri).join(", ")}. This lowers what the workflow asks you or what the desk holds back:`, wrap: "wrap" },
+				...weaker.flatMap((entry) => entry.confirm).slice(0, 8).map((change) => ({ t: "text", text: `  ${change}`, tone: "warning", wrap: "wrap" }) as View),
 			],
 		},
 		questions: [
@@ -2700,7 +2716,7 @@ async function confirmStep(ctx: ExtensionContextV2, write: RecordWrite, prepared
 				kind: "single",
 				checkpoint: CONFIRM_CHECKPOINT,
 				options: [
-					{ value: "approve", label: "Apply it", detail: "Write the record exactly as shown." },
+					{ value: "approve", label: "Apply it", detail: writes.length > 1 ? `Write all ${writes.length} records of this call.` : "Write the record exactly as shown." },
 					{ value: "decline", label: "Keep my current settings", detail: "Nothing is written." },
 				],
 			},
@@ -2716,6 +2732,12 @@ async function armedFor(ctx: ExtensionContextV2): Promise<Armed | null> {
 	// Arming belongs to the workspace and turn it was set in; anything else is stale.
 	if (armed.workspace !== ctx.snapshot.workspace) return null;
 	return armed;
+}
+
+/** A step may still correct the records it created. */
+async function noteCreated(ctx: ExtensionContextV2, armed: Armed | null, prepared: Prepared[]): Promise<void> {
+	const created = prepared.filter((entry) => entry.priorSha === null).map((entry) => entry.write.uri);
+	if (armed && created.length > 0) await ctx.state.set("armed", { ...armed, created: [...(armed.created ?? []), ...created] } satisfies Armed);
 }
 
 async function recordTool(ctx: ExtensionContextV2, input: Json): Promise<{ text: string; data?: unknown; isError?: boolean; interview?: { id: string; title: string; total: number; step: InterviewStep } }> {
@@ -2739,25 +2761,20 @@ async function recordTool(ctx: ExtensionContextV2, input: Json): Promise<{ text:
 	const uris = writes.map((write) => write.uri);
 	if (new Set(uris).size !== uris.length) throw new Error("each record may appear once in writes");
 	const starts = armed !== null && declares(armed, "project://manifest", "create");
-	const outcome = withLock(workspace, (): { recovered: string | null; done: PendingWrite[]; confirm: Prepared | null } => {
+	const { recovered, prepared, confirm } = withLock(workspace, () => {
 		const recovered = recover(workspace);
-		const prepared = writes.map((write) => prepare(workspace, write, "agent", armed));
-		const weakening = prepared.filter((entry) => entry.confirm.length > 0);
-		if (weakening.length > 0) {
-			if (prepared.length > 1) throw new Error(`${weakening[0]?.write.uri} weakens the author's controls; write it alone so the author can confirm it`);
-			return { recovered, done: [], confirm: prepared[0] as Prepared };
-		}
-		commit(workspace, prepared.map((entry) => entry.write));
-		return { recovered, done: prepared.map((entry) => entry.write), confirm: null };
+		const prepared = prepareAll(workspace, writes, armed);
+		const confirm = prepared.some((entry) => entry.confirm.length > 0);
+		if (!confirm) commit(workspace, prepared.map((entry) => entry.write));
+		return { recovered, prepared, confirm };
 	}, starts);
-	const { recovered, done } = outcome;
-	if (outcome.confirm) {
-		const write = writes[0] as RecordWrite;
+	if (confirm)
 		return {
-			text: `${write.uri} weakens the author's controls; asking the author.`,
-			interview: { id: "confirm-write", title: "PanWrite · your controls", total: 1, step: await confirmStep(ctx, write, outcome.confirm) },
+			text: `${prepared.filter((entry) => entry.confirm.length > 0).map((entry) => entry.write.uri).join(", ")} weakens the author's controls; asking the author.`,
+			interview: { id: "confirm-write", title: "PanWrite · your controls", total: 1, step: await confirmStep(ctx, writes, prepared) },
 		};
-	}
+	await noteCreated(ctx, armed, prepared);
+	const done = prepared.map((entry) => entry.write);
 	return {
 		text: [
 			...(recovered ? [recovered] : []),
@@ -3347,6 +3364,8 @@ interface Armed {
 	produces: GuardAction["produces"];
 	section: string | null;
 	workspace: string;
+	/** Records this step created, which it may still correct. */
+	created?: string[];
 }
 
 /**
@@ -4319,43 +4338,49 @@ export default function extension(api: ExtensionApiV2): void {
 		const armed = await armedFor(ctx);
 		const starts = armed !== null && declares(armed, "project://manifest", "create");
 		try {
+			const uris = pending.writes.filter((entry) => entry.changes.length > 0).map((entry) => entry.write.uri);
+			let written: Prepared[] = [];
 			const outcome = withLock(workspace, () => {
 				recover(workspace);
-				const file = artifactFile(workspace, pending.write.uri);
-				const current = file === null ? null : readBytes(workspace, file);
-				const stale = (current === null ? null : sha256(current)) !== pending.base_sha256 || sha256(canonical(pending.write.record)) !== pending.content_sha256;
-				const prepared = stale || picked === "decline" ? null : prepare(workspace, pending.write, "desk", null);
-				const interaction = sealed(
-					{
-						schema: "panwrite.project.interaction/v1",
-						id: interactionId(),
-						// Before new-paper writes the manifest, the confirmed record itself names the project.
-						project_id: pending.project ?? readRecord(workspace, ".planning/project.json")?.id ?? (pending.write.record as Json).project_id,
-						kind: "record-change",
-						subject_uri: pending.write.uri,
-						channel: "attested-interview",
-						answered_by: script ? "scripted" : "author",
-						...(script ? { script } : {}),
-						outcome: stale ? "discarded-stale" : picked === "approve" ? "approved" : "declined",
-						presented: { content_sha256: pending.content_sha256, options: ["approve", "decline"], ...(pending.base_sha256 ? { base_sha256: pending.base_sha256 } : {}) },
-						asked_at: pending.asked_at,
-						answered_at: timestamp(),
-					},
-					key,
-				);
-				const writes = [prepare(workspace, { uri: `project://interactions/${String(interaction.id)}`, record: interaction }, "desk", null).write];
-				if (prepared) writes.push(prepared.write);
-				commit(workspace, writes);
+				const stale = pending.writes.some(({ write, base_sha256, content_sha256 }) => {
+					const file = artifactFile(workspace, write.uri);
+					const current = file === null ? null : readBytes(workspace, file);
+					return (current === null ? null : sha256(current)) !== base_sha256 || sha256(canonical(write.record)) !== content_sha256;
+				});
+				written = stale || picked === "decline" ? [] : prepareAll(workspace, pending.writes.map((entry) => entry.write), armed);
+				const answers = pending.writes.filter((entry) => entry.changes.length > 0).map(({ write, base_sha256, content_sha256 }) => {
+					const interaction = sealed(
+						{
+							schema: "panwrite.project.interaction/v1",
+							id: interactionId(),
+							// Before new-paper writes the manifest, the confirmed record itself names the project.
+							project_id: pending.project ?? readRecord(workspace, ".planning/project.json")?.id ?? (write.record as Json).project_id,
+							kind: "record-change",
+							subject_uri: write.uri,
+							channel: "attested-interview",
+							answered_by: script ? "scripted" : "author",
+							...(script ? { script } : {}),
+							outcome: stale ? "discarded-stale" : picked === "approve" ? "approved" : "declined",
+							presented: { content_sha256, options: ["approve", "decline"], ...(base_sha256 ? { base_sha256 } : {}) },
+							asked_at: pending.asked_at,
+							answered_at: timestamp(),
+						},
+						key,
+					);
+					return prepare(workspace, { uri: `project://interactions/${String(interaction.id)}`, record: interaction }, "desk", null).write;
+				});
+				commit(workspace, [...answers, ...written.map((entry) => entry.write)]);
 				return stale ? "stale" : picked;
 			}, starts);
+			await noteCreated(ctx, armed, written);
 			return {
 				done: true,
 				text:
 					outcome === "stale"
-						? `${pending.write.uri} changed while ${script ? "a scripted answer" : "the author"} was asked; nothing was written. Read it again and propose the change anew.`
+						? `${uris.join(", ")} changed while ${script ? "a scripted answer" : "the author"} was asked; nothing was written. Read it again and propose the change anew.`
 						: outcome === "approve"
-							? `${who} approved the change; ${pending.write.uri} was written: ${pending.changes.join("; ")}.`
-							: `${who} kept the current settings; ${pending.write.uri} was not changed.`,
+							? `${who} approved the change; ${written.map((entry) => entry.write.uri).join(", ")} ${written.length === 1 ? "was" : "were"} written: ${pending.writes.flatMap((entry) => entry.changes).join("; ")}.`
+							: `${who} kept the current settings; nothing of this call was written.`,
 				...(await picture(ctx)),
 			};
 		} catch (error) {

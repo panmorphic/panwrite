@@ -199,7 +199,7 @@
     },
     {
       "path": "project/schemas/config.schema.json",
-      "sha256": "cf79ee422b87363b6173326386b54d992e8f9d4a0914a7c2099ae7335ae91308"
+      "sha256": "c931ce022ac71650953253c44662e92a2829a973111ad80877d02ccdde91dc54"
     },
     {
       "path": "project/schemas/decisions.schema.json",
@@ -219,11 +219,11 @@
     },
     {
       "path": "project/schemas/outline.schema.json",
-      "sha256": "eac48ef526d456d2c048b1528e5d945d0b518c7c31a2645882fb845a489b0631"
+      "sha256": "87817b14bd6d980b1aac5a17ee113f3e870662a3de1a1634813e8a91f13513f6"
     },
     {
       "path": "project/schemas/section.schema.json",
-      "sha256": "6fc88b01bb0df37c4d9a119374d89df88c9720cb5fa87b72afad9bc8cdcb204d"
+      "sha256": "c1211e34fbd9671c3a246ee1358e937f9669e19ab9844514374e5262470b4dec"
     },
     {
       "path": "project/schemas/source.schema.json",

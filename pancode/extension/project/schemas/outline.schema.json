@@ -35,7 +35,7 @@
           "argument_role": {
             "enum": ["setup", "background", "method", "evidence", "synthesis", "implications", "conclusion", "other"]
           },
-          "word_target": { "type": "integer", "minimum": 1 },
+          "word_target": { "type": "integer", "minimum": 0 },
           "wave": { "type": "integer", "minimum": 1 },
           "depends_on": {
             "type": "array",

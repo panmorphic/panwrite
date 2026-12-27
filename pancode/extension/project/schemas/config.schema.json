@@ -59,7 +59,7 @@
     "privacy": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["confidential", "models"],
+      "required": ["confidential"],
       "properties": {
         "confidential": { "type": "boolean" },
         "models": { "type": "array", "items": { "$ref": "https://schemas.panwrite.dev/project/common/v1#/$defs/nonEmptyString" }, "uniqueItems": true }

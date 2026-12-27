@@ -15,7 +15,7 @@
     },
     {
       "path": "project/schemas/config.schema.json",
-      "sha256": "cf79ee422b87363b6173326386b54d992e8f9d4a0914a7c2099ae7335ae91308"
+      "sha256": "c931ce022ac71650953253c44662e92a2829a973111ad80877d02ccdde91dc54"
     },
     {
       "path": "project/schemas/decisions.schema.json",
@@ -35,11 +35,11 @@
     },
     {
       "path": "project/schemas/outline.schema.json",
-      "sha256": "eac48ef526d456d2c048b1528e5d945d0b518c7c31a2645882fb845a489b0631"
+      "sha256": "87817b14bd6d980b1aac5a17ee113f3e870662a3de1a1634813e8a91f13513f6"
     },
     {
       "path": "project/schemas/section.schema.json",
-      "sha256": "6fc88b01bb0df37c4d9a119374d89df88c9720cb5fa87b72afad9bc8cdcb204d"
+      "sha256": "c1211e34fbd9671c3a246ee1358e937f9669e19ab9844514374e5262470b4dec"
     },
     {
       "path": "project/schemas/source.schema.json",
@@ -107,11 +107,11 @@
     },
     {
       "path": "runtime/extension.test.ts",
-      "sha256": "11b9d206f9fe1344668b47cb1639b57a2ed8e72a5e693fedcf73747649375874"
+      "sha256": "1748cca5a1d4f7617aefdc1d4dae11afb2b7d6b2b655765c17981d79c72f1f13"
     },
     {
       "path": "runtime/extension.ts",
-      "sha256": "6cd04b4d3f9e988558a053ec3df905ea54b3959035b27e663d416801081c82cb"
+      "sha256": "5542d4d4d56b0dac2d0f198e7ba9bb4e849c143209c14ca322fa3beeeb3d9174"
     },
     {
       "path": "runtime/help.json",
