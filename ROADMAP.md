@@ -119,7 +119,7 @@ Development direction for PanWrite. Community input welcome via [GitHub Discussi
 - [x] Canonicalize both fleets, ship them as playbooks, and validate their write boundaries on the pinned native-host build
 - [x] Retain exact `dynamo/qwen3.8-27b` blocked lifecycle and mixed fleet readings without promoting them to a baseline
 - [x] Exercise a monitored one-section grant-proposal write/review/pause path and a corrected fresh-process resume/progress path with 25/25 schema-valid records
-- [ ] Run `pancode campaign run` over `evaluation/campaign/` across a model roster
+- [ ] Run `node evaluation/campaign/run.js` across a model roster
 - [ ] Establish observed cross-version academic-output baselines
 - [x] Publish `0.6.0-rc.1` under the npm `next` tag
 - [x] Publish `0.6.0-rc.2` under the npm `next` tag
@@ -232,6 +232,6 @@ Analysis of earlier projects by the author informed the agentic architecture. Th
 
 | Prior work by the author | Key Learnings | Adopted |
 |--------------------------|---------------|---------|
-| [Helios-MCP](https://github.com/akougkas/helios-mcp) | Git-native memory, weighted preference inheritance | Preference inheritance (v0.5.0) |
+| Helios-MCP | Git-native memory, weighted preference inheritance | Preference inheritance (v0.5.0) |
 | cite-paper-mcp | Scholar ID anchoring, elicitation pattern, tiered APIs | Tiered search, provenance (v0.4.0) |
 | AWOC | Context priming, checkpoint bundles, handoff protocol | Context priming, checkpoints (v0.5.0) |
