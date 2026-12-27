@@ -187,7 +187,7 @@
     },
     {
       "path": "project/README.md",
-      "sha256": "00f3c53a2f74eb61772f3f6ed27a2e41888230a95b80c94d9a2c977ee73b2ea0"
+      "sha256": "375e2c3d35bfe5c20b6a34581723a200248aa5f4467741e76c9633c657bcbc91"
     },
     {
       "path": "project/schemas/checkpoint.schema.json",
@@ -283,7 +283,7 @@
     },
     {
       "path": "skills/panwrite/SKILL.md",
-      "sha256": "3af5647103267e26648fd700d095a9e51f4c0007ca003cc8edb5d3e5fb413797"
+      "sha256": "b7794cca4052e4f9797580ca7aead56fcd64a7778c48a0e5a9203a85e1217a55"
     },
     {
       "path": "skills/panwrite/references/add-todo.md",
@@ -446,24 +446,16 @@
       "sha256": "193f6b04566d768fc623528040e5109e826bd01de6a7645f33b7420b16487bc1"
     },
     {
-      "path": "skills/panwrite/references/templates/README.md",
-      "sha256": "6775b165a02d42ff53e3ddb2a63ff75498d5b1ae2396c887237f4a34b0147e31"
-    },
-    {
-      "path": "skills/panwrite/references/templates/grant-proposal-outline.md",
-      "sha256": "8b35bf6e2841845fe41e1edddaadb8fb922d5f59435e369a157e53933f67e1a5"
-    },
-    {
       "path": "skills/panwrite/references/templates/paper-outline.md",
-      "sha256": "8145d91548d5cb0f63c23428f319eb6ef99f7e179421dbdddb5476935f776cb4"
+      "sha256": "45a55303c5942309e1a739de65237ab7e0a6cd7ca526ae03264b89da505dbc89"
     },
     {
       "path": "skills/panwrite/references/templates/poster.md",
-      "sha256": "b9cdf29740bf0f0cc87e84cb84d5e35cba94023b326414f5211275413e81c7f7"
+      "sha256": "427af3c3ba8740cf133e51b1e0e663317aaf3cacaa22b1be767bb0ba52cae5d5"
     },
     {
       "path": "skills/panwrite/references/templates/slides.md",
-      "sha256": "d21113019f190b7f31df22fbbd0f694bb0adba2c0d53401643663927536081e6"
+      "sha256": "5f441a395be2f118c9d2ef7ee6962c6098c50938041dbed2ffcc9f89022bfab1"
     },
     {
       "path": "skills/panwrite/references/verify-work.md",
@@ -535,7 +527,7 @@
     },
     {
       "path": "tools/lib/document.js",
-      "sha256": "7623b2a4230461ea2218b8a2e2bc59c1007d17f05e1dece12f7df9f3552b207e"
+      "sha256": "771847a12edb47ff5e4914366c9093bb2f9417db008e5d6fe99dcd807de26258"
     },
     {
       "path": "tools/lib/facts.js",
@@ -559,7 +551,7 @@
     },
     {
       "path": "tools/lib/target.js",
-      "sha256": "dafe888e12483393252334922e0e0ce37b7fe7290a63e16e13493923d13368ab"
+      "sha256": "337e67939c76bdc826caf6fdd496f6f6d188c644a32319ab707716baca994a14"
     },
     {
       "path": "tools/lib/yaml.js",

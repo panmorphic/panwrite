@@ -127,4 +127,4 @@ function fill(template, fields) {
   return template.replace(/\{([a-z_]+)\}/gu, (_all, name) => String(fields[name] ?? '').trim() || `[${name.replaceAll('_', ' ').toUpperCase()} NEEDED]`);
 }
 
-module.exports = { FILE, read, shipped, pathOf, ofProject, use, wordsPerPage, fill };
+module.exports = { FILE, read, resolve, shipped, pathOf, ofProject, use, wordsPerPage, fill };

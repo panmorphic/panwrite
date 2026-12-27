@@ -492,19 +492,23 @@ function render(options) {
   const manifest = json(path.join(root, '.planning/project.json'));
   const config = json(path.join(root, '.planning/config.json'));
   const target = options.target ? targets.read(path.resolve(options.target)) : targets.ofProject(root);
-  const plain = { id: options.files?.length ? path.basename(options.files[0]).replace(/\.\w+$/u, '').toLowerCase().replace(/[^a-z0-9]+/gu, '-').replace(/^[^a-z]+|-$/gu, '') || 'document' : manifest?.id ?? 'document', title: null, parts: [], page: { width: 612, height: 792, size: 'Letter', top: 72, bottom: 72, left: 72, right: 72, numbers: true }, text: { font: 'Times New Roman', size: 11 } };
-  const documents = target?.documents ?? [plain];
+  const loose = Boolean(options.files?.length);
+  // A Markdown file that should become PowerPoint is a talk, also in a project whose target describes other documents.
+  const talk = loose && !options.document && options.formats?.includes('pptx');
+  const name = loose ? path.basename(options.files[0]).replace(/\.\w+$/u, '').toLowerCase().replace(/[^a-z0-9]+/gu, '-').replace(/^[^a-z]+|-$/gu, '') || 'document' : manifest?.id ?? 'document';
+  const plain = targets.resolve({ schema: 'panwrite.target/v1', documents: [{ id: name, ...(talk ? { slides: true, text: { font: 'Calibri', size: 18 } } : {}) }] }, name).documents[0];
+  const documents = talk || !target ? [plain] : target.documents;
   const chosen = options.document ? documents.filter((document) => document.id === options.document) : documents;
   if (chosen.length === 0) throw new Error(`the target has no document ${options.document}; it has ${documents.map((document) => document.id).join(', ')}`);
-  if (options.files?.length && chosen.length > 1) throw new Error(`name the document these files are: --document=${documents.map((document) => document.id).join('|')}`);
-  const sections = options.files?.length ? [] : sectionsOf(root);
-  if (!options.files?.length && sections.length === 0) throw new Error('no outline in .planning/ here; name the Markdown files to render, or run this in the project folder');
-  if (!target && !options.files?.length) plain.parts = sections.map((section) => ({ id: section.id, title: section.title }));
+  if (loose && chosen.length > 1) throw new Error(`name the document these files are: --document=${documents.map((document) => document.id).join('|')}`);
+  const sections = loose ? [] : sectionsOf(root);
+  if (!loose && sections.length === 0) throw new Error('no outline in .planning/ here; name the Markdown files to render, or run this in the project folder');
+  if (!target && !loose) plain.parts = sections.map((section) => ({ id: section.id, title: section.title }));
   const stray = target ? sections.filter((section) => !documents.some((document) => document.parts.some((part) => section.part === `${document.id}/${part.id}` || (section.part === null && section.id === part.id)))) : [];
   return withWork((work) => {
     const context = {
       root, work, sections, engine: options.engine,
-      files: options.files?.length ? options.files.map((file) => path.resolve(file)) : null,
+      files: loose ? options.files.map((file) => path.resolve(file)) : null,
       fields: target?.fields ?? {}, title: options.title ?? manifest?.title ?? '', author: options.author ?? null, language: config?.language ?? 'en-US',
       citationStyle: config?.citation_style, bibliography: bibliography(root, options.bibliography, work),
       brand: { accent: '1F4E79', second: 'C8553D', ...target?.brand }, styled: Boolean(target?.brand),
