@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The npm package name is now `@panmorphic/panwrite` (private development tooling; nothing is published to npm).
+
 ## [1.4.3] - 2026-12-23
 
 For people who evaluate PanWrite across models. The skills, commands and desk are unchanged.
