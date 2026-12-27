@@ -1820,7 +1820,8 @@ function reviewNext(served: ServedPlugin, section: SectionRow): Next {
 function sectionNext(served: ServedPlugin, section: SectionRow): Next {
 	const id = section.id;
 	if (section.gates.length > 0) return step(served, "check-todos", "", `${section.title} waits on a gate.`, section.gates[0]?.id);
-	switch (section.status) {
+	// Without plan approval nothing but the model marks a section planned; its linked plan says so as well.
+	switch (section.status === "not-started" && planReady(section.plan) ? "planned" : section.status) {
 		case "complete":
 			return step(served, "review-section", id, `${section.title} is complete; review it again if it changed.`);
 		case "blocked":
@@ -1836,7 +1837,7 @@ function sectionNext(served: ServedPlugin, section: SectionRow): Next {
 				return step(served, "plan-section", id, `${section.title} cannot be drafted: ${section.plan.reason}.`);
 			// A draft written and validated after its plan's approval is past drafting even when the record still says writing.
 			if (section.plan.state === "approved" && section.plan.approvedAt && !unappliedPlan(section)) return reviewNext(served, section);
-			return step(served, "write-section", id, section.plan.state === "approved" && section.writtenAt !== null && section.plan.approvedAt && section.writtenAt >= Date.parse(section.plan.approvedAt) ? unappliedReason(section) : `${section.title} has an approved plan.`);
+			return step(served, "write-section", id, section.plan.state === "approved" && section.writtenAt !== null && section.plan.approvedAt && section.writtenAt >= Date.parse(section.plan.approvedAt) ? unappliedReason(section) : `${section.title} has ${section.plan.state === "approved" ? "an approved plan" : "a plan, and plans need no approval here"}.`);
 		default:
 			if (!section.stages.discuss) return step(served, "discuss-section", id, `Settle what ${section.title} must argue.`);
 			if (section.research.required && !section.research.present)

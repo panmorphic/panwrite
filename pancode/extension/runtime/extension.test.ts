@@ -1255,6 +1255,8 @@ test("turning a gate off needs the author's confirmation at the desk", () =>
 		assert.match(blocked(await write(host, "paper/introduction.md")) ?? "", /the author has not said what it must say; run discuss-section/, "nobody has said what this section argues");
 		put(workspace, ".planning/sections/introduction/context.md", "# Points\n\n- P1 The flush is half of the commit.\n");
 		assert.equal(blocked(await write(host, "paper/introduction.md")), null);
+		put(workspace, ".planning/sections/introduction/section.json", { ...read(workspace, ".planning/sections/introduction/section.json"), status: "not-started" });
+		assert.match((await host.tool("status", {})).text, /Introduction has a plan, and plans need no approval here/, "a linked plan goes on to writing though the record still says not-started");
 	}));
 
 test("an armed action writes only what its contract declares, for the section it names, until its turn ends", () =>
