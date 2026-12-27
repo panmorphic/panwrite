@@ -33,16 +33,18 @@ notes:
   - "Panels read B1 only at Step 1, as generalists. B2 is opened at Step 2 and must not repeat B1."
   - "Reviewers read nothing past a page limit. References and the Funding ID do not count."
   - "The ERC holds you responsible for the whole text, also where a person or an AI helped (Information for Applicants 2027, section on AI)."
-  - "Budget table and resources (8000 characters) go into the online form, Part A, not into B2."
+  - "The budget table and the Resources text go into the online form, Part A, not into B2. Remote referees and the panel read them at Step 2."
+  - "Everyone you name in B1, B2 or Resources (team, collaborators, advisers) must have agreed in writing before the deadline. You declare it in the form, and the ERC may ask for the proof."
   - "At least 40% of your working time on the project and 50% in an EU or associated country."
-  - "You choose the panel. A second panel must be explained in B1. You may name up to three people who must not review the proposal."
-  - "A new application is barred in 2027 after a C at Step 1 in 2025, or a B or C at Step 1 of a Starting or Consolidator call in 2026 (Work Programme 2027, resubmission table)."
+  - "You choose the panel. A second panel must be explained in at most 1000 characters on the B1 cover page. You may name up to three people who must not review the proposal."
+  - "You cannot apply in 2027 after a C at Step 1 in 2025, or a B or C at Step 1 of a Starting or Consolidator call in 2026; when you have held a Consolidator Grant; when your running ERC main grant ends two years or more after the deadline; while you prepare a grant agreement of a 2025 or 2026 call or have another ERC main proposal under evaluation; or as a Consolidator panel member of 2025 or 2027. Only one main-grant proposal per year is evaluated."
   - "Panels at Step 2 may recommend a lower budget. The interview follows Step 2 reading; the panel sets its format and tells you in the invitation."
   - "About one in ten was funded in 2026: 309 of 3 060, with nearly the same rate in all three domains."
-  - "Three panel members read a proposal at Step 1. It is certain to be discussed only when at least one of them marks the project above 3.5, so one reader must be won over; three polite ones are not enough."
-  - "Sources disagree whether feasibility counts at Step 1. The ERC says it is not judged there; several panel members say they look. Part I therefore shows a convincing approach in a few sentences and leaves the detail to Part II."
+  - "At least three people read a proposal at Step 1, one of them or more from your panel, others possibly from other panels. It is certain to be discussed only when at least one of them marks the project above 3.5, so one reader must be won over; three polite ones are not enough."
+  - "New in 2027: Step 1 asks whether the approach is scientifically convincing, and each reader decides how much detail that takes. Give the approach real room in Part I: for each objective what you do, on what, and why that can work. Protocols, sample sizes, schedule and fallback plans go to Part II."
   - "Sources disagree whether first results belong in Part I. Put there the one that removes the first doubt; the rest goes to Part II."
-  - "Maximum EUR 2 000 000 for 60 months, plus up to EUR 1 000 000 additional funding with a justification."
+  - "Maximum EUR 2 000 000 for 60 months, less in proportion for a shorter project. Additional funding needs a justification: up to EUR 1 000 000, or up to EUR 2 000 000 when you are based outside the EU and associated countries at the deadline. It is not reduced for a shorter project. Your own salary share cannot exceed your time on the project."
+  - "Title at most 200 characters, acronym at most 20. The ERC advises to submit a first full version 48 hours before the deadline; 10 MB per file at most, 2 MB advised for B1 and B2."
 
 documents:
   - id: b1
@@ -55,10 +57,10 @@ documents:
       - id: summary
         title: Proposal summary
         max_characters: 2000
-        guide: Objectives and how they will be reached, readable at a glance. Most of the panel may read only this before the discussion. Plain text without formulae and without confidential information. Must be identical to the abstract in the online form.
+        guide: Objectives and how they will be reached, readable at a glance. Spaces and line breaks count. Write it last, from the finished Part I, and ask only what Part I does not answer. Plain text without formulae and without confidential information. Must be identical to the abstract in the online form.
         ask:
           - In one sentence, what will we know at the end that nobody knows today?
-          - What are the two or three objectives, and how will you reach them?
+          - What are the objectives, and how will you reach them?
         works:
           - Somebody from another field can repeat the idea after one reading.
           - The objectives stand here in the same words as in Part I.
@@ -74,11 +76,10 @@ documents:
           - What do most people in your field believe that you think is wrong or incomplete?
           - What would change in the field if you are right? And if you are wrong?
           - Which are your objectives, and what is the riskiest one?
-          - What does the field look at today, and what will you look at instead?
-          - Which sentence in the textbooks would have to change?
+          - For each objective, what do you do, on what, and why should that work?
           - What did you see, or what can only you do or reach, that makes it answerable now?
           - What will a skeptical colleague doubt first, and which result of yours removes that doubt?
-          - If you had half the money, what would you keep?
+          - What did you leave out on purpose, and why?
         works:
           - Opens with one concrete thing. A scene, a striking number, or the observation that started the idea.
           - Gives earlier work its credit and then names the gap in one sentence.
@@ -98,9 +99,10 @@ documents:
       - id: cv
         title: Curriculum vitae and Track Record
         max_pages: 4
-        guide: Personal details, education with PhD date and supervisor, positions, up to ten outputs with your role and why each matters for this project, peer recognition, career breaks and other contributions.
+        guide: Personal details, education with the PhD date and supervisor, postdoctoral mentors, positions, up to ten outputs with emphasis on recent ones, all authors in the published order with shared first or corresponding authorship marked, your role and why each matters for this project, peer recognition, career breaks and other contributions.
         ask:
           - Which outputs, at most ten, show best that you can do this project? What was your role in each?
+          - Which outputs did you lead without your doctoral supervisor or postdoctoral mentors, and which line of research is yours alone?
           - Which recognition by peers do you want named?
           - Are there career breaks or an unusual path the panel should know about?
         works:
@@ -123,11 +125,10 @@ documents:
         no_repeat_of: b1/part-i
         guide: The project in detail, for specialists, and still readable for the panel. Research methodology, work plan, risk assessment and mitigation, background that Part I left out. It is read together with Part I and must not repeat it. No detailed budget; what it says must agree with the Resources section in the online form.
         ask:
-          - For each objective, which method, on which data or system, and how will you know it worked?
+          - For each objective, which method, on which data or system, and which number, event or decision tells you that it worked?
           - What is the order of the work, and who does what?
           - What is most likely to fail, how early will you see it, and what do you do then?
           - Why are the team and the time the right size?
-          - How will you know that a package has succeeded? A number, an event, a decision.
           - Which package still stands when another one fails?
         works:
           - Recalls the question in one or two sentences, and then goes to work.
@@ -145,9 +146,22 @@ documents:
         guide: Two tables, current grants and pending applications, each with title, source, amount in euros, period, role and relation to this proposal. Write "No funding" or "None" where that is so.
         ask:
           - Which grants do you hold, and which applications are pending? Amount, period, your role, relation to this proposal.
+          - What does this project do that none of them pays for, and where do they touch?
+  - id: form-a
+    title: Part A, text for the online form
+    form: true
+    parts:
+      - id: resources
+        title: Resources
+        max_characters: 8000
+        guide: Justifies the budget table line by line. The team and its roles, equipment and its use, other costs, resources that exist already, and any additional funding. Read at Step 2 with B2 and must agree with it.
+        ask:
+          - Which people do you need, for how many months, and for which objective?
+          - Which other costs are there, and what could not be done without each?
+          - Do you ask for additional funding? For what, and why does the normal maximum not cover it?
 
 review:
-  scale: "Step 1: A invited, A not invited, B, C. Step 2: A or B. The project gets a mark from 5 (outstanding) to 1 in halves, the PI a judgement in words."
+  scale: "Step 1: A invited, A not invited, B, C. Step 2: A or B. The project gets a mark from 5 (outstanding) to 1 in halves, the PI a judgement in words. Remote referees also recommend highly, recommend, or do not recommend."
   readers:
     - id: step-1
       who: a member of the ERC panel who works as a generalist, reads only Part B1 with many others on the desk, and must defend it before a panel of about fifteen
@@ -161,7 +175,7 @@ review:
         - Does the PI have the expertise and capacity to carry out the project?
     - id: step-2
       who: a remote referee, specialist in exactly this topic, who reads both parts and the budget and may send the panel questions for the interview
-      reads: [b1, b2]
+      reads: [b1, b2, form-a]
       criteria:
         - Do the questions, the ambition and the approach still convince somebody who knows this field from the inside?
         - Are the methodology and the working arrangements appropriate to reach the goals?
@@ -186,6 +200,7 @@ interview:
     - Who are your competitors, and what do they lack?
     - How independent are you of your former supervisors?
     - Could you do it with fewer people or less money, and what would you drop?
+    - What does this project do that your running grants do not pay for?
     - What happened in the field since you submitted?
     - Which is the weakness you know best yourself?
 
@@ -202,7 +217,8 @@ examples:
 
 # What you upload yourself, outside PanWrite.
 attachments:
-  - Host Institution Support Letter, signed, on the ERC template
-  - PhD certificate with the date of the defence
-  - Ethics issues table (online form); a self-assessment when any answer is yes
-  - Budget table, resources and time commitment (online form)
+  - Host Institution Support Letter. The full ERC wording on the institution's letterhead, signed and dated by its legal representative, stamped unless signed digitally, PDF not locked. Ask for it now.
+  - PhD certificate that states the date of the defence. When it does not, a written confirmation from the university. Ask for it now.
+  - Written agreement of everyone named in the proposal, dated before the deadline. Kept by you, not uploaded.
+  - Ethics issues table (online form), filled last because it asks for page numbers of B2; a self-assessment when any answer is yes
+  - Budget table and time commitment (online form)

@@ -78,6 +78,10 @@ Say yes when `new-paper` asks, or run `/panwrite:settings`. From then on:
 - Every search, web page and network command waits until you have seen its exact words.
 - Workers must run on a listed model.
 
+Two limits. PanCode shows the desk no calls of other extensions' tools, so leave out any that
+search or upload while you work on a confidential project. And a command is judged by its text;
+a program that sends something without saying so is not seen.
+
 The desk holds this for its own turns and tools. PanCode itself also sends text to a model
 when it compacts a session, writes memory or suggests a prompt. Close that way too with
 PanCode's information flow, in `.pancode/safety.yaml` of the project:

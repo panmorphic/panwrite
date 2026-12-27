@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "pancode-extension.yaml",
-      "sha256": "d4a0d6e2fcf9e0329518d69cbb89cf366a90cb0efb27c81f18133924f034768d"
+      "sha256": "8472f405611c8dac3b9990551337d7fcd844b7155f27d7754bcf609efbd3b77d"
     },
     {
       "path": "project/schemas/checkpoint.schema.json",
@@ -107,11 +107,11 @@
     },
     {
       "path": "runtime/extension.test.ts",
-      "sha256": "8a3c18e8cb8a47ee954eb75a5baee75ee96e31341f28b422070479eba802804c"
+      "sha256": "85dff003f4e5f2c417f9976fd9846db9f899dc9884da6031414a621dbad75886"
     },
     {
       "path": "runtime/extension.ts",
-      "sha256": "76b0663530ea9dde72bb1ecd9a376db3d8aa161244b9768b2db786be637a0e40"
+      "sha256": "a7dc28537596fa446e4817fdaf169fdf9cba29c1b6d6ad679477490daa5ded20"
     },
     {
       "path": "runtime/help.json",

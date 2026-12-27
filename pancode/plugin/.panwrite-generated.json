@@ -59,7 +59,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/check-refs.md",
-      "sha256": "09726c5ab251df1f67da2a4c344d95e73901daed4967fa548a9d282556c86d47"
+      "sha256": "8a17f836c2d13c3c48fce930f2b0ac5e610091e5b6b29d2504f744eab6767c74"
     },
     {
       "path": "dev.pancode/prompts/panwrite/check-todos.md",
@@ -71,7 +71,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/create-outline.md",
-      "sha256": "c93f293b1ddc5b6e1e95513173b758d53dcda85e1e466955a3b2794d2f7eae04"
+      "sha256": "3d489dd53da33f2b1602a0c490d86d5c94b8f1e56a6418601bb6b784b3d9c0c5"
     },
     {
       "path": "dev.pancode/prompts/panwrite/create-poster.md",
@@ -115,7 +115,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/new-paper.md",
-      "sha256": "4f81e253fb6f20e18ebfa234cc032aaf8f0c9dacbb81647b12316c55cb2e47a3"
+      "sha256": "b8cbd54d63c7a82c55a372606e68cea00c37478ed3326bda6f67d1daa22303da"
     },
     {
       "path": "dev.pancode/prompts/panwrite/pause-writing.md",
@@ -307,7 +307,7 @@
     },
     {
       "path": "skills/panwrite/references/check-refs.md",
-      "sha256": "8a922dcf434e41618992b8e39ea9b8dae4fb763e996753f38b54d2de1e316a96"
+      "sha256": "89951a2804eb8f91b00eebdc5c23b508fb5876ab085ddc5df78d6cadb8b4736c"
     },
     {
       "path": "skills/panwrite/references/check-todos.md",
@@ -319,7 +319,7 @@
     },
     {
       "path": "skills/panwrite/references/create-outline.md",
-      "sha256": "3f41d093e66bb514a8b02c992bce483acb9eb07a809fd80b854b739ffe2ee26b"
+      "sha256": "91b8bddfe302dc1b9814c55396056e412fc9c37b40b15d0417f0bcd64cd9894e"
     },
     {
       "path": "skills/panwrite/references/create-poster.md",
@@ -363,7 +363,7 @@
     },
     {
       "path": "skills/panwrite/references/new-paper.md",
-      "sha256": "b4ebd09ec87e33a9ffa9663bf7988027198e222734f2fc25e57ceb8b150844b2"
+      "sha256": "c623061d8c1c1f91010c1ea30e293ab4e32bdd6e3e202c7720c48ae6bfd96138"
     },
     {
       "path": "skills/panwrite/references/pause-writing.md",
@@ -479,7 +479,7 @@
     },
     {
       "path": "targets/erc-2027-cog.yaml",
-      "sha256": "841803a0856bfbe21f9921ea0e82a0900ccc50d3524811203119074bceba3833"
+      "sha256": "d0e716e293f564850149998296c58fe458ba60a3ea443d389d8d99227db0289a"
     },
     {
       "path": "targets/investor-pitch.yaml",

@@ -438,12 +438,13 @@ function holdsText(workspace: string, file: string): boolean {
 	return (readText(workspace, file) ?? "").replace(/^\s*#.*$/gmu, "").replace(/\s+/gu, "").length >= 20;
 }
 
-/** The confidentiality switch. A config that is no JSON but says confidential stays confidential, with no model allowed. */
+/** The confidentiality switch. A config that cannot be read, or is no JSON but says confidential, stays confidential, with no model allowed. */
 function privacyOf(workspace: string): Privacy {
 	const config = readRecord(workspace, ".planning/config.json");
-	if (config === null) return { confidential: /"confidential"\s*:\s*true/u.test(readText(workspace, ".planning/config.json") ?? ""), models: [] };
+	if (config === null)
+		return { confidential: existsSync(path.join(workspace, ".planning/config.json")) && /"confidential"\s*:\s*"?true/u.test(readText(workspace, ".planning/config.json") ?? '"confidential": true'), models: [] };
 	const privacy = (config.privacy ?? {}) as Json;
-	return { confidential: privacy.confidential === true, models: strings(privacy.models) ? privacy.models : [] };
+	return { confidential: String(privacy.confidential) === "true", models: strings(privacy.models) ? privacy.models : [] };
 }
 
 /** Whether a model, by its id or `connection/id`, begins with an entry of the author's list. */
@@ -759,9 +760,9 @@ function planReady(plan: PlanState): boolean {
 	return plan.state === "approved" || plan.state === "policy";
 }
 
-/** Whether a text would rest on nothing the author said: no interview about the section, and no plan the author approved. */
+/** Whether a first text would rest on nothing the author said: no interview about the section, and no plan the author approved. */
 function unasked(section: SectionRow): boolean {
-	return !section.stages.discuss && section.plan.state !== "approved";
+	return !section.stages.discuss && !section.stages.write && section.plan.state !== "approved";
 }
 
 /** Why a section's manuscript may not be written now; empty when it may. */
@@ -1665,8 +1666,10 @@ function prepareRecord(workspace: string, input: RecordWrite, origin: "agent" | 
 		if (refusal) throw new Error(refusal);
 	}
 	if (route.type === "outline" && origin === "agent") {
-		const sum = list(record.sections).reduce((total, section) => total + Number(section.word_target ?? 0), 0);
-		if (typeof record.target_words === "number" && sum !== record.target_words)
+		const sumOf = (outline: Json | null) => list(outline?.sections).reduce((total, section) => total + Number(section.word_target ?? 0), 0);
+		const sum = sumOf(record);
+		// An outline whose budgets never added up, from an older PanWrite, may still be updated.
+		if (typeof record.target_words === "number" && sum !== record.target_words && (prior === null || sumOf(prior) === prior.target_words))
 			throw new Error(`${uri} would not validate: the sections' word_target add up to ${sum}, and target_words says ${record.target_words}. Fix these and send the write again; a record that does not validate is not a refusal and does not end the step`);
 	}
 	const next: Json = { ...record };
@@ -3901,14 +3904,14 @@ async function guardDispatch(ctx: ExtensionContextV2, args: Json, host?: HostDis
 /** A command that names the desk's own records. It stops accidents; the seals on the author's answers stop the rest. */
 const BASH_DESK_PATHS = /\.planning\/(?:interactions\b|\.panwrite-)/u;
 
-const COMMAND_TOOLS = new Set(["bash", "run_script", "job", "git"]);
+const COMMAND_TOOLS = new Set(["bash", "run_script", "job", "git", "terminal"]);
 
 // --- confidential projects -----------------------------------------------------
 
 /** Tools whose arguments leave this machine, or go to a model or a memory the author did not list. */
 const OUTSIDE_TOOLS = /^(?:mcp_.*|web_read|web_fetch|browser|consult|vision|report|fleet_transfer|memory_note)$/u;
-/** Commands that reach another machine. */
-const NETWORK = /--author-approved|https?:\/\/|\b(?:curl|wget|ssh|scp|sftp|rsync|ftp|nc|ncat|telnet|gh|glab|rclone|aws|gsutil|lynx|w3m)\b|\bgit\s+(?:push|pull|fetch|clone|remote)\b|"(?:push|pull|fetch|clone)"/u;
+/** Commands that reach another machine, or hand text to another AI. */
+const NETWORK = /--author-approved|https?:\/\/|(?:^|[\s;&|("])(?:claude|codex|copilot|gemini|opencode|pancode|llm)\s|\b(?:curl|wget|ssh|scp|sftp|rsync|ftp|nc|ncat|telnet|gh|glab|rclone|aws|gsutil|lynx|w3m)\b|\bgit\b[^;&|]*\s(?:push|pull|fetch|clone|remote)\b|"(?:push|pull|fetch|clone)"/u;
 
 /** One call as the author approves it: a command by its line, every other tool by all its arguments. */
 const outsideCall = (tool: string, args: Json): Json => ({ tool, args: tool === "bash" ? { command: args.command } : withoutHostKeys(args) });
@@ -3919,13 +3922,16 @@ const wordsOf = (call: Json): string =>
 		.map(([key, value]) => `${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`)
 		.join("\n");
 
+/** PanWrite's own commands that ask a public index; run from another folder they would not see that the project is confidential. */
+const INDEX = /panwrite-tool\S*\s[^;&|]*\b(?:citation-search|bib-verify|bib-impact)\b/u;
+
 /** Whether every worker a dispatch starts names a model of the list; PanCode names a worker's model only by the route the call gives. */
 function dispatchReads(privacy: Privacy, args: Json): boolean {
 	const allowed = (route: unknown): boolean =>
 		[route].flat().every((target) => typeof target === "string" && mayRead(privacy, { connection: target.split("/")[0] as string, id: target.split("/").slice(1).join("/") }));
 	const routed = (item: unknown): boolean => allowed((item as Json | null)?.route ?? args.route);
 	const seats = [args.tasks, args.members, args.candidates].flatMap((group) => (Array.isArray(group) ? group : []));
-	const nested = Object.entries(args).filter(([key, value]) => key !== "intent" && isObject(value) && "route" in value);
+	const nested = Object.entries(args).filter(([key, value]) => key !== "intent" && isObject(value) && ("route" in value || "agent" in value));
 	return (seats.length > 0 ? seats : [args]).every(routed) && nested.every(([, value]) => routed(value));
 }
 
@@ -3936,7 +3942,12 @@ async function guardPrivacy(ctx: ExtensionContextV2, tool: string, args: Json, m
 	if (!mayRead(privacy, model)) return block(unlisted(privacy, model));
 	if (tool === "dispatch")
 		return !kind || kind === "tasks" ? (dispatchReads(privacy, args) ? null : block(`PanWrite: this project is confidential, so every worker names its model with route: "<connection>/<model>", one of ${privacy.models.join(", ")}. The model you run on is ${model?.connection}/${model?.id}.`)) : null;
-	if (!OUTSIDE_TOOLS.test(tool) && !(COMMAND_TOOLS.has(tool) && NETWORK.test(JSON.stringify(args)))) return null;
+	const words = JSON.stringify(args);
+	if (COMMAND_TOOLS.has(tool) && /\.planning\/(?:config\.json|\*)/u.test(words))
+		return block("PanWrite: in a confidential project commands leave .planning/config.json alone. Read it with extension_panwrite__read_record at project://config; a change of the switch or its models is the author's.");
+	if (COMMAND_TOOLS.has(tool) && INDEX.test(words) && !words.includes("--author-approved"))
+		return block("PanWrite: this project is confidential, and this command asks a public index. Add --author-approved to it and ask for that exact command with extension_panwrite__outside.");
+	if (!OUTSIDE_TOOLS.test(tool) && !(COMMAND_TOOLS.has(tool) && NETWORK.test(words))) return null;
 	const approved = (await ctx.state.get<string[]>("outside-approved")).value ?? [];
 	if (approved.includes(sha256(canonical(outsideCall(tool, args))))) return null;
 	return block(
