@@ -6,12 +6,26 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  test:
+  tools:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
+      # Chrome, for PDF, is on the runner.
+      - run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends pandoc poppler-utils
       - run: npm test
+  desk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - run: npm install --global @panmorphic/pancode
+      - run: mkdir -p "$RUNNER_TEMP/desk" && TMPDIR="$RUNNER_TEMP/desk" npm run test:desk
