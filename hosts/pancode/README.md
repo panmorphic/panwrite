@@ -5,15 +5,13 @@ emits a standalone extension into `pancode/extension/`:
 
 | Source | Emitted path |
 | --- | --- |
-| `pancode-extension.yaml` | `pancode-extension.yaml`, with the protocol version stamped in |
-| `runtime/extension.ts`, `runtime/extension.test.ts`, `runtime/package.json` | `runtime/` |
-| `skins/panwrite.json` | `skins/panwrite.json` |
-| generated from the action contracts | `runtime/write-guard.json` |
-| `lib/json-schema.js` | `runtime/json-schema.cjs` |
-| `lib/claim-coverage.js` | `runtime/claim-coverage.cjs` |
-| `lib/desk-trust.js` | `runtime/desk-trust.cjs` |
-| `protocol/project/schemas/`, `protocol/project/templates/`, `protocol/actions/` | `project/schemas/`, `project/templates/`, `actions/` |
-| generated PanCode action availability | `compatibility/action-availability.json` |
+| `pancode-extension.yaml` | `pancode-extension.yaml`, with the version stamped in |
+| `runtime/`, `skins/` | `runtime/`, `skins/` |
+| `tools/lib/json-schema.js` | `runtime/json-schema.cjs` |
+| the front matter of `protocol/actions/` | `runtime/write-guard.json`, `runtime/help.json` |
+| `protocol/project/schemas/`, `protocol/project/templates/` | `project/schemas/`, `project/templates/` |
+
+`playbooks/` goes into the plugin.
 
 Install the content plugin from `pancode/plugin/` and the extension separately.
 The extension's `plugin: panwrite` link allows its declared commands to take over
@@ -34,13 +32,13 @@ seal is unattested and keeps its gate closed until the author confirms it. An
 answer PanCode marks `scripted`, given by a `pancode run --answers` file, is sealed
 and resolved as the script's (`answered_by: scripted`, `resolved_by: scripted`,
 with the file and rule) and never as the author's; the desk names who decided in
-every answer it shows. The trust rule is `lib/desk-trust.js`. A seal is tamper evidence against workers, hand edits and other
+every answer it shows. The trust rule is `runtime/desk-trust.cjs`. A seal is tamper evidence against workers, hand edits and other
 machines, not against the main agent: its shell runs unsandboxed as the
 operator's user and can read the key, as can any process the operator lets
 read PanCode's state directory.
 
-The write guard covers `write`, `edit`, `artifact`, `dispatch`, `bash`,
-`run_script` and `job` calls, and `ask_user` calls inside a PanWrite action. It judges only what PanCode sends
+The write guard covers `write`, `edit`, `artifact` and `dispatch` calls, `ask_user` calls
+inside a PanWrite action, and commands (`bash`, `run_script`, `job`, `git`) that name the desk's own records. It judges only what PanCode sends
 each hook: the landing PanCode resolved for a path, which PanCode refuses to change
 before the tool runs, and for `dispatch` the plan its admission parsed, with
 each worker's resolved agent, `cwd`, write boundaries and worktree. The desk
@@ -48,9 +46,7 @@ never reads a call itself, so it cannot drift from PanCode's grammar. Inside a
 PanWrite project or action it refuses a call whose facts are malformed or a
 landing PanCode could not resolve, and a dispatch PanCode could not prepare is left
 to PanCode, which refuses it with its own reason. A worker's write in a task
-worktree is judged at the checkout path it merges into. On a host that sends
-no facts, the desk refuses writes and dispatches inside a
-PanWrite project or action. Outside both it checks only that no PanWrite recipe is
+worktree is judged at the checkout path it merges into. Outside both it checks only that no PanWrite recipe is
 dispatched outside its action.
 
 A running action may write only what its contract declares, for the section
@@ -86,7 +82,7 @@ chained actions' tools, so a step's tool scope is the driver's; its writes are
 confined to the step's contract all the same. PanCode can compact a long run and
 drop the advance prompt, so every `next_step` result ends with the same
 one-sentence driver rule, and a step names its prompt file relative to the
-plugin root, found from the `base_dir` of the loaded `panwrite-manage-project`
+plugin root, found from the `base_dir` of the loaded `panwrite`
 skill, which PanCode keeps across compaction.
 
 An action orients from the desk rather than from record reads. The `status`
@@ -105,17 +101,19 @@ The desk declares no `turn_end` hook.
 Inside a PanWrite action or advance run every `ask_user` question is the
 author's. The write guard also hooks `ask_user`: it marks a lone question
 `operator_only`, which PanCode never answers with a recommended option after
-`safety.unattendedAfterSeconds`, and refuses a round of several unmarked
+`safety.unattendedAfterMs`, and refuses a round of several unmarked
 questions, since an `operator_only` question is asked alone. An unanswered one
 ends the turn. Outside a PanWrite action the desk leaves questions alone.
 
-Interpreter commands run through `bash`, `run_script` or `job` are refused only
-when they name the desk's own records; PanCode's default autonomy asks the
-operator before running an unrecognized command, but runs recognized test
-runners, which execute files the model wrote. It asks for that at most once in
-an attended session, and only after the session itself has written or edited a
-file or was resumed; a headless run never asks. Code run that way is beyond
-the desk's hooks, which is the limit of every guarantee above.
+A command that names the desk's own records is refused. Code the model wrote can still reach any file:
+that is the limit of every guarantee above.
+
+In a confidential project (`privacy.confidential` in the config) the desk refuses a prompt and a hooked
+call on a model that `privacy.models` does not name, a worker whose `route` names no listed model, and
+every call that leaves the machine (`web_*`, `browser`, `consult`, `vision`, `report`, `memory_note`,
+`mcp_*`, network commands) until the `outside` tool has shown the author its exact arguments and got a yes.
+An answers file cannot give that yes. The desk does not see PanCode's own requests, such as compaction;
+PanCode's information flow closes those.
 
 `pancode extensions test pancode/extension` runs the package tests: the
 record contract, symbolic-link containment, each gate scenario, plan approval,
@@ -124,8 +122,7 @@ recovery, fresh-process trust, the advance driver and its compaction-safe
 results, the status tool and reminder, the manuscript write note, and the desk
 with and without its plugin. All
 package resources come from its own install root. The manifest names emitted
-paths, so it does not load from this source directory. The other six host
-projections remain unchanged.
+paths, so it does not load from this source directory.
 
 The plugin's PanCode namespace carries the two playbooks under the `playbooks`
 resource key in `dev.pancode/playbooks/`. Their write boundaries are literal

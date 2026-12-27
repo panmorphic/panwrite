@@ -73,7 +73,7 @@ The authors acknowledge diagram faithfulness failures such as incorrect arrow di
 | 5 | Write the PanWrite paper using PanWrite | Ground every system and evaluation claim in the frozen implementation and retained evidence. Obtain independent assessment; authoring its own paper is a case study, not proof of comparative efficacy. |
 | 6 | Transfer demonstrated guarantees | Extend other host bindings and conformance tests from PanCode's observed behavior. Add visual or executable-paper integrations when a demonstrated authoring need justifies them. |
 
-These are work items, not findings from a completed security or correctness audit. In particular, declared workflow rules and schema-valid JSON do not prove enforcement or factual support. The [campaign fixture](../evaluation/campaign/README.md) and [host capabilities](HOST_CAPABILITIES.md) document the narrower checks available and the results already observed.
+These are work items, not findings from a completed security or correctness audit. In particular, declared workflow rules and schema-valid JSON do not prove enforcement or factual support. The [campaign fixture](../evaluation/campaign/README.md) documents a narrower check.
 
 ## Proposed readiness criteria for the real manuscript
 
