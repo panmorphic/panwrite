@@ -30,6 +30,7 @@
         "properties": {
           "id": { "$ref": "https://schemas.panwrite.dev/project/common/v1#/$defs/identifier" },
           "title": { "$ref": "https://schemas.panwrite.dev/project/common/v1#/$defs/nonEmptyString" },
+          "part": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$" },
           "goal": { "$ref": "https://schemas.panwrite.dev/project/common/v1#/$defs/nonEmptyString" },
           "argument_role": {
             "enum": ["setup", "background", "method", "evidence", "synthesis", "implications", "conclusion", "other"]
