@@ -71,7 +71,7 @@
     },
     {
       "path": "dev.pancode/prompts/panwrite/create-outline.md",
-      "sha256": "3d489dd53da33f2b1602a0c490d86d5c94b8f1e56a6418601bb6b784b3d9c0c5"
+      "sha256": "e80f9a1e72d03b424f4a6323fb1e681edcb463b45a4dc31e813739f99e951f8b"
     },
     {
       "path": "dev.pancode/prompts/panwrite/create-poster.md",
@@ -319,7 +319,7 @@
     },
     {
       "path": "skills/panwrite/references/create-outline.md",
-      "sha256": "91b8bddfe302dc1b9814c55396056e412fc9c37b40b15d0417f0bcd64cd9894e"
+      "sha256": "01b3dee149be7dc2416b4720b4f26951e752c4dd86266e9a9017dfee9309f2e5"
     },
     {
       "path": "skills/panwrite/references/create-poster.md",
