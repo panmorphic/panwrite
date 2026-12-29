@@ -14,31 +14,41 @@ const LABEL = /(?:\b(?:objective|aim|goal|task|step|phase|part|section|chapter|f
 const COMMON = new Set('monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december i the a an in on at of for to and or but we our this that these those it its as if when while with by from'.split(' '));
 const MEDIA = { docx: 'pandoc', odt: 'pandoc', pptx: null, pdf: 'pdftotext' };
 
-// 24,000 and 24 000 and 24.000 are one value; 1.5 and 1,5 are one value.
+const UNIT = { '€': 'EUR', eur: 'EUR', euro: 'EUR', euros: 'EUR', $: 'USD', usd: 'USD', dollar: 'USD', dollars: 'USD', '£': 'GBP', gbp: 'GBP', pounds: 'GBP', '%': '%', percent: '%', 'per cent': '%' };
+
+/** The currency or percent sign beside a number, or '' where there is none. */
+function unitOf(text, match) {
+  const after = text.slice(match.index + match[0].length, match.index + match[0].length + 12).match(/^[\s\u00a0\u202f-]?(€|\$|£|%|(?:eur|euros?|usd|dollars?|gbp|pounds|percent|per cent)\b)/iu);
+  const before = text.slice(Math.max(0, match.index - 5), match.index).match(/(€|\$|£|\b(?:eur|usd|gbp))\s?$/iu);
+  return UNIT[(before ?? after)?.[1].toLowerCase()] ?? '';
+}
+
+// 24,000 and 24 000 and 24.000 are one value; 1.5 and 1,5 are one value; 3 million is 3,000,000 and not 3.
 function values(text, scale) {
   const digits = text.replace(/[\s\u00a0\u202f\u2009']/gu, '');
   const grouped = /^\d{1,3}(?:[.,]\d{3})+$/u.test(digits);
   const found = [Number(digits.replace(/[,](?=\d{3}(?:\D|$))/gu, '').replace(',', '.'))];
   if (grouped) found.push(Number(digits.replace(/[.,]/gu, '')));
-  const factor = SCALE[scale?.toLowerCase()];
-  return found.filter(Number.isFinite).flatMap((value) => (factor ? [value, value * factor] : [value]));
+  const factor = SCALE[scale?.toLowerCase()] ?? 1;
+  return found.filter(Number.isFinite).map((value) => Number((value * factor).toPrecision(12)));
 }
 
 const flat = (text) => text.toLowerCase().replace(/[“”„]/gu, '"').replace(/[’‘]/gu, "'").replace(/\s+/gu, ' ');
 
 /** What the author's material holds, as sets that can be asked. */
 function material(files, read) {
-  const known = { numbers: new Set(), words: new Set(), text: '', files: 0, unread: [] };
+  const known = { numbers: new Map(), words: new Set(), text: '', files: 0, unread: [] };
+  const count = (value, unit) => known.numbers.set(value, (known.numbers.get(value) ?? new Set()).add(unit));
   for (const file of files) {
     const text = read(file);
     if (text === null) { known.unread.push(file); continue; }
     known.files += 1;
     known.text += ` ${flat(text)}`;
-    for (const [, digits, scale] of text.matchAll(NUMBER)) for (const value of values(digits, scale)) known.numbers.add(value);
+    for (const match of text.matchAll(NUMBER)) for (const value of values(match[1], match[2])) count(value, unitOf(text, match));
     for (const [word] of text.toLowerCase().matchAll(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)) {
       known.words.add(word);
       for (const piece of word.split(/['’-]/u)) known.words.add(piece);
-      if (word in WORDS) known.numbers.add(WORDS[word]);
+      if (word in WORDS) count(WORDS[word], '');
     }
   }
   return known;
@@ -51,12 +61,15 @@ function unsupported(text, known) {
   text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/u, (front) => front.replace(/[^\n]/gu, '')).split('\n').forEach((raw, index) => {
     if (/^\s{0,3}(?:```|~~~)/u.test(raw)) fence = !fence;
     if (fence || /^\s*:::/u.test(raw)) return;
-    const line = raw.replace(/`[^`]*`|\$[^$]*\$|\{[#.][^}]*\}|\[[^\]]*NEEDED\]/gu, ' ').replace(/\]\([^)]*\)/gu, ']').replace(/https?:\/\/\S+/gu, ' ').replace(/-?@[\w{][\w:.#$%&+?<>~/{}-]*/gu, ' ').replace(/^\s*(?:\d+[.)]|#+)\s/u, ' ');
+    const line = raw.replace(/`[^`]*`|\$(?!\s)[^$]*?(?<!\s)\$(?!\d)|\{[#.][^}]*\}|\[[^\]]*NEEDED\]/gu, ' ').replace(/\]\([^)]*\)/gu, ']').replace(/https?:\/\/\S+/gu, ' ').replace(/-?@[\w{][\w:.#$%&+?<>~/{}-]*/gu, ' ').replace(/^\s*(?:\d+[.)]|#+)\s/u, ' ');
     const add = (kind, item) => { if (!out[kind].some((entry) => entry.what === item)) out[kind].push({ what: item, line: index + 1, in: raw.trim().slice(0, 160) }); };
     for (const match of line.matchAll(NUMBER)) {
       const [whole, digits, scale] = match;
       if (LABEL.test(line.slice(0, match.index)) && !/^\s?[%€$£]/u.test(line.slice(match.index + whole.length))) continue;
-      if (!values(digits, scale).some((value) => known.numbers.has(value))) add('numbers', whole.trim());
+      const units = values(digits, scale).map((value) => known.numbers.get(value)).filter(Boolean);
+      const unit = unitOf(line, match);
+      if (units.length === 0) add('numbers', whole.trim());
+      else if (unit && !units.some((set) => set.has('') || set.has(unit))) add('numbers', `${whole.trim()} ${unit} (the material has it in ${[...units[0]].join(', ')})`);
     }
     for (const [, quoted] of line.replace(/[“”„]/gu, '"').matchAll(/"([^"]{12,})"/gu)) if (!known.text.includes(flat(quoted).replace(/[.,;:]$/u, ''))) add('quotations', quoted);
     if (/^\s{0,3}#/u.test(raw)) return;

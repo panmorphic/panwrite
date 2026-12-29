@@ -31,7 +31,7 @@
     "status": {
       "enum": ["not-started", "researching", "planned", "writing", "reviewing", "complete", "blocked"]
     },
-    "word_target": { "type": "integer", "minimum": 1 },
+    "word_target": { "type": "integer", "minimum": 0 },
     "word_count": { "type": "integer", "minimum": 0 },
     "wave": { "type": "integer", "minimum": 1 },
     "depends_on": {

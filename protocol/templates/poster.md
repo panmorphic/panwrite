@@ -1,57 +1,12 @@
-# Conference poster scaffold
+# Poster page
 
-Source structure for `project://deliverables/poster/{artifact}`. A poster is a standing argument read at two distances: the title and headline claim from three metres, the panels from one. It is not a slide deck and not a compressed paper.
+One HTML file with the page size in `@page`. `panwrite-tool print <file>` makes the PDF and a picture of it. A venue's own PowerPoint or LaTeX template wins over this page.
 
-The deliverable is a laid-out page, not a text outline. Write it as one self-contained HTML file (for example `project://deliverables/poster/poster.html`) using the skeleton below, which fixes the page size, grid, hierarchy, palette, and type scale in CSS. The author opens it in any browser to see the layout and prints it to PDF at the page size. If the venue mandates a LaTeX or PowerPoint template, use that template instead and carry over the same grid, hierarchy, and type scale. PanWrite writes poster source only; it declares no rendering effect and runs no renderer. If the author wants a rendered PDF, hand back the exact command or print step for their own toolchain.
-
-Follow this scaffold literally. Replace every bracketed placeholder from the manuscript and its evidence records, and delete any panel the work does not support rather than filling it.
-
-## Confirm before writing
-
-Dimensions and orientation, the venue's template or branding requirement, the session audience, the single claim the poster must land, which figures already exist as artifacts, and the exact author names, affiliations, contact, funding, and venue line. Ask for any of these the manifest does not record.
-
-## Evidence gate
-
-Complete this gate before writing any poster text, and repeat it on the finished file.
-
-1. Build a claim ledger: one row per claim, number, comparison, or figure the poster will carry, each naming its support as a manuscript passage, a `project://sources/{source}` record, a `project://evidence/{evidence}` record, or a named project file path.
-2. Refuse any row without support. Do not rephrase it into a softer claim; cut it. Statements about other systems, tools, or prior work (for example how another framework divides responsibilities) need a cited source record, never general knowledge.
-3. Never invent author names, affiliations, emails, funding, grant numbers, venue, or dates. When the manifest or the author does not supply one, leave a visible placeholder such as `[AFFILIATION NEEDED]` in the poster and list it under unresolved items in the report.
-4. Keep the ledger in the delivery manifest next to the poster so a reviewer can check every row.
-
-## Diagram provenance
-
-Every diagram is evidence, not decoration.
-
-- Reuse an existing manuscript figure when one exists, and cite its path.
-- When the subject is software, derive architecture and flow diagrams only from named source files or documentation in the project the author pointed to. Read those files first. Every box and arrow must correspond to a module, component, call, or data path that exists in them.
-- State the source paths under each diagram, for example `Source: src/router/dispatch.ts, docs/ARCHITECTURE.md`.
-- Draw diagrams as inline SVG or Mermaid source so they stay editable. If no grounded source exists, leave a labeled placeholder box stating which files are needed; never draw an invented architecture.
-
-## Layout and design
-
-| Element | Rule |
-| --- | --- |
-| Page | Confirmed size; default 48 × 36 in landscape (A0 841 × 1189 mm portrait is the common alternative) |
-| Margins and gutters | 1 in outer margin, 0.75 in gutter between columns |
-| Grid | Landscape uses three columns; portrait uses two. Results may span two columns |
-| Reading order | Title band across the full width, headline claim band beneath it, then panels top to bottom within each column, left to right |
-| Hierarchy | Title 90 to 110 pt bold, headline claim 54 to 60 pt, panel headings 40 to 48 pt, body 26 to 32 pt, captions and references 20 to 24 pt |
-| Palette | One dark ink, one light ground, one primary accent for headings and the claim band, one secondary accent for highlights in figures. Text contrast of at least 4.5:1. Use venue or institution colours only when the author supplies them |
-| Figures | The strongest result figure is the largest element after the title. Each figure carries a one-line reading and its source path |
-| Density | 400 to 800 words total. If a panel exceeds its budget, the content belongs in the paper, not the poster |
-
-| Panel | Words | Purpose |
-| --- | --- | --- |
-| Title band | 25 | Title, authors, affiliations, contact or code link |
-| Headline claim | 30 | The finding, stated as a sentence a reader can repeat |
-| Motivation | 80 | The problem and why the audience should care |
-| Approach | 120 | What was built or done, with one grounded diagram |
-| Results | 150 | Two or three figures, each with a one-line reading |
-| What it means | 80 | The consequence, and the boundary of the claim |
-| References and provenance | 60 | Cited sources, funding, and artifact links |
-
----
+- Ask for size and orientation (48 × 36 in is common in the US, A0 portrait in Europe), the venue's branding, the one claim, and the exact line of authors, affiliations and funding.
+- It is read from three metres (title and claim) and from one metre (panels). 400 to 800 words in all. What does not fit belongs in the paper.
+- Title 90 to 110 pt, claim 54 to 60, panel titles 40 to 48, text 26 to 32, captions 20 to 24. One dark ink, one light ground, one accent.
+- The strongest result is the largest thing after the title. Under each figure: one line that reads it, and its file.
+- For portrait, change `@page` and `body` to the size, use `repeat(2, 1fr)` in `main`, and drop `span-2`.
 
 ```html
 <!doctype html>
@@ -86,10 +41,10 @@ Every diagram is evidence, not decoration.
 <body>
   <header>
     <h1>[Title: the claim, not the topic]</h1>
-    <div class="byline">[Author names from manifest or AUTHORS NEEDED] · [Affiliations or AFFILIATION NEEDED] · [contact or repository link]</div>
+    <div class="byline">[AUTHORS NEEDED] · [AFFILIATIONS NEEDED] · [contact or repository link]</div>
   </header>
 
-  <div class="claim">[Headline claim in one sentence, backed by a ledger row]</div>
+  <div class="claim">[Headline claim in one sentence, that a visitor can repeat]</div>
 
   <main>
     <div class="column">
@@ -104,7 +59,7 @@ Every diagram is evidence, not decoration.
         <h2>What we did</h2>
         <p>[Approach in one sentence]</p>
         <figure>
-          [Inline SVG or Mermaid diagram derived from the named files, or a .placeholder box naming the files needed]
+          [Inline SVG drawn from the named files, or a .placeholder box that names the files needed]
           <figcaption>[What the diagram shows] <span class="source">Source: [paths]</span></figcaption>
         </figure>
       </section>
@@ -133,17 +88,9 @@ Every diagram is evidence, not decoration.
   </main>
 
   <footer>
-    <div>[References: only sources with a project://sources/{source} record]</div>
-    <div>[Funding acknowledgement or FUNDING NEEDED] · [artifact or data links]</div>
+    <div>[References with a source record]</div>
+    <div>[FUNDING NEEDED] · [artifact or data links]</div>
   </footer>
 </body>
 </html>
 ```
-
-For portrait pages, change `@page` and the `body` size to the confirmed dimensions, set `main` to `repeat(2, 1fr)`, and drop the `span-2` class.
-
----
-
-## Attribution rules
-
-Every number, figure, and claim on the poster must trace to a row in the claim ledger. Carry the source attribution onto the poster itself for any figure reused from another work. Do not introduce a claim, a number, a citation, or a piece of author metadata that appears nowhere in the project's records or the author's answers.

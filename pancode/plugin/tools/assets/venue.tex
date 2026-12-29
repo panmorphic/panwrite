@@ -1,0 +1,32 @@
+\documentclass[$for(classoption)$$classoption$$sep$,$endfor$]{$documentclass$}
+% Written by PanWrite from the Markdown sections in paper/. Change the text there.
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,booktabs,array,calc,amsmath}
+\makeatletter
+\@ifundefined{Bbbk}{\usepackage{amssymb}}{}
+\@ifpackageloaded{natbib}{}{\usepackage{natbib}}
+$if(numeric)$
+\setcitestyle{numbers,square,comma}
+$endif$
+\@ifpackageloaded{hyperref}{}{\usepackage[hidelinks]{hyperref}}
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\makeatother
+\setkeys{Gin}{width=\maxwidth,keepaspectratio}
+\providecommand{\pandocbounded}[1]{#1}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+$if(longtable)$
+\usepackage{longtable}
+$endif$
+$for(header-includes)$
+$header-includes$
+$endfor$
+\title{$title$}
+\author{$for(author)$$author$$sep$ \and $endfor$}
+\begin{document}
+\maketitle
+$body$
+$if(bibliography)$
+\bibliographystyle{$biblio-style$}
+\bibliography{references}
+$endif$
+\end{document}

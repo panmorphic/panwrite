@@ -36,23 +36,20 @@ The JSON records above are the interoperable source of truth, while research and
 | `project://sections/{section}/reviews/{review}` | `.planning/sections/{section}/reviews/{review}.md` | Detailed review notes linked to a validation record |
 | `project://sections/{section}/summary` | `.planning/sections/{section}/summary.md` | Concise handoff from completed section work |
 | `project://sections/{section}/handoff` | `.planning/sections/{section}/handoff.md` | Narrative session-continuity note linked to a checkpoint |
-| `project://deliverables/{kind}/{artifact}` | `deliverables/{kind}/{artifact}` | Slides, posters, LaTeX exports, and other rendered outputs |
+| `project://target` | `target.yaml` | The rules of the call or venue: documents, parts, limits, fields, and the reader's criteria |
+| `project://deliverables/{kind}/{artifact}` | `deliverables/{kind}/{artifact}` | The files made from the text (PDF, Word, PowerPoint, LaTeX, form texts), talks and posters |
 | `project://archives/{archive}/{artifact}` | `.planning/archives/{archive}/{artifact}` | Immutable milestone snapshot and delivery manifest |
 
 `project://archives/checkpoints/{checkpoint}` stores an immutable, hashed portable-state snapshot. `project://archives/recovery/{artifact}` stores a verified pre-mutation recovery copy for an approved restore or major edit. Neither archive kind is implemented with Git state: adapters must not stage, commit, tag, check out, reset, or move a branch to create or restore one.
 
-`{section}`, `{source}`, `{evidence}`, and other placeholders stand for one path-safe stable identifier, not an arbitrary path. `{artifact}` may contain contained path segments when an action deliberately selects a file. Contracts may use `*` or `**` only to declare a bounded set; persisted records always contain concrete logical URIs.
+`{section}`, `{source}`, `{evidence}`, and other placeholders stand for one path-safe stable identifier, not an arbitrary path. `{artifact}` may hold a path below its folder. Records always contain concrete URIs.
 
-## Workflow execution rules
+## Rules for the files
 
-- Resolve logical URIs through the active adapter. A workflow must never send a literal logical URI to a shell command or reconstruct an adapter's physical path.
-- Read and validate the JSON record before mutation. Preserve stable identifiers, reject unknown fields, advance `revision` and timestamps where the schema requires them, and replace a record atomically.
-- Keep the manifest's `materials`, `manuscripts`, `deliverables`, and `archives` indexes synchronized with authored artifacts. Section records retain immutable plan/review history arrays, their current handoff, and linked checkpoints instead of hiding those relationships in prose.
-- Keep authored prose, context, research, plans, reviews, summaries, handoffs, and deliverables in their native format. Link those artifacts from the relevant record instead of treating a Markdown control document as project state.
-- Reconcile state from records and verified artifacts. Never infer lifecycle status from legacy `PROJECT.md`, `ROADMAP.md`, or `STATE.md` files.
-- Read a large source or manuscript by section: search it, then read the bounded range that matters. A whole-file read of a long document can exhaust a host's per-turn observation budget and end the action before it asks the author anything.
-- An author's request is never permission to write outside the running action's declared outputs. Do the part this action declares, then end by naming the action that owns the rest (for example `research-gap` for source or evidence records) as the next step. Do not ask again or weigh the request against the contract; the contract decides.
-- A workflow must not initialize a repository, create or switch branches, stage, commit, merge, push, or publish as an incidental side effect. An action that declares a `vcs.*` or external effect must preview the exact operation and cross a separate user gate immediately before that effect. Otherwise it may return only a non-executed handoff.
+- Read and validate a record before changing it. Keep its identifiers, use no unknown field, advance `revision` and the times where the schema asks for them, and replace the file whole.
+- The manifest's `materials`, `manuscripts`, `deliverables` and `archives` name every authored file. A section record links its plans, reviews, handoff and checkpoints.
+- Text, context, research, plans, reviews, summaries and deliverables keep their own format. A Markdown file is never project state.
+- An action writes only the outputs its file declares, and never initializes, commits to or pushes a repository on the side.
 
 ## Invariants
 
@@ -62,6 +59,7 @@ The JSON records above are the interoperable source of truth, while research and
 - Author-controlled decisions are explicit data. Locked decisions cannot be silently weakened; deferred decisions stay out of active work.
 - Interaction checkpoints record input requested by a workflow, but specialists do not conduct interaction themselves.
 - A `state-snapshot` checkpoint is non-blocking and points to an immutable archive plus the logical URI, revision, and SHA-256 digest of every captured resource. Restores require a separate gate and a verified recovery archive.
+- `config.privacy.confidential` closes the project to every model not named in `config.privacy.models`, and to every outside service until the author has approved the exact words. A host that knows its model enforces this; on another host the agent does.
 - Validation records report findings and never imply that a mutation was applied.
 - Timestamps use RFC 3339 date-time strings. Dates use ISO 8601 calendar dates.
 

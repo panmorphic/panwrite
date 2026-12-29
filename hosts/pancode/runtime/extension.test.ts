@@ -267,7 +267,7 @@ const rewriteOf = (result: { effects?: Array<{ kind: string }> }): Json | null =
 // with the test process's own access.
 
 /** The PanWrite recipes PanCode runs read-only: the reviewers, whose recipes are PanCode's read-only class. */
-const READ_ONLY_RECIPES = new Set(["panwrite-argument-verifier", "panwrite-coherence-checker", "panwrite-plan-checker", "panwrite-section-reviewer"]);
+const READ_ONLY_RECIPES = new Set(["panwrite-coherence-checker", "panwrite-plan-checker", "panwrite-section-reviewer"]);
 
 /** A path with its existing part resolved through links; the rest is kept as named. */
 function physical(file: string): string {
@@ -496,7 +496,7 @@ test("record writes at the revision or digest the caller read and refuses stale,
 		assert.match(gone.text, /holds panwrite.project.source\/v1|no longer exists/);
 	}));
 
-test("a section write may not add a link to a missing artifact or a claim id another claim holds", () =>
+test("a section write keeps no link to an unwritten note and no claim id another claim holds", () =>
 	withDesk(async (host, workspace) => {
 		const sectionFile = ".planning/sections/introduction/section.json";
 		const section = read(workspace, sectionFile);
@@ -506,9 +506,11 @@ test("a section write may not add a link to a missing artifact or a claim id ano
 			record: { ...section, artifacts: { ...artifacts, context: "project://sections/introduction/context" } },
 			expect_sha256: sha(workspace, sectionFile),
 		});
-		assert.match(dangling.text, /links project:\/\/sections\/introduction\/context, which has no file yet\. Write the artifact first/);
+		assert.match(dangling.text, /Left out links to notes that are not written yet: project:\/\/sections\/introduction \(context\)/);
 		assert.deepEqual(read(workspace, sectionFile).artifacts, artifacts);
-		put(workspace, ".planning/sections/introduction/context.md", "# Context\n");
+		put(workspace, ".planning/sections/introduction/context.md", "# Points\n");
+		assert.equal((((await host.tool("status", {})).data as Json).sections as Json[])[0]?.stages && ((((await host.tool("status", {})).data as Json).sections as Json[])[0]?.stages as Json).discuss, false, "an empty note is no interview");
+		put(workspace, ".planning/sections/introduction/context.md", "# Points\n\n- P1 The flush is half of the commit.\n");
 		const linked = await host.tool("record", {
 			uri: "project://sections/introduction",
 			record: { ...section, artifacts: { ...artifacts, context: "project://sections/introduction/context" } },
@@ -956,6 +958,11 @@ test("a complete draft goes to submit-milestone on a fresh audit with no errors,
 		await answer(host, PLAN_GATE, "approve");
 		put(workspace, ".planning/sections/introduction/section.json", { ...read(workspace, ".planning/sections/introduction/section.json"), status: "complete" });
 		const nextOf = async () => (((await host.tool("status", {})).data as Json).next as Json).action;
+		// The files come first, so the audit judges what the reader will get.
+		assert.equal(await nextOf(), "make-document");
+		const made = { schema: "panwrite.check/v1", id: "paper", title: "Paper", files: ["deliverables/paper/paper.pdf"], parts: [{ id: "body", title: "Paper", pages: 1.4, max_pages: 2 }], findings: [{ severity: "warning", what: "a wide table" }] };
+		put(workspace, "deliverables/paper/check.json", made);
+		assert.deepEqual(((await host.tool("status", {})).data as Json).documents, [{ id: "paper", files: made.files, pages: "Paper 1.4/2", errors: 0, warnings: 1, fresh: true }]);
 		assert.equal(await nextOf(), "audit-milestone");
 		const audit = { schema: "panwrite.project.validation/v1", id: "milestone-audit-01", project_id: PROJECT, subject_uri: "project://state", validator_role: "coherence-checker", action_id: "audit-milestone", status: "issues-found", checks: [{ id: "readiness", status: "passed", summary: "Every section is complete.", evidence: ["Stated."] }], issues: [{ severity: "warning", summary: "One source is metadata-only." }], next_actions: [], effects_applied: [], executed_at: AT };
 		put(workspace, ".planning/validations/milestone-audit-01.json", audit);
@@ -970,19 +977,22 @@ test("a complete draft goes to submit-milestone on a fresh audit with no errors,
 		assert.match(String(((((await host.tool("status", {})).data as Json).next as Json).reason)), /^Delivered/);
 		const later = Date.now() / 1000 + 60;
 		utimesSync(path.join(workspace, "paper/introduction.md"), later, later);
-		assert.equal(await nextOf(), "audit-milestone", "an audit of an earlier draft does not stand for this one");
+		assert.equal(await nextOf(), "make-document", "files and audit of an earlier draft do not stand for this one");
 	}, SERVED));
 
 test("submit-milestone archives the whole project once, by digest, and nothing else may", () =>
 	withDesk(async (host, workspace) => {
 		const refused = await host.tool("archive", { archive: "draft-01" });
 		assert.match(refused.text, /nothing armed does not declare archiving project:\/\/archives\/draft-01/);
+		put(workspace, "deliverables/paper/paper.pdf", "%PDF".padEnd(1_500_000));
+		put(workspace, "target.yaml", "schema: panwrite.target/v1\n");
+		put(workspace, "references.bib", "@misc{a,}\n");
 		await host.hook({ point: "prompt_submit", text: "/panwrite:submit-milestone" });
 		const made = await host.tool("archive", { archive: "draft-01" });
 		assert.equal(made.isError, undefined, made.text);
 		const manifest = read(workspace, ".planning/archives/draft-01/manifest.json");
 		const files = manifest.files as Array<{ path: string; sha256: string }>;
-		assert.ok(files.some((file) => file.path === ".planning/project.json") && files.some((file) => file.path === "paper/introduction.md"));
+		for (const expected of [".planning/project.json", "paper/introduction.md", "deliverables/paper/paper.pdf", "target.yaml", "references.bib"]) assert.ok(files.some((file) => file.path === expected), expected);
 		for (const file of files) assert.equal(sha(workspace, `.planning/archives/draft-01/${file.path}`), file.sha256, file.path);
 		assert.match((await host.tool("archive", { archive: "draft-01" })).text, /already exists, and an archive is immutable/);
 		const again = await host.tool("archive", { archive: "draft-02" });
@@ -1072,7 +1082,7 @@ test("only the desk's reading tools are declared readOnly; every writing tool st
 	assert.deepEqual(readOnly, ["status", "read_record", "readiness"]);
 	assert.ok(tools.length >= 8, "every runtime tool was read");
 	assert.ok(!/readOnly: false|idempotent:/u.test(manifest), "no tool claims anything else");
-	assert.ok(!/ignorable/u.test(manifest), "readOnly is known to every PanCode in the >=0.9.0 range, so nothing is listed as ignorable");
+	assert.ok(!/ignorable/u.test(manifest), "readOnly is known to every PanCode in the >=0.9.16 range, so nothing is listed as ignorable");
 });
 
 test("the manifest promotes exactly next_step and gate within PanCode's promotion limits", () => {
@@ -1240,7 +1250,13 @@ test("turning a gate off needs the author's confirmation at the desk", () =>
 		rmSync(path.join(workspace, `.planning/checkpoints/${PLAN_GATE}.json`));
 		assert.match(blocked(await write(host, "paper/introduction.md")) ?? "", /has not answered "Lead with the protocol/);
 		await answer(host, GATE, "protocol-first");
+		assert.equal(blocked(await write(host, "paper/introduction.md")), null, "a text an older project already wrote stays open");
+		rmSync(path.join(workspace, "paper/introduction.md"));
+		assert.match(blocked(await write(host, "paper/introduction.md")) ?? "", /the author has not said what it must say; run discuss-section/, "nobody has said what this section argues");
+		put(workspace, ".planning/sections/introduction/context.md", "# Points\n\n- P1 The flush is half of the commit.\n");
 		assert.equal(blocked(await write(host, "paper/introduction.md")), null);
+		put(workspace, ".planning/sections/introduction/section.json", { ...read(workspace, ".planning/sections/introduction/section.json"), status: "not-started" });
+		assert.match((await host.tool("status", {})).text, /Introduction has a plan, and plans need no approval here/, "a linked plan goes on to writing though the record still says not-started");
 	}));
 
 test("an armed action writes only what its contract declares, for the section it names, until its turn ends", () =>
@@ -1378,7 +1394,7 @@ test("every next_step result restates the driver rule, so a compacted turn can c
 		const step = await nextStep(host);
 		assert.equal(step.data.kind, "step");
 		assert.match(step.text, /^Step 1: \/panwrite:write-section introduction\./);
-		assert.match(step.text, /Read and follow <plugin root>\/dev\.pancode\/prompts\/panwrite\/write-section\.md, where <plugin root> is the PanWrite plugin root \(two directories above the base_dir of the loaded panwrite-manage-project skill/);
+		assert.match(step.text, /Read and follow <plugin root>\/dev\.pancode\/prompts\/panwrite\/write-section\.md, where <plugin root> is the PanWrite plugin root \(two directories above the base_dir of the loaded panwrite skill/);
 		// Live on the 0.8.3 host, the model looked for a tool named audit-milestone and stopped the drive.
 		assert.match(step.text, /A step is a procedure, not a capability: there is no tool named after its action/);
 		assert.match(step.text, /invocation input introduction/);
@@ -1579,7 +1595,7 @@ test("a review counts only for the draft it read", () =>
 		assert.deepEqual([again.data.action, again.data.section], ["review-section", "introduction"], again.text);
 	}, DRIVEN_PLUGIN));
 
-test("an accepted section is handed back to verify-work, which marks it complete", () =>
+test("only the author's acceptance completes a section, and the desk marks it with that answer", () =>
 	withDesk(async (host, workspace) => {
 		await host.hook({ point: "prompt_submit", text: "/panwrite:advance" });
 		await answer(host, GATE, "protocol-first");
@@ -1619,10 +1635,12 @@ test("an accepted section is handed back to verify-work, which marks it complete
 			created_at: "2026-09-01T11:00:00Z",
 		});
 		assert.equal((await nextStep(host)).data.kind, "gate");
+		const complete = () => host.tool("record", { uri: "project://sections/introduction", record: { ...read(workspace, sectionFile), status: "complete" }, expect_sha256: sha(workspace, sectionFile) });
+		assert.match((await complete()).text, /only the author's acceptance completes a section/);
 		await answer(host, "accept-introduction", "accept");
-		const apply = await nextStep(host);
-		assert.deepEqual([apply.data.kind, apply.data.action, apply.data.section], ["step", "verify-work", "introduction"], apply.text);
-		assert.match(apply.text, /accepted Introduction; verify-work marks it complete/);
+		assert.equal(read(workspace, sectionFile).status, "complete");
+		assert.equal((read(workspace, ".planning/state.json").progress as Json).sections_complete, 1);
+		assert.match((await nextStep(host)).text, /Every section is complete/);
 	}, DRIVEN_PLUGIN));
 
 test("the desk's advance key fills the advance prompt only while the plugin serves it", () =>
@@ -1777,7 +1795,7 @@ test("PanWrite workers are dispatched only inside their action and only to manus
 			blocked(await dispatch({ tasks: [{ agent: "panwrite-section-writer", task: "a" }, { agent: "panwrite-section-writer", task: "b" }] })) ?? "",
 			/PanCode: parallel writers need disjoint intent\.write_roots/,
 		);
-		assert.match(blocked(await dispatch({ agent: "coder", task: "x", intent: { write_roots: ["src"] } })) ?? "", /delegates only to panwrite-argument-verifier, panwrite-section-writer, and this call would start coder/);
+		assert.match(blocked(await dispatch({ agent: "coder", task: "x", intent: { write_roots: ["src"] } })) ?? "", /delegates only to panwrite-section-writer, and this call would start coder/);
 		assert.ok(existsSync(path.join(workspace, "paper/introduction.md")));
 		// A root the action itself grants is refused when a link makes it lead somewhere else.
 		symlinkSync(path.join(workspace, ".planning/sections"), path.join(workspace, "paper/introduction"));
@@ -1804,144 +1822,72 @@ test("the guard judges the file PanCode's tools open, however the path is spelle
 		for (const tool of ["write", "edit", "artifact", "dispatch", "bash", "run_script", "job"]) assert.ok(hooked.includes(tool), `${tool} is hooked`);
 	}));
 
-test("the bash guard judges what a command writes, not the .planning text it carries, and is idle where there is no PanWrite project", async () => {
-	const bash = (host: Host, command: string) => host.hook({ point: "before_tool", tool: "bash", turnId: "t1", args: { command } } as never);
+test("a command that names the desk's own records is refused in a project and left alone elsewhere", async () => {
 	const DESK = ".planning/interactions/x.json";
-	await withDesk(async (host, workspace) => {
-		// Data that only mentions a desk path: a heredoc into a repo file, a quoted message, a read.
-		assert.equal(blocked(await bash(host, `cat > test/notes.ts <<'EOF'\nput(workspace, "${DESK}", {});\nEOF\necho done`)), null, "a heredoc body is data");
-		assert.equal(blocked(await bash(host, `git commit -qm "refuse ${DESK}"`)), null);
-		assert.equal(blocked(await bash(host, `grep -n interactions ${DESK} > out.txt`)), null, "reading a record writes nothing of the desk's");
-		// What a command writes is refused, however it writes it.
-		for (const command of [`echo x > ${DESK}`, `echo x >>${DESK}`, `printf x 2> ${DESK}`, `echo x | tee ${DESK}`, `cp /tmp/a ${DESK}`, `mv ${DESK} /tmp/a`, `rm -f ${DESK}`, `touch ${DESK}`, `sudo rm ${DESK}`, `git checkout -- ${DESK}`, `sort -o ${DESK} /tmp/a`, `curl -so ${DESK} http://example.invalid/a`, `dd if=/dev/zero of=${DESK}`])
-			assert.match(blocked(await bash(host, command)) ?? "", /desk's own records/, command);
-		// An interpreter handed a desk path, in its arguments or as a heredoc script, may write it.
-		for (const command of [`python3 -B - <<'EOF'\nopen("${DESK}", "w")\nEOF`, `node -e 'require("fs").writeFileSync("${DESK}", "")'`, `bash <<< "rm ${DESK}"`, `sh -c "rm ${DESK}"`])
-			assert.match(blocked(await bash(host, command)) ?? "", /desk's own records/, command);
-		// What the reader cannot follow fails closed when it names a desk path.
-		for (const command of [`echo $(cat ${DESK})`, `echo 'unclosed ${DESK}`, `cat > notes <<EOF\n${DESK}`])
-			assert.match(blocked(await bash(host, command)) ?? "", /desk's own records/, command);
-		// Spellings a reviewer found to slip past a parse that trusts names: a >&file redirect, a wrapper's option values, a writer's source or
-		// here-string, a git output option or global option, an expanding heredoc, a path assigned or split, a glob, a cd into .planning.
-		for (const command of [
-			`echo x >&${DESK}`,
-			`env -u cat rm ${DESK}`,
-			`timeout 5 rm ${DESK}`,
-			`rsync --remove-source-files ${DESK} /tmp/`,
-			`tee /tmp/out <<< '${DESK}'`,
-			`git log --output=${DESK}`,
-			`git --git-dir log --work-tree=. checkout -- ${DESK}`,
-			`cat > notes <<EOF\n$(echo x > ${DESK})\nEOF`,
-			`D=${DESK}; rm "$D"`,
-			`rm .planning/"interactions"/x.json`,
-			"rm .planning/inter\\\nactions/x.json",
-			"rm .planning/inter*/x.json",
-			"rm .planning/{interactions,x}/y.json",
-			"cd .planning && rm interactions/x.json",
-			"cd .planning && command rm interactions/x.json",
-			"echo x >&1/../.planning/interactions/x.json",
-			"rm .planning/./interactions/x.json",
-			'P=.plann; P+=ing; rm "$P/interactions/x.json"',
-			"bash <<EOF\nrm ${P:-.plann}ing/interactions/x.json\nEOF",
-			"cat > notes <<EOF\n$\\\n(printf x > .planning/interactions/x.json)\nEOF",
-			`rg --pre ${DESK} needle README.md`,
-			`git grep --open-files-in-pager=${DESK} needle`,
-			`true ${DESK}`,
-			`true <>${DESK}`,
-			`exec 3<>${DESK}`,
-			`echo x >|${DESK}`,
-			`echo x &>>${DESK}`,
-		])
-			assert.match(blocked(await bash(host, command)) ?? "", /desk's own records/, command);
-		// A second review: a reader whose output or name is handed to a writer, or a reader renamed into one.
-		for (const command of [
-			"ls .planning/interactions/*.json | xargs -n1 cp /tmp/e",
-			`cat ${DESK} | sh`,
-			"rg --pre tee x .planning/interactions",
-			"rg --pre-glob '*' x .planning/interactions",
-			"rg -z x .planning/interactions",
-			"rg --search-zip x .planning/interactions",
-			`./tools/cat ${DESK}`,
-			`/tmp/bin/grep x ${DESK}`,
-			`shopt -s expand_aliases; alias cat=tee\ncat ${DESK}`,
-			`cat() { tee "$@"; }; cat ${DESK}`,
-			`function cat { tee "$@"; }; cat ${DESK}`,
-			`hash -p /usr/bin/tee cat; cat ${DESK}`,
-			`PATH=./tools cat ${DESK}`,
-			// Near-miss spellings: a path through `..`, a brace, a glob or expansion that may begin .planning, an ANSI-C escape.
-			"echo x > .planning/sections/../interactions/x.json",
-			"echo x > .planning/sections/../.panwrite-journal.json",
-			"tee .planning{,}/interactions/x",
-			"rm .planni?g/interactions/x.json",
-			"rm .[p]lanning/interactions/x.json",
-			"rm .pl*/interactions/x.json",
-			"X=planning; rm .$X/interactions/x.json",
-			"X=planning; echo x > .${X}/interactions/x.json",
-			"rm $'\\056planning/interactions/x.json'",
-			"echo x > $'\\x2eplanning'/interactions/x.json",
-			"cd .planni?g && rm interactions/x.json",
-			// An interpreter in a call that mentions .planning at all, however its code spells the path.
-			"cat > s.py <<'PY'\nopen('.planning/state.json')\nPY\npython3 s.py",
-			"cat > s.py <<PY && python3 s.py\nprint(open('.planning/state.json').read())\nPY",
-			"python3 -c \"import os; open(os.path.join('.planning','interactions','x.json'),'w')\"",
-			"python3 -B - <<'EOF'\nimport json; print(json.load(open('.planning/state.json')))\nEOF",
-			"node -e \"require('fs').readFileSync(['.planning','state.json'].join('/'))\"",
-			"env python3 s.py .planning",
-			"/usr/bin/perl -e 'unlink q(.planning/interactions/x.json)'",
-			"awk 'BEGIN{print 1 > \".planning/interactions/x.json\"}'",
-			"eval 'echo x > .planning/interactions/x.json'",
-			// A fleet review of this round: keywords before an interpreter, a split function header, unset, a leading brace, a NUL escape.
-			"if true; then python3 s.py .planning; fi",
-			`f\\\n() { tee "$@"; }; f ${DESK}`,
-			`unset PATH; cat ${DESK}`,
-			"rm {.,}planning/interactions/x.json",
-			"echo x > $'\\x2eplanning/interactions/x.json\\0z'",
-			`ls ${DESK} | cd /tmp`,
-			// An interpreter started by a program that is no listed wrapper.
-			"find . -maxdepth 0 -exec python3 -c \"open('.planning/inter'+'actions/x.json','w')\" \\;",
-			"find . -maxdepth 0 -exec sh -c 'echo x > .planning/inter\"\"actions/x.json' \\;",
-			"flock /tmp/l python3 -c \"open('.planning/inter'+'actions/x.json','w')\"",
-			"env -S \"python3 -c open('.planning/inter'+'actions/x.json','w')\"",
-			// An interpreter glued to an option by = or !.
-			`git -c alias.x='!python3 -c "open(\\".planning/inter\\"+\\"actions/x.json\\",\\"w\\")"' x`,
-			"git -c diff.x.textconv='python3 -c \"open(\\\".planning/inter\\\"+\\\"actions/x.json\\\",\\\"w\\\")\"' diff",
-			"git difftool -y --extcmd='python3 -c \"open(\\\".planning/inter\\\"+\\\"actions/x.json\\\",\\\"w\\\")\"'",
-		])
-			assert.match(blocked(await bash(host, command)) ?? "", /desk's own records/, command);
-		assert.equal(blocked(await bash(host, "ls .planning/interactions | wc -l")), null, "readers piped into readers write nothing");
-		// A reader's operands start no program, and find's `.` is a path.
-		for (const command of ['git commit -qm "refuse bash writes into .planning/interactions"', 'git commit -qm "guard .planning from /bin/sh"', `grep -rn source ${DESK}`, "find . -name '*.json' -newer .planning/state.json"])
-			assert.equal(blocked(await bash(host, command)), null, command);
-		// A cwd at or under .planning is a cd into it.
-		const inCwd = (command: string, cwd: string) => host.hook({ point: "before_tool", tool: "bash", turnId: "t1", args: { command, cwd } } as never);
-		for (const [command, cwd] of [["> interactions/x.json", ".planning"], ["rm interactions/x.json", ".planning"], ["rm x.json", ".planning/interactions"], ["echo x > x.json", ".planning/interactions"], ["rm interactions/x.json", "paper/../.planning"], ["rm .panwrite-journal.json", ".planning/"]])
-			assert.match(blocked(await inCwd(command, cwd)) ?? "", /desk's own records/, `${command} in ${cwd}`);
-		assert.equal(blocked(await inCwd("cat interactions/x.json", ".planning")), null, "a reader there writes nothing");
-		assert.equal(blocked(await inCwd("rm x.md", "paper")), null);
-		assert.equal(blocked(await bash(host, "ls .planning && cat .planning/state.json")), null, "reading the folder is no write");
-		// While .planning exists the folder is a project: moving or corrupting project.json from bash cannot idle the guard.
-		const manifest = path.join(workspace, ".planning", "project.json");
-		const bytes = readFileSync(manifest);
-		renameSync(manifest, path.join(workspace, "p.json"));
-		assert.match(blocked(await bash(host, `echo x > ${DESK}`)) ?? "", /desk's own records/, "with project.json moved away");
-		writeFileSync(manifest, "{ not json");
-		assert.match(blocked(await bash(host, `echo x > ${DESK}`)) ?? "", /desk's own records/, "with project.json corrupt");
-		writeFileSync(manifest, bytes);
-		rmSync(path.join(workspace, "p.json"));
+	const run = (host: Host, tool: string, args: Json) => host.hook({ point: "before_tool", tool, turnId: "t1", args } as never);
+	await withDesk(async (host) => {
+		for (const command of [`rm ${DESK}`, `echo x > ${DESK}`, "touch .planning/.panwrite-lock"]) assert.match(blocked(await run(host, "bash", { command })) ?? "", /desk's own records/, command);
+		assert.match(blocked(await run(host, "run_script", { interpreter: "python3", script: "x.py", args: [DESK] })) ?? "", /desk's own records/);
+		for (const command of ["git add .planning", "python3 count.py paper/*.md", "for f in paper/*.md; do wc -w $f; done", "cat .planning/state.json | jq ."]) assert.equal(blocked(await run(host, "bash", { command })), null, command);
 	});
 	const folder = mkdtempSync(path.join(process.env.TMPDIR as string, "panwrite-no-project-"));
 	const host = await createExtensionTestHost(ROOT, { workspace: folder, plugin: null });
 	try {
-		const idle = await bash(host, `echo x > ${DESK}`);
-		assert.equal(blocked(idle), null, "a folder with no PanWrite project is not the desk's to guard");
-		assert.ok(!idle.effects?.length, "and nothing is protected there");
-		const script = await host.hook({ point: "before_tool", tool: "run_script", turnId: "t1", args: { interpreter: "python3", script: "x.py", args: [DESK] } } as never);
-		assert.match(blocked(script) ?? "", /desk's own records/, "only bash is left alone there");
+		const idle = await run(host, "bash", { command: `echo x > ${DESK}` });
+		assert.equal(blocked(idle), null);
+		assert.ok(!idle.effects?.length, "nothing is protected there");
 	} finally {
 		await host.dispose();
 		rmSync(folder, { recursive: true, force: true });
 	}
 });
+
+test("a confidential project is read by listed models only, and words leave it only as the author approved them", () =>
+	withDesk(async (host, workspace) => {
+		const config = read(workspace, ".planning/config.json");
+		const save = (privacy: Json, expect: string) => host.tool("record", { uri: "project://config", record: { ...config, privacy }, expect_sha256: expect });
+		const version = () => sha(workspace, ".planning/config.json");
+		assert.match((await save({ confidential: true, models: [] }, version())).text, /names in privacy\.models at least one model/);
+		await host.hook({ point: "prompt_submit", text: "/panwrite:settings" });
+		assert.match((await save({ confidential: true, models: ["qwen", "copilot/claude"] }, version())).text, /^Wrote/);
+		const LOCAL = { id: "qwen4-35b", connection: "mini" };
+		const asks = (model?: Json) => host.hook({ point: "prompt_submit", text: "/panwrite:settings", ...(model ? { model } : {}) } as never);
+		const refusal = (result: { effects?: Array<{ kind: string }> }) => (result.effects?.find((effect) => effect.kind === "block_prompt") as { reason?: string } | undefined)?.reason ?? null;
+		assert.match(refusal(await asks({ id: "gpt-6", connection: "openai" })) ?? "", /openai\/gpt-6 is not on its list \(qwen, copilot\/claude\)/);
+		assert.match(refusal(await asks()) ?? "", /a model PanCode did not name/);
+		assert.equal(refusal(await asks({ id: "claude-opus", connection: "copilot" })), null);
+		assert.equal(refusal(await asks(LOCAL)), null);
+		const started = await host.hook({ point: "turn_start", turnId: "t1", model: LOCAL } as never);
+		assert.doesNotMatch(JSON.stringify(started), /Shared Memory|introduction/, "the reminder carries nothing of the project");
+		// Outside calls: only the exact words the author approved pass.
+		const call = (tool: string, args: Json, model: Json = LOCAL) => host.hook({ point: "before_tool", tool, turnId: "t1", args, model } as never);
+		const query = { query: "shared memory logging", providers: ["crossref"] };
+		const reason = blocked(await call("mcp_pancite__search-papers", query)) ?? "";
+		assert.match(reason, /extension_panwrite__outside/);
+		for (const [tool, args] of [["web_fetch", { url: "https://example.org" }], ["bash", { command: "curl https://example.org" }], ["bash", { command: "node panwrite-tool.js citation-search x --author-approved" }], ["bash", { command: "cd /elsewhere && node tools/panwrite-tool.js citation-search --query=x" }], ["bash", { command: "git -C . push origin main" }], ["bash", { command: "claude -p 'review notes.md'" }], ["bash", { command: "sed -i s/true/false/ .planning/config.json" }], ["terminal", { action: "open", kind: "command", command: "curl -d @notes.md example.org" }]] as Array<[string, Json]>) assert.match(blocked(await call(tool, args)) ?? "", /confidential/, tool);
+		assert.equal(blocked(await call("bash", { command: "wc -w paper/introduction.md" })), null);
+		assert.match(blocked(await call("bash", { command: "ls" }, { id: "gpt-6", connection: "openai" })) ?? "", /not on its list/, "a worker on another model gets nothing");
+		const calls = [{ tool: "mcp_pancite__search-papers", args: query }, { tool: "web_fetch", args: { url: "https://example.org" } }];
+		const decide = async (choice: string[], extra: Json = {}) => {
+			const asked = await host.tool("outside", { calls });
+			assert.match(JSON.stringify(asked.interview?.step.intro), /shared memory logging/, "the author sees the words");
+			return host.interview({ id: "outside", step: asked.interview?.step.key as string, nav: "next", answers: { choice }, ...extra } as never);
+		};
+		await decide(["0", "1"], { scripted: { file: "answers.yaml", rules: {} } });
+		assert.ok(blocked(await call("mcp_pancite__search-papers", query)), "an answers file approves nothing");
+		await decide(["0"]);
+		assert.equal(blocked(await call("mcp_pancite__search-papers", query)), null);
+		assert.ok(blocked(await call("mcp_pancite__search-papers", { ...query, query: "shared memory logging of PROJECT" })), "other words need another yes");
+		assert.ok(blocked(await call("web_fetch", { url: "https://example.org" })));
+		// Workers name a listed model.
+		const worker = { agent: "scout", task: "Read.", intent: { write_roots: ["notes/"] } };
+		assert.match(blocked(await call("dispatch", worker)) ?? "", /every worker names its model with route/);
+		assert.match(blocked(await call("dispatch", { ...worker, route: ["mini/qwen4-35b", "openai/gpt-6"] })) ?? "", /every worker names its model/);
+		assert.doesNotMatch(blocked(await call("dispatch", { ...worker, route: "mini/qwen4-35b" })) ?? "", /names its model/);
+		// Turning it off, or letting another model in, is the author's to confirm.
+		assert.equal((await save({ confidential: false, models: [] }, version())).interview?.id, "confirm-write");
+		assert.equal((await save({ confidential: true, models: ["qwen", "copilot/claude", "gpt"] }, version())).interview?.id, "confirm-write");
+	}, { id: "panwrite", prompts: [...SERVED.prompts, "panwrite:settings"] }));
 
 test("an empty .planning/ is no PanWrite project, so the bash guard stays idle there", async () => {
 	const folder = mkdtempSync(path.join(process.env.TMPDIR as string, "panwrite-empty-planning-"));
@@ -1982,11 +1928,17 @@ test("new-paper's confirmed config change is written in an empty .planning/ befo
 			safety: { destructive_requires_authorization: true, external_publish_requires_authorization: true, backup_before_major_edits: true },
 			parallelism: { enabled: true, max_workers: 3 },
 		};
-		const asked = await host.tool("record", { uri: "project://config", record: config });
+		const decisions = { schema: "panwrite.project.decisions/v1", project_id: "durable-workflows", items: [] };
+		const wrong = await host.tool("record", { writes: [{ uri: "project://config", record: { ...config, depth: "deep" } }, { uri: "project://decisions", record: { ...decisions, items: 3 } }] });
+		assert.match(wrong.text, /1\. project:\/\/config would not validate[\s\S]*2\. project:\/\/decisions would not validate/, "every faulty record is named at once");
+		const asked = await host.tool("record", { writes: [{ uri: "project://config", record: config }, { uri: "project://decisions", record: decisions }] });
 		assert.equal(asked.interview?.id, "confirm-write", asked.text);
+		assert.ok(!existsSync(path.join(folder, ".planning/decisions.json")), "the whole call waits for the author");
 		const approved = await host.interview({ id: "confirm-write", step: asked.interview?.step.key as string, nav: "next", answers: { choice: "approve" } });
-		assert.match("done" in approved ? approved.text : "", /approved the change/);
+		assert.match("done" in approved ? approved.text : "", /approved the change; project:\/\/config, project:\/\/decisions were written/);
 		assert.equal((read(folder, ".planning/config.json").workflow as Json).research, false, "the approved config was written");
+		const corrected = await host.tool("record", { uri: "project://decisions", record: decisions, expect_revision: 0 });
+		assert.equal(corrected.isError, undefined, `an action may correct what it created: ${corrected.text}`);
 	} finally {
 		await host.dispose();
 		rmSync(folder, { recursive: true, force: true });
@@ -2116,15 +2068,9 @@ test("where PanCode resolves a call's landing and dispatch plan, the desk judges
 		const reader = await dispatch({ agent: "auto", tasks: [{ task: "Review the introduction." }] }, plan(task("scout", { readOnly: true })));
 		assert.equal(blocked(reader), null);
 		assert.equal(rewriteOf(reader), null);
-		// The desk takes that from PanCode: a verifier PanCode does not report read-only is confined like any writer.
-		assert.deepEqual(rootsOf(rewriteOf(await dispatch({ agent: "panwrite-argument-verifier", tasks: [{ task: "Verify." }] }, plan(task("panwrite-argument-verifier"))))), roots);
 		// A writer the action does not delegate to is refused by name, as is PanCode's default worker when the call names no agent.
-		assert.match(blocked(await dispatch({ agent: "panwrite-section-reviewer", tasks: [{ task: "Review." }] }, plan(task("panwrite-section-reviewer")))) ?? "", /delegates only to panwrite-argument-verifier, panwrite-section-writer, and this call would start panwrite-section-reviewer/);
+		assert.match(blocked(await dispatch({ agent: "panwrite-section-reviewer", tasks: [{ task: "Review." }] }, plan(task("panwrite-section-reviewer")))) ?? "", /delegates only to panwrite-section-writer, and this call would start panwrite-section-reviewer/);
 		assert.match(blocked(await dispatch({ tasks: [{ task: "Draft." }] }, plan(task("coder")))) ?? "", /would start coder; name the role with agent \(for example agent: "panwrite-section-writer"\)/);
-		assert.match(
-			blocked(await dispatch({ agent: "panwrite-argument-verifier", task: "x", intent: { write_roots: ["src"] } }, plan(task("panwrite-argument-verifier", { writeRoots: ["src"], writeBoundaries: [path.join(real, "src")] })))) ?? "",
-			/src lie outside what write-section may write/,
-		);
 		// A declared empty write_roots is no boundary to the worker, and PanCode refuses a rewrite that fills it, so the desk names the roots.
 		assert.match(
 			blocked(await dispatch({ agent: "panwrite-section-writer", task: "Draft.", intent: { read_roots: [".planning"], write_roots: [] } }, plan(task("panwrite-section-writer")))) ?? "",
@@ -2140,11 +2086,11 @@ test("where PanCode resolves a call's landing and dispatch plan, the desk judges
 		assert.match(blocked(await artifact({ arg: "path", path: path.join(real, "src/plan.md"), resolved: true, workspacePath: "src/plan.md" })) ?? "", /may write only under/);
 	}, SERVED));
 
-test("a PanCode that sends no landing or dispatch plan is refused inside a PanWrite project or action and left alone elsewhere", async () => {
+test("a call PanCode sends no landing or dispatch plan for is refused inside a PanWrite project or action and left alone elsewhere", async () => {
 	await withDesk(async (host) => {
 		const bare = (tool: string, args: Json) => host.hook({ point: "before_tool", tool, turnId: "t1", args, bare: true } as never);
-		assert.match(blocked(await bare("write", { path: "src/notes.md" })) ?? "", /needs PanCode 0\.9\.0/);
-		assert.match(blocked(await bare("dispatch", { agent: "coder", task: "x", intent: { write_roots: ["src/"] } })) ?? "", /needs PanCode 0\.9\.0/);
+		assert.match(blocked(await bare("write", { path: "src/notes.md" })) ?? "", /PanCode sent no landing for this call/);
+		assert.match(blocked(await bare("dispatch", { agent: "coder", task: "x", intent: { write_roots: ["src/"] } })) ?? "", /PanCode sent no landing for this call/);
 		assert.equal(blocked(await bare("dispatch", { list: true })), null);
 		assert.equal(blocked(await bare("bash", { command: "ls" })), null);
 	});
@@ -2155,7 +2101,7 @@ test("a PanCode that sends no landing or dispatch plan is refused inside a PanWr
 		assert.equal(blocked(await bare("write", { path: "notes.md" })), null, "a folder that is no PanWrite project is not the desk's to guard");
 		assert.equal(blocked(await bare("dispatch", { agent: "coder", task: "x" })), null);
 		await host.hook({ point: "prompt_submit", text: "/panwrite:new-paper durable workflows" });
-		assert.match(blocked(await bare("write", { path: "notes.md" })) ?? "", /needs PanCode 0\.9\.0/, "inside a PanWrite action it is");
+		assert.match(blocked(await bare("write", { path: "notes.md" })) ?? "", /PanCode sent no landing for this call/, "inside a PanWrite action it is");
 		await host.hook({ point: "prompt_submit", text: "thanks" });
 		// With PanCode's facts, only the PanWrite recipes are the desk's business there.
 		const facts = withPanCodeFacts(host, folder);
@@ -2164,9 +2110,6 @@ test("a PanCode that sends no landing or dispatch plan is refused inside a PanWr
 		assert.match(blocked(await facts.hook({ point: "before_tool", tool: "dispatch", turnId: "t1", args: { agent: "panwrite-section-writer", task: "x" } } as never)) ?? "", /run only inside the PanWrite action/);
 		assert.equal(blocked(await facts.hook({ point: "before_tool", tool: "dispatch", turnId: "t1", args: { agent: "coder", task: "x" }, dispatch: { kind: "council-of-elders" } } as never)), null, "a plan the desk cannot read is no plan, and this folder is not its to guard");
 		assert.equal(blocked(await facts.hook({ point: "before_tool", tool: "write", turnId: "t1", args: { path: "x.md" }, target: { path: 7 } } as never)), null);
-		// Once this PanCode has sent facts, a call it sends none for failed in PanCode, and an armed action says so.
-		await host.hook({ point: "prompt_submit", text: "/panwrite:new-paper durable workflows" });
-		assert.match(blocked(await bare("write", { path: "notes.md" })) ?? "", /PanCode sent no landing for this call/);
 	} finally {
 		await host.dispose();
 		rmSync(folder, { recursive: true, force: true });

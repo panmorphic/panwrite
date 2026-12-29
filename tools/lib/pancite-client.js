@@ -11,7 +11,9 @@ const PROVIDERS = Object.freeze({
   semantic_scholar: ['SEMANTIC_SCHOLAR_API_KEY'], openalex: ['OPENALEX_API_KEY'],
   serpapi: ['SERPAPI_API_KEY'], scopus: ['SCOPUS_API_KEY', 'SCOPUS_INSTTOKEN'], wos: ['WOS_API_KEY']
 });
-const RUNTIME_ENV = ['PATH', 'PATHEXT', 'SYSTEMROOT', 'WINDIR', 'LANG', 'LC_ALL', 'TMPDIR', 'TEMP', 'TMP'];
+// A sandbox such as PanCode's lets commands out through its proxy only, so the companion must know it.
+const RUNTIME_ENV = ['PATH', 'PATHEXT', 'SYSTEMROOT', 'WINDIR', 'LANG', 'LC_ALL', 'TMPDIR', 'TEMP', 'TMP', 'SSL_CERT_FILE', 'SSL_CERT_DIR',
+  ...['http_proxy', 'https_proxy', 'all_proxy', 'no_proxy'].flatMap((name) => [name, name.toUpperCase()])];
 // The impact operation's providers, in fallback order; PanCite defaults to both.
 const IMPACT_PROVIDERS = Object.freeze(['semantic_scholar', 'openalex']);
 const IMPACT_STATUSES = new Set(['matched', 'ambiguous', 'not_found', 'unavailable']);
@@ -143,6 +145,25 @@ async function impact(entries, options = {}) {
   return exchange(request, request.providers || IMPACT_PROVIDERS, (text) => validateImpactResponse(text, keys), options);
 }
 
+const CHECK_STATUSES = new Set(['verified', 'mismatch', 'retracted', 'ambiguous', 'not_found', 'unavailable', 'unsupported', 'unreadable']);
+const FAILURES = {
+  unsupported_operation: 'the installed PanCite cannot do this; checking references needs PanCite 0.6.0 or later (uv tool upgrade pancite)',
+  unusable_bibliography: 'PanCite cannot read this bibliography; panwrite-tool bib-check shows entries that are not closed or not complete',
+  request_too_large: 'the bibliography is too large for one PanCite request'
+};
+const MAX_CHECK = { entries: 300, bytes: 900 * 1024 };
+
+/** Compares BibTeX entries with the public indexes; the caller keeps to MAX_CHECK. */
+async function check(bibliography, options = {}) {
+  refuseOffline();
+  const request = { schema_version: SCHEMA, operation: 'check', bibliography, timeout_seconds: timeoutFrom(options, 180) };
+  return exchange(request, Object.keys(PROVIDERS), (text) => {
+    const data = parseBounded(text);
+    if (data?.schema_version !== SCHEMA || data.metadata?.operation !== 'check' || !Array.isArray(data.results) || data.results.some((entry) => typeof entry?.key !== 'string' || !CHECK_STATUSES.has(entry.status))) throw new Error('PanCite returned an incompatible check response; update both companions');
+    return data;
+  }, options);
+}
+
 async function exchange(request, providers, validate, options) {
   if (options.signal && options.signal.aborted) throw new Error('PanCite request cancelled');
   const command = process.env.PANWRITE_PANCITE_COMMAND || 'pancite-panwrite';
@@ -189,11 +210,12 @@ async function exchange(request, providers, validate, options) {
       if (bytes > MAX_BYTES) return finish(new Error('PanCite response exceeds 2 MiB'));
       if (!settled) chunks.push(chunk);
     });
-    // Drain, but never relay child stderr (it may contain sensitive diagnostics).
-    child.stderr.on('data', () => {});
+    // Only a known error code is read from stderr, and its text never relayed: it may hold sensitive diagnostics.
+    let said = '';
+    child.stderr.on('data', (chunk) => { said = (said + chunk).slice(-4096); });
     child.on('close', (code) => {
       if (settled) return;
-      if (code !== 0) return finish(code === 124 ? timedOut() : new Error('PanCite companion failed; run pancite-panwrite --check'));
+      if (code !== 0) return finish(code === 124 ? timedOut() : new Error(FAILURES[/"code"\s*:\s*"(\w+)"/u.exec(said)?.[1] ?? (request.operation === 'check' && said.includes('Invalid request or incompatible') ? 'unsupported_operation' : '')] ?? 'PanCite companion failed; run pancite-panwrite --check'));
       try { finish(null, validate(Buffer.concat(chunks).toString('utf8'))); }
       catch (error) { finish(error); }
     });
@@ -201,4 +223,4 @@ async function exchange(request, providers, validate, options) {
   });
 }
 
-module.exports = { search, impact, requestFor, impactRequestFor, impactRequestBytes, validateResponse, validateImpactResponse, MAX_IMPACT_ENTRIES: 25, MAX_REQUEST_BYTES };
+module.exports = { search, impact, check, MAX_CHECK, requestFor, impactRequestFor, impactRequestBytes, validateResponse, validateImpactResponse, MAX_IMPACT_ENTRIES: 25, MAX_REQUEST_BYTES };
