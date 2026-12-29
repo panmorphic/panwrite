@@ -1,0 +1,63 @@
+# A plain grant proposal. `panwrite-tool target --use grant-proposal` copies this file
+# to target.yaml in your project; put the limits and questions of your call into that copy.
+schema: panwrite.target/v1
+id: grant-proposal
+title: Grant proposal, short and full part
+kind: grant-proposal
+checked: 2026-12-29
+fields:
+  pi_name: ""
+  institution: ""
+
+notes:
+  - "These limits are placeholders. The call document decides; copy its limits, criteria and deadline into this file."
+
+documents:
+  - id: short
+    title: Short proposal
+    page: {size: A4, top: 2cm, bottom: 2cm, left: 2cm, right: 2cm}
+    text: {font: Times New Roman, size: 11, min_size: 11}
+    cover: ["{pi_name}, {institution}"]
+    parts:
+      - id: idea
+        title: Idea and objectives
+        max_pages: 5
+        references: after
+        guide: The whole case for a reader from another field. The question, the objectives, the approach, and what changes when it works.
+        ask:
+          - What is the question, and why has nobody answered it yet?
+          - What are the objectives, and what is the riskiest one?
+          - What changes if you are right?
+  - id: full
+    title: Full proposal
+    page: {size: A4, top: 2cm, bottom: 2cm, left: 2cm, right: 2cm}
+    text: {font: Times New Roman, size: 11, min_size: 11}
+    parts:
+      - id: plan
+        title: Methods and work plan
+        max_pages: 7
+        references: after
+        no_repeat_of: short/idea
+        guide: The work in detail for specialists. For each objective the method, who does it, how success is recognised, and what happens if it fails.
+        ask:
+          - For each objective, which method, and which result tells you that it worked?
+          - What is most likely to fail, how early will you see it, and what do you do then?
+          - Who does what, and why are the team and the time the right size?
+
+review:
+  readers:
+    - id: generalist
+      who: a panel member from another field who reads only the short proposal, with many others on the desk
+      reads: [short]
+      criteria:
+        - Is the question important, and is the idea new?
+        - Can the approach work?
+    - id: specialist
+      who: a referee who knows the topic and reads both parts
+      reads: [short, full]
+      criteria:
+        - Are the methods sound, and are the risks met?
+        - Do the time, the team and the resources fit the work?
+
+attachments:
+  - The forms, letters and budget tables the call asks for

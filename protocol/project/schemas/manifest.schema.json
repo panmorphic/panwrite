@@ -28,6 +28,8 @@
         "thesis",
         "dissertation",
         "book-chapter",
+        "fundraising",
+        "patent-application",
         "other"
       ]
     },

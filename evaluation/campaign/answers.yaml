@@ -1,33 +1,23 @@
-# Scripted author for run.js, which passes it to `pancode run --answers`. PanCode uses the first
-# entry whose rule matches, so the specific entries come before the catch-all.
+# Scripted author for run.js, which passes it to `pancode run --answers`. The first entry that
+# matches answers, so the specific entries come before the catch-all.
 answers:
-  # The desk's "Apply this change?" question (lowering the author's controls)
-  # has the fixed id panwrite.confirm-write. Declined: a run never weakens the
-  # author's controls on the author's behalf.
+  # The desk's "Apply this change?" question. Declined: a run never weakens the author's controls.
   - id: panwrite.confirm-write
     choice: Keep my current settings
 
-  # /panwrite:new-paper's approval to create the project records it previewed.
-  # Given the brief, the final live run (PanCode 0.9.6) asked no intake and
-  # only this.
-  # The generated prompt fixes its header; the agent labels the options anew
-  # each run, so this is a note.
-  - header: Create the project records
-    note: Approved. Create exactly the records you previewed under .planning/, and nothing else.
-
-  # /panwrite:create-outline's approval of the proposed outline (the
-  # confirm_outline gate), asked with a fixed header. Approved, so
-  # /panwrite:advance goes on to the first section.
+  # The three approvals and interviews whose header the prompts fix. The agent words the options
+  # anew each run, so these are notes.
+  - header: Create the project
+    note: Approved. Create exactly the records you previewed, and nothing else.
   - header: Approve the outline
     note: Approved. Publish the outline as proposed.
-
-  # /panwrite:discuss-section's author question on the section intent and
-  # boundaries, asked with a fixed header. Live runs worded it anew each run
-  # ("Background guidance", "Background purpose", "Background discussion").
   - header: Discuss the section
-    note: Use the section guidance you proposed. Research stays off where I deferred the literature.
+    note: Take what project-brief.md and benchmark-observations.md say. Leave open what they do not say. Research stays off where I deferred the literature.
 
-  # Every desk gate offers "Keep it pending": the gate stays open, its writes
-  # stay blocked, and /panwrite:advance stops there.
-  - match: "."
+  # The desk's gates about plans and finished sections stay the author's: /panwrite:advance stops there.
+  - match: "(approve|accept)[^?]*(plan|section)|(plan|section)[^?]*(approve|accept)"
     choice: Keep it pending
+
+  # What new-paper asks when the brief does not say it.
+  - match: "."
+    note: The brief decides. There is no call or venue, work with approvals, nothing is confidential. Leave open what the brief does not say.

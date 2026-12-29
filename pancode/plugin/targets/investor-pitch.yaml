@@ -1,0 +1,127 @@
+schema: panwrite.target/v1
+id: investor-pitch
+title: Fundraising, pitch deck and one-page summary
+kind: fundraising
+checked: 2026-12-27
+fields:
+  company: ""
+  contact: ""
+  round: ""
+
+notes:
+  - "No funder sets these limits. They are common practice for a first meeting; change them to what your reader asks for."
+  - "Every number in the deck comes from you or from a source you name. Keep the file it comes from: investors ask."
+  - "The deck is made to be sent. For a talk, take text out and say it instead; speaker notes stay with you."
+  - "Have a lawyer look at forward-looking statements and at any offer of shares before you send it to people you do not know."
+
+# Your colors and font, used in the deck and the one-pager. Colors are hex without #.
+brand: {accent: 1F4E79, second: C8553D, font: Calibri}
+
+documents:
+  - id: deck
+    title: Pitch deck
+    slides: true
+    text: {font: Calibri, size: 18, min_size: 12}
+    header: "{company} | Confidential"
+    max_pages: 14
+    references: none
+    parts:
+      - id: problem
+        title: Problem
+        guide: One slide. Who has the problem, how often, what it costs them today.
+        ask:
+          - Who has this problem, and what does it cost them in money or time?
+          - Who told you so? How many did you ask?
+      - id: solution
+        title: Solution
+        guide: One or two slides. What the product does for that person, before how it works.
+        ask:
+          - What can your customer do with your product that they cannot do today?
+          - What is the one thing in it that is hard to copy?
+      - id: why-now
+        title: Why now
+        guide: One slide. What changed so that this is possible or needed now.
+        ask:
+          - What changed in the last two years that makes this the moment?
+      - id: market
+        title: Market
+        guide: One slide. The first market you can reach, counted from customers and price, then the larger one.
+        ask:
+          - How many customers are in your first market, and what does one pay per year?
+      - id: product
+        title: Product
+        guide: One or two slides with a picture of the real product.
+        ask:
+          - What exists today, and what can you show?
+      - id: business-model
+        title: Business model
+        guide: One slide. Who pays, how much, how often, and what it costs you to serve them.
+        ask:
+          - What is the price, what is the margin, and how do you reach customers?
+      - id: traction
+        title: Traction
+        guide: One slide. What has really happened, with dates. Letters of intent are not revenue.
+        ask:
+          - Which customers, pilots, users or revenue do you have, with dates?
+      - id: competition
+        title: Competition
+        guide: One slide. Real alternatives, also doing nothing, and where you win and lose.
+        ask:
+          - What do customers use instead, and where is it better than you?
+      - id: team
+        title: Team
+        guide: One slide. Why these people for this problem, and who is missing.
+        ask:
+          - What have the founders done that makes them right for this? Who do you hire first?
+      - id: financials
+        title: Financial plan
+        guide: One slide. Three to five years in a small table, with the two or three assumptions that carry it.
+        ask:
+          - What are revenue, costs and headcount per year, and which assumption matters most?
+      - id: ask
+        title: The ask
+        guide: One slide. The amount, what it pays for, and what will be true when it is spent.
+        ask:
+          - How much do you raise, on which terms, and which milestones does it reach?
+  - id: one-pager
+    title: Executive summary
+    engine: web
+    page: {size: Letter, top: 0.6in, bottom: 0.6in, left: 0.75in, right: 0.75in, numbers: false}
+    text: {font: Calibri, size: 10.5}
+    cover: ["{contact}"]
+    max_pages: 1
+    references: none
+    parts:
+      - id: summary
+        title: In short
+        guide: Two sentences a stranger can repeat, then three or four figures in a "::: numbers" list.
+        ask:
+          - How would your best customer describe the company in one sentence?
+      - id: summary-problem
+        title: Problem and solution
+        guide: A short paragraph each.
+      - id: summary-business
+        title: Market and business model
+        guide: First market, price, how customers are reached.
+      - id: summary-status
+        title: Traction and team
+        guide: What has happened, with dates, and who does it.
+      - id: summary-ask
+        title: The round
+        guide: Amount, use of the money, milestones, contact.
+
+review:
+  readers:
+    - who: a partner at an early-stage fund who opens thirty decks a week and gives each three minutes
+      criteria:
+        - After one minute, do I know what the company does, for whom, and why it matters?
+        - Is the first market real, reachable and counted from customers rather than from a report?
+        - Is the traction real, dated and not dressed up?
+        - Why these people, and why can nobody else do it easily?
+        - Does the money lead to a milestone that makes the next round possible?
+        - Which number would I check first, and does it hold?
+
+attachments:
+  - Financial model (spreadsheet) behind every figure
+  - Capitalization table
+  - Customer references or letters of intent

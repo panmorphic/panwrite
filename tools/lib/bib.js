@@ -6,23 +6,32 @@
 const fs = require('fs');
 const path = require('path');
 
-/** Every entry with its fields as written (outer braces or quotes removed), its text and its line. */
+/**
+ * Every entry with its fields as written (outer braces or quotes removed), its text, its line and the file's @string
+ * definitions. An entry whose brace is never closed ends where the next one starts, so it hides none after it.
+ */
 function entries(source) {
   const out = [];
+  const definitions = [];
   const strings = {};
   for (let at = source.indexOf('@'); at >= 0; at = source.indexOf('@', at)) {
     const head = /^@\s*(\w+)\s*([{(])/u.exec(source.slice(at, at + 80));
     const lineStart = source.lastIndexOf('\n', at) + 1;
     if (!head || /\S/u.test(source.slice(lineStart, at).replace(/[}\s]/gu, ''))) { at += 1; continue; }
     const start = at + head[0].length;
-    const end = closing(source, start, head[2] === '{' ? '}' : ')');
+    const next = /\n[ \t]*@\w+[ \t]*[{(]/u.exec(source.slice(start));
+    const limit = next ? start + next.index : source.length;
+    const end = Math.min(closing(source, start, head[2] === '{' ? '}' : ')'), limit);
     const type = head[1].toLowerCase();
-    if (type === 'string') Object.assign(strings, fieldsOf(source.slice(start, end), strings));
+    if (type === 'string') {
+      Object.assign(strings, fieldsOf(source.slice(start, end), strings));
+      definitions.push(source.slice(at, end + 1));
+    }
     else if (!['comment', 'preamble'].includes(type)) {
       const inner = source.slice(start, end);
       const comma = inner.indexOf(',');
       const key = (comma < 0 ? inner : inner.slice(0, comma)).trim();
-      if (key) out.push({ key, type, fields: comma < 0 ? {} : fieldsOf(inner.slice(comma + 1), strings), text: source.slice(at, end + 1), line: source.slice(0, at).split('\n').length });
+      if (key) out.push({ key, type, fields: comma < 0 ? {} : fieldsOf(inner.slice(comma + 1), strings), text: source.slice(at, end + 1), line: source.slice(0, at).split('\n').length, unclosed: end === limit, definitions });
     }
     at = end + 1;
   }
@@ -135,13 +144,44 @@ function check(root, texts, files, sources) {
     citations: used.length, bibliography: files.map((file) => path.relative(root, file)), entries: list.length,
     not_in_bibliography: cited.filter((key) => !known.has(key)).map((key) => ({ key, where: where(key) })),
     doubled_keys: doubled(list), same_work_twice: [...identity.values()].filter((keys) => new Set(keys).size > 1),
+    unclosed: list.filter((entry) => entry.unclosed).map(({ key, line }) => ({ key, line })),
     incomplete: list.filter((entry) => cited.includes(entry.key) && missing(entry).length).map((entry) => ({ key: entry.key, missing: missing(entry) })),
     retracted: cited.filter((key) => records.get(key)?.status === 'retracted').map((key) => ({ key, where: where(key) })),
     // A source nobody read is no support, whatever its bibliography entry looks like.
     not_verified: cited.filter((key) => known.has(key) && records.get(key)?.status !== 'verified').map((key) => ({ key, status: records.get(key)?.status ?? 'no source record' })),
     never_cited: list.filter((entry) => !cited.includes(entry.key)).map((entry) => entry.key)
   };
-  return { ok: result.not_in_bibliography.length === 0 && result.doubled_keys.length === 0 && result.retracted.length === 0, ...result };
+  return { ok: result.not_in_bibliography.length === 0 && result.doubled_keys.length === 0 && result.unclosed.length === 0 && result.retracted.length === 0, ...result };
 }
 
-module.exports = { entries, row, doubled, search, format, missing, citations, check, plain };
+/** Asks the public indexes whether each entry exists as written; entries they could not answer in time are asked once more. */
+async function verify(list, { ask, limits, onProgress = () => {} }) {
+  const results = new Map();
+  const pass = async (open) => {
+    for (let from = 0; from < open.length;) {
+      const definitions = [...new Set(open.flatMap((entry) => entry.definitions))].join('\n');
+      let to = from, bytes = Buffer.byteLength(definitions);
+      while (to < open.length && to - from < limits.entries && (bytes += Buffer.byteLength(open[to].text) + 2) <= limits.bytes) to += 1;
+      if (to === from) throw new Error(`the entry ${open[from].key} is too large to check`);
+      const { results: found } = await ask([definitions, ...open.slice(from, to).map((entry) => entry.text)].join('\n\n').trim());
+      for (const entry of found) results.set(entry.key, entry);
+      onProgress(from = to, open.length);
+    }
+  };
+  await pass(list);
+  await pass(list.filter((entry) => results.get(entry.key)?.status === 'unavailable'));
+  const rows = list.map((entry) => results.get(entry.key) ?? { key: entry.key, status: 'unavailable', explanation: 'no answer' });
+  const unsure = (entry) => Object.entries(entry.fields ?? {}).filter(([, match]) => match === 'unknown').map(([field]) => field);
+  const fine = rows.filter((entry) => entry.status === 'verified' && !(entry.notices ?? []).length);
+  return {
+    ok: rows.every((entry) => ['verified', 'unsupported'].includes(entry.status)), checked: rows.length,
+    counts: rows.reduce((counts, { status }) => ({ ...counts, [status]: (counts[status] ?? 0) + 1 }), {}),
+    verified: fine.map((entry) => ({ key: entry.key, identifier: entry.identifier ?? null, ...(unsure(entry).length ? { not_confirmed: unsure(entry) } : {}) })),
+    look_at: rows.filter((entry) => !fine.includes(entry)).map(({ key, status, explanation, issues, differences, notices, duplicate_of: twin, correction, candidates }) => Object.fromEntries(Object.entries({
+      key, status, explanation, issues, differences, notices, duplicate_of: twin, correction,
+      candidates: (candidates ?? []).slice(0, 3).map((work) => `${work.author ?? '?'}: ${work.title} (${work.year ?? 'no year'}) ${work.id ?? ''}`.trim())
+    }).filter(([, value]) => value != null && value.length !== 0)))
+  };
+}
+
+module.exports = { verify, entries, row, doubled, search, format, missing, citations, check, plain };

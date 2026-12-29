@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 
 const COMMANDS = [
-  { command: 'target', usage: 'target [<id or file>] [--use]', about: 'Rules of a call or venue: list the shipped ones, show one, or copy it into the project as target.yaml with --use. Without an id in a project: show its target.yaml.', options: ['use'], effects: ['filesystem.read', 'filesystem.write'] },
+  { command: 'target', usage: 'target [<id or file>] [--part=<document>/<part>] [--use]', about: 'Rules of a call or venue: list the shipped ones, show one, or copy it into the project as target.yaml with --use. Without an id in a project: show its target.yaml. With --part: one part with its document and its readers.', options: ['part', 'use'], effects: ['filesystem.read', 'filesystem.write'] },
   { command: 'render', usage: 'render [<file.md> ...] [--to=pdf,docx,pptx,latex,txt] [--document=<id>] [--target=<file>] [--title=<text>] [--author=<text>] [--bib=<file>] [--engine=latex|web] [--out=<folder>]', about: 'Make the files a reader gets from the project\'s sections (or from the named files) and check each PDF against the target.', options: ['to', 'document', 'target', 'title', 'author', 'bib', 'engine', 'out'], effects: ['filesystem.read', 'filesystem.write'] },
   { command: 'check', usage: 'check <file.pdf> [--document=<id>] [--target=<file>]', about: 'Check any PDF, also one made in Word, against the target: pages per part, margins, fonts, links, open marks.', options: ['document', 'target'], effects: ['filesystem.read'] },
   { command: 'print', usage: 'print <page.html>', about: 'Print an HTML page such as a poster to PDF at its own @page size.', options: [], effects: ['filesystem.read', 'filesystem.write'] },
@@ -21,6 +21,7 @@ const COMMANDS = [
   { command: 'facts', usage: 'facts [<section or file.md> ...] [--all]', about: 'Numbers, names and quotations in the text that appear in nothing the author supplied and in no source record.', options: ['all'], effects: ['filesystem.read'] },
   { command: 'validate', usage: 'validate', about: 'Check every record of the project against its schema, and the links and sums between them.', options: [], effects: ['filesystem.read'] },
   { command: 'bib-check', usage: 'bib-check [--bib=<file.bib>]', about: 'Citations in the text against the bibliography and the source records: missing, doubled, incomplete, not verified, never cited.', options: ['bib'], effects: ['filesystem.read'] },
+  { command: 'bib-verify', usage: 'bib-verify [--bib=<file.bib>] [--all] [--timeout=<seconds>]', about: 'Compare the cited entries (with --all, every entry) with the public indexes through PanCite: does the work exist, are its details right, was it retracted.', options: ['bib', 'all', 'timeout'], effects: ['filesystem.read', 'network.search'] },
   { command: 'bib-index', usage: 'bib-index <file.bib> [--key=<key>] [--query=<text>]', about: 'Entries of a bibliography, one entry, or a search in it.', options: ['key', 'query'], effects: ['filesystem.read'] },
   { command: 'bib-format', usage: 'bib-format <file.bib> --key=<key> [--style=bibtex|al-folio]', about: 'One entry in clean BibTeX. Nothing is added; missing fields are listed.', options: ['key', 'style'], effects: ['filesystem.read'] },
   { command: 'bib-impact', usage: 'bib-impact <file.bib> [--timeout=<seconds>]', about: 'Citation counts of the entries, through PanCite.', options: ['timeout'], effects: ['filesystem.read', 'network.search'] },
@@ -119,14 +120,11 @@ const RUN = {
     const root = require('./lib/document').projectRoot();
     if (flags.has('use')) {
       if (!name) throw new Refusal('name the target to use');
-      return { copied_to: path.join(root, targets.FILE), ...shown(targets, targets.use(name, root)) };
+      return { copied_to: path.join(root, targets.FILE), ...overview(targets, targets.use(name, root)) };
     }
-    if (!name) {
-      const own = targets.ofProject(root);
-      return own ? shown(targets, own) : { shipped: targets.shipped(), own: 'Any other call or venue: copy a shipped file to target.yaml and change it to the rules in the call document.' };
-    }
-    const shipped = targets.shipped().find((entry) => entry.id === name);
-    return shown(targets, targets.read(shipped ? targets.pathOf(name) : file(name)));
+    const target = name ? targets.read(targets.shipped().some((entry) => entry.id === name) ? targets.pathOf(name) : file(name)) : targets.ofProject(root);
+    if (flags.has('part')) return partOf(measured(targets, target ?? targetOf(flags)), text(flags, 'part', true));
+    return target ? overview(targets, target) : { shipped: targets.shipped(), own: 'Any other call or venue: copy a shipped file to target.yaml and change it to the rules in the call document.' };
   },
   render({ flags, positional }) {
     return require('./lib/document').render({
@@ -159,6 +157,18 @@ const RUN = {
     const root = projectRoot();
     return require('./lib/bib').check(root, texts(root), bibFiles(root, flags.get('bib')), sourcesOf(root));
   },
+  async 'bib-verify'({ flags }) {
+    const { projectRoot, bibFiles } = require('./lib/document');
+    const [bib, pancite, root] = [require('./lib/bib'), require('./lib/pancite-client'), projectRoot()];
+    const files = bibFiles(root, flags.get('bib'));
+    if (files.length === 0) throw new Refusal('no .bib file in this project; name one with --bib=<file.bib>');
+    const list = files.flatMap((name) => bib.entries(fs.readFileSync(name, 'utf8')));
+    const cited = flags.has('all') ? null : new Set(texts(root).flatMap((entry) => bib.citations(entry.text)).map((use) => use.key));
+    const chosen = cited ? list.filter((entry) => cited.has(entry.key)) : list;
+    if (chosen.length === 0) throw new Refusal('the text cites no entry of this bibliography; check every entry with --all');
+    const seconds = number(flags, 'timeout', 180, 1, LIMITS.seconds);
+    return bib.verify(chosen, { limits: pancite.MAX_CHECK, ask: (bibliography) => pancite.check(bibliography, { timeoutSeconds: seconds }), onProgress: (done, total) => process.stderr.write(`bib-verify: ${done}/${total}\n`) });
+  },
   'bib-index'({ flags, positional: [source] }) {
     const bib = require('./lib/bib');
     const list = bib.entries(read(source));
@@ -187,15 +197,39 @@ const RUN = {
   }
 };
 
-function shown(targets, target) {
+/** A target with the words that fit into each part. */
+function measured(targets, target) {
   return {
     ...target,
     documents: target.documents.map((document) => ({
       ...document,
       ...(document.form || document.slides ? {} : { words_per_page: targets.wordsPerPage(document) }),
-      parts: document.parts.map((part) => ({ ...part, outline_part: `${document.id}/${part.id}`, ...(part.max_pages && !document.form ? { about_words: part.max_pages * targets.wordsPerPage(document) } : {}) }))
+      parts: document.parts.map((part) => ({ outline_part: `${document.id}/${part.id}`, ...part, ...(part.max_pages && !document.form ? { about_words: part.max_pages * targets.wordsPerPage(document) } : part.max_characters ? { about_words: Math.floor(part.max_characters / 6.8) } : {}) }))
     }))
   };
+}
+
+/** The target on one page: every part with its limit first, the questions and hints of a part only with --part. */
+function overview(targets, target) {
+  const { documents, notes, examples, attachments, fields, ...rest } = measured(targets, target);
+  return {
+    id: rest.id, title: rest.title, deadline: rest.deadline, rules_checked: rest.checked,
+    documents: documents.map(({ parts, page, text: type, ...document }) => ({
+      ...document, paper: page.size, font: `${type.font} ${type.size} pt`,
+      parts: parts.map(({ guide, ask, works, fails, id, ...part }) => part)
+    })),
+    more: 'target --part=<outline_part> gives the guide, the questions for the author, what works there and who reads it',
+    fields, notes, examples, attachments, readers: rest.review?.readers.map((reader) => reader.who)
+  };
+}
+
+/** What somebody who works on one part needs of the target. */
+function partOf({ id, title, documents, review }, name) {
+  const [document, part] = documents.flatMap((entry) => entry.parts.map((item) => [entry, item])).find(([, item]) => item.outline_part === name) ?? [];
+  if (!part) throw new Refusal(`no part ${name}; use one of ${documents.flatMap((entry) => entry.parts.map((item) => item.outline_part)).join(', ')}`);
+  const { parts, page, ...rules } = document;
+  const readers = (review?.readers ?? []).filter((reader) => !reader.reads || reader.reads.includes(document.id));
+  return { target: id, title, document: { ...rules, paper: page.size }, other_parts: parts.filter((item) => item !== part).map((item) => item.title), part, readers, ...(review?.not_judged ? { not_judged: review.not_judged } : {}) };
 }
 
 // In a project its author marked confidential, no words leave the machine that the author has not read.
@@ -217,7 +251,7 @@ async function main(argv) {
   if (!declared) throw new Refusal(`unknown command: ${command}; run list for the commands`);
   if (flags.has('help')) return declared;
   for (const name of flags.keys()) if (!declared.options.includes(name) && !['offline', 'author-approved'].includes(name)) throw new Refusal(`unknown --${name} for ${command}: ${declared.usage}`);
-  if (rest.length > ({ render: 200, facts: 200, validate: 0, 'bib-check': 0, 'citation-search': 0 }[command] ?? 1)) throw new Refusal(`too many arguments: ${declared.usage}`);
+  if (rest.length > ({ render: 200, facts: 200, validate: 0, 'bib-check': 0, 'bib-verify': 0, 'citation-search': 0 }[command] ?? 1)) throw new Refusal(`too many arguments: ${declared.usage}`);
   if (declared.effects.some((effect) => effect.startsWith('network.'))) {
     if (flags.has('offline') || /^(?:1|true)$/u.test(process.env.PANWRITE_TOOL_OFFLINE ?? '')) throw new Refusal(`${command} is refused in offline mode: it sends data to outside services`);
     if (!flags.has('author-approved') && confidential()) throw new Refusal(`this project is confidential: show the author the exact words ${command} would send and to whom, and repeat the command with --author-approved only after their yes to these words`);

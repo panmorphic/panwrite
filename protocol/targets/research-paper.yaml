@@ -1,0 +1,68 @@
+schema: panwrite.target/v1
+id: research-paper
+title: Research paper for a conference or journal
+kind: paper
+checked: 2026-12-27
+
+notes:
+  - "Set the class, options, page limit and citation style from your venue's author kit. Put a class file (.cls, .bst) that is not on your computer next to target.yaml."
+  - "For a double-blind venue leave the author out when you render, and look for your own names in the text and in the PDF."
+
+documents:
+  - id: paper
+    title: Paper
+    # IEEE: {class: IEEEtran, options: [conference], bibliography_style: IEEEtranN}
+    # ACM: {class: acmart, options: [sigconf, review], bibliography_style: ACM-Reference-Format}
+    # Springer: {class: llncs, bibliography_style: splncs04}
+    latex: {class: article, options: [11pt], bibliography_style: plainnat}
+    citation_style: numeric
+    max_pages: 10
+    parts:
+      - id: abstract
+        title: Abstract
+        guide: Problem, gap, what you did, the main result with its number, what it means. No citations.
+        ask:
+          - What is the one result a reader must remember, with its number?
+      - id: introduction
+        title: Introduction
+        guide: The problem and its cost, what is missing, your idea, your contributions as a short list.
+        ask:
+          - What can people do after this paper that they could not do before?
+          - What exactly do you claim as new? List each claim and where the paper proves it.
+      - id: related-work
+        title: Related work
+        guide: Grouped by idea. For each group, what it achieves and where your work differs.
+        ask:
+          - Which two or three papers would a reviewer say already did this, and why did they not?
+      - id: method
+        title: Method
+        guide: Enough for a peer to rebuild it. Assumptions first, then the design, then why it is built this way.
+        ask:
+          - Which assumptions does the method need, and when do they break?
+      - id: evaluation
+        title: Evaluation
+        guide: Questions first, then setup, baselines, results, and what the numbers do not show.
+        ask:
+          - Which question does each experiment answer, and what is the fair baseline?
+          - Which result surprised you or did not work?
+      - id: discussion
+        title: Discussion and limitations
+        guide: Limits you know of, threats to validity, what would change the conclusion.
+        ask:
+          - What would a hostile but fair reviewer attack first?
+      - id: conclusion
+        title: Conclusion
+        guide: What is now known, in the words of the evidence. No new claims.
+
+review:
+  readers:
+    - who: an expert reviewer with four other papers on the desk and a deadline tonight
+      criteria:
+        - Is the contribution new, stated precisely, and true to what the paper shows?
+        - Does every claim have evidence in the paper or a source, and does the evidence support that strength?
+        - Are the baselines fair and the comparison complete?
+        - Could a peer reproduce this?
+        - Are the limits stated by the authors, before the reviewer finds them?
+
+attachments:
+  - Code, data and an artifact description where the venue asks for them

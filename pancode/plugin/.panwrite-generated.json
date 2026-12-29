@@ -1,384 +1,193 @@
 {
-  "schema": "panwrite.generated-adapter/v1",
-  "generatorVersion": 5,
-  "target": "pancode-plugin",
-  "sourceHash": "3c66830e0dd1fefcecd5c02ed26f3f6f8983cbb31c9243341c80af62da988aba",
+  "schema": "panwrite.generated/v2",
   "files": [
     {
-      "path": "actions/add-todo.json",
-      "sha256": "3043a873d68d81d6744b5d8b075d4187fd754aa710ef7054a527b63fc7342442"
-    },
-    {
-      "path": "actions/advance.json",
-      "sha256": "f239e5cb3a3c152b7880068e9b3cca466bc0a7c5e7f7eb67aa1975ceb7f1f3ce"
-    },
-    {
-      "path": "actions/analyze-bib.json",
-      "sha256": "610bb56718627f2a862b7e9d90c1e9c8f4c1e29ae0792e84f2abd0c3f2d988f6"
-    },
-    {
-      "path": "actions/audit-milestone.json",
-      "sha256": "8533f09ba2756f1d696e259c5228bab93b1fd30a09a2eb03951c6001052ca72d"
-    },
-    {
-      "path": "actions/check-refs.json",
-      "sha256": "e71904d7461c6f8f3f7f7be9dfa12a8816613719518916b185763ff2ea87ca09"
-    },
-    {
-      "path": "actions/check-todos.json",
-      "sha256": "37e264e0de7151694f6ac79ec01ac335d8bd10b54a6c240fb881a58a5d0b1bce"
-    },
-    {
-      "path": "actions/checkpoint.json",
-      "sha256": "88fb3968a6a47f8b02a30f824b5c53ed9b861a94f5d8e3d1510dcb5ed35df13f"
-    },
-    {
-      "path": "actions/contribute.json",
-      "sha256": "3dfade7988abd4359640b248e3203f7d6b686a1640897f7ca1809dcdbc327df9"
-    },
-    {
-      "path": "actions/create-outline.json",
-      "sha256": "9ad6fa1586fd5f2e24d3e56de0360a47284590a1f4ce29195345981ad2922129"
-    },
-    {
-      "path": "actions/create-poster.json",
-      "sha256": "c2fb6b28f1cc27d28b12d5e6611d6cc0d8d9554856236614b7a4bfebf97b03a1"
-    },
-    {
-      "path": "actions/create-slides.json",
-      "sha256": "ee9f11d18c3bb5f8256c177434bf62515e02892dbc65a22525ed652e3d318928"
-    },
-    {
-      "path": "actions/discuss-section.json",
-      "sha256": "64f948487ca93f5c26e4f7bbe8b5436b55d91cacb16de75207431b50f513efff"
-    },
-    {
-      "path": "actions/execute-outline.json",
-      "sha256": "73da23585ee107501fc5d334b4574d0321a4bd31d77ad6ad06c79d33aae8282e"
-    },
-    {
-      "path": "actions/export-latex.json",
-      "sha256": "937569f477051a547e8fdd2e6bf2d94ad1f5bec59aa5abe61f02f9b929ea2b4f"
-    },
-    {
-      "path": "actions/help.json",
-      "sha256": "d68abee2ae4ca8bf17b8a031897048022b8a483064c4d41591dd3530fefc34fc"
-    },
-    {
-      "path": "actions/insert-section.json",
-      "sha256": "4a48615c3a7e80ce5b7cb2f1ca72d129b447ee4e12f09d5bf0f941d45cdad093"
-    },
-    {
-      "path": "actions/list-assumptions.json",
-      "sha256": "d3b51841f08d5ee065e2ae6ff90fdf19af554dace4db2a6e5449313c63d8b8fa"
-    },
-    {
-      "path": "actions/map-project.json",
-      "sha256": "68b59f0e8d2ba72b7947bbf75aa08a523b857cc8930d0c32f1116bb4313015b2"
-    },
-    {
-      "path": "actions/new-paper.json",
-      "sha256": "6cbfd96eae3646e5331a50a45e077e158d1aebc18999ddbf22371126ca8406cd"
-    },
-    {
-      "path": "actions/pause-writing.json",
-      "sha256": "6284f438aa38d24bfd3a4949301c166a4b92b8af582747f7fcf55f32e3b1b133"
-    },
-    {
-      "path": "actions/plan-milestone-gaps.json",
-      "sha256": "1ab9ab557e6a0e84bb269a8f05036a58a02389218ef2af28c2b5b7da4db25cab"
-    },
-    {
-      "path": "actions/plan-revision.json",
-      "sha256": "92f811239015401d1e0850f8d0bf3c3fcd726235a18262b87cdcc237733a103c"
-    },
-    {
-      "path": "actions/plan-section.json",
-      "sha256": "d65d5580dcac15743b3440d39a2f1524f2a65d3ae6300816a8786fc0f69d0e3a"
-    },
-    {
-      "path": "actions/polish-prose.json",
-      "sha256": "cb37b6de182948c90eb676d7c7e7ffb27fc31258f0672719d396782decdd3d46"
-    },
-    {
-      "path": "actions/progress.json",
-      "sha256": "0e9ddef9f6ce965e1444a9acef44172925411c6036f75a0785e134af06ec72cb"
-    },
-    {
-      "path": "actions/quick.json",
-      "sha256": "e10ed5bf4e8ca2d47bd9cdbad2987061d102b4f1932dbdc8a2ece60354d19480"
-    },
-    {
-      "path": "actions/remove-section.json",
-      "sha256": "535e56b46faebc14ad3751e265aa3ec240cdfd1d3fedeaef5a6b0653cfc8c5d9"
-    },
-    {
-      "path": "actions/report-bug.json",
-      "sha256": "506d95527a6f62c42537af9ef3ee70a1b6eb71d9281826bc8c08cb1db1b7baee"
-    },
-    {
-      "path": "actions/request-feature.json",
-      "sha256": "86a23bdbd5e1db203a1c22cf97bb7953108423b2bc6df5a7eac2c14155988645"
-    },
-    {
-      "path": "actions/research-gap.json",
-      "sha256": "3d5525b7410103fe8877eba4c8b7ea07a3a8e4e132b6825f5e32099e0ab02872"
-    },
-    {
-      "path": "actions/resume-writing.json",
-      "sha256": "9a822fd04c8707887a642d086b72406a3564455fda4892729bb90c45156ff617"
-    },
-    {
-      "path": "actions/review-section.json",
-      "sha256": "1e935ca52eea9ea03063284f558ee6669f0761eb53526aa8bd5f1ec9a2f507bb"
-    },
-    {
-      "path": "actions/settings.json",
-      "sha256": "7c05d16b34b0b5a70b2ae1765e3c4414924b949fc6de8a0365747aff4c5fdb70"
-    },
-    {
-      "path": "actions/submit-milestone.json",
-      "sha256": "a4b35be13e637c23172a5a0b3a7ff075d0be2f4fe476a0c8734ede9b8b9b0524"
-    },
-    {
-      "path": "actions/update.json",
-      "sha256": "48c820618a79dac0d56ea5106474b4c297fab2509415cfecbf92c504be2b9d56"
-    },
-    {
-      "path": "actions/verify-work.json",
-      "sha256": "c2383cbb14e91dc7a23f19243b5451525aacb13b4dec9b4b45c4f99cd681419f"
-    },
-    {
-      "path": "actions/write-section.json",
-      "sha256": "dfcf27f9fa6ffdf7d6b8e19875c1c25a21df9de00c74e8b120f4906b1854b019"
-    },
-    {
-      "path": "aliases.lock.json",
-      "sha256": "48abfe575b9431198272efc7d32028d15e4cb4398c8e0c21dadac2b3660b8520"
-    },
-    {
-      "path": "catalog.json",
-      "sha256": "80e51e59a70635b8c30b4b98a550c3d08b2c39f1221f9154f23f5e914aae63a7"
-    },
-    {
-      "path": "compatibility/action-availability.json",
-      "sha256": "973578ee9336bab44e57a69b26bde40f0ec5eb6861c2ae4a8d977bae496f7db7"
-    },
-    {
-      "path": "dev.pancode/agents/panwrite-argument-verifier.md",
-      "sha256": "825629683e6080b76038cd215245f4d9ee69c4b88340cf9e7073a3f821e57935"
-    },
-    {
-      "path": "dev.pancode/agents/panwrite-citation-expert.md",
-      "sha256": "73690d0b82d319056ae344326da4978c3d4956461d7d868e86fbe6ab263f3975"
-    },
-    {
-      "path": "dev.pancode/agents/panwrite-citation-formatter.md",
-      "sha256": "e06f4d39412d988fb5dae9a3ae8cbe9c9b0ef4b8769a441da275097ed6cd1005"
-    },
-    {
       "path": "dev.pancode/agents/panwrite-coherence-checker.md",
-      "sha256": "451edc6b9c39c0d652c7a64533e158f83689567a040ef1433d9bfab95c1a0cb5"
-    },
-    {
-      "path": "dev.pancode/agents/panwrite-outliner.md",
-      "sha256": "09e2f7e6c0fb4a18989f35fe1b2bf757b3dcffef19b544a3b77c0791691934b8"
+      "sha256": "18256d269fa62f61491bc9565ed8412cef9016785f621792f02bedca8bc07544"
     },
     {
       "path": "dev.pancode/agents/panwrite-plan-checker.md",
-      "sha256": "96b1c9d0e0cf93fc2ec50b198d0acc05a86ba1d4432700b0b14bd846bd3cb350"
+      "sha256": "6fd88ab9ed152f135f2eab70197310ea14bd24fb993b1fe2a70aec27d8dced2b"
     },
     {
       "path": "dev.pancode/agents/panwrite-prose-polisher.md",
-      "sha256": "d001f5cf2c2c15b6770fcc7262c1c7ba9912f97df50f736424a4ddafe8b8b181"
+      "sha256": "a538807a5b33fe0ad171d70e1da0309d618f71a038917ccae95f2f04aaaa61e2"
     },
     {
       "path": "dev.pancode/agents/panwrite-research-synthesizer.md",
-      "sha256": "edca88b81b51beecd5fd124f25a3b59dfcd319af88b943ff7ddd85cd887fc018"
+      "sha256": "b1ec93ee391cc382a26af6fd3eb93b20dda4b6318b5e07029455f8383147e62d"
     },
     {
       "path": "dev.pancode/agents/panwrite-section-planner.md",
-      "sha256": "88eefb9950fd9ccb7f5878e94f0536262a0cbacf045338249c1a35cc9fcd2cba"
+      "sha256": "3331f866d27fe8ba46ac21a2619005665934935384ecf79ce5928bf50bd7dfdb"
     },
     {
       "path": "dev.pancode/agents/panwrite-section-reviewer.md",
-      "sha256": "3b2fa09cce4d7adc05d51e912008f5689be4e06855603a50ab8e5464f1981710"
+      "sha256": "6fc540d5935c9560b1fec75c72b149456df74fc34736b2ee99a76fdc5d0413b3"
     },
     {
       "path": "dev.pancode/agents/panwrite-section-writer.md",
-      "sha256": "bdeb19bd9b5db31e9599afd281e73faa2aa1a4a73c94f7d73dfc49d8a290d723"
+      "sha256": "77927045764911194ffb83296eb569bf1cea7af1ec89c6bca924a47039b16e3a"
     },
     {
       "path": "dev.pancode/playbooks/panwrite-draft-review.md",
-      "sha256": "d1e038c6f061ff23cde83cabfd7adf7fe488212cbb7ad3bbfb8d0604986b87ec"
+      "sha256": "fb4465ea87b363618ded597b654b4d0bb757d2672bd406394f0b399f2c283124"
     },
     {
       "path": "dev.pancode/playbooks/panwrite-plan-section.md",
-      "sha256": "d89e91ae949997e47b7ffdead233c988ab1bce2474dd80d91f366a4c2f5cd48d"
+      "sha256": "db21fba73e9e1caa2c0a9e54a327b356e24cf1a25fbd24bcac70c00aa3820b08"
     },
     {
       "path": "dev.pancode/prompts/panwrite/add-todo.md",
-      "sha256": "4d55b96de599365ad45d0d50346a77735856089b01d47554f9c889b8c433c164"
+      "sha256": "913f2b82bf98170fcdea67ad487cb8c7f9c7ec7ac67f78d4d3c503f1458a4695"
     },
     {
       "path": "dev.pancode/prompts/panwrite/advance.md",
-      "sha256": "7397adc2ebe5992f6100607038962a631389b37c32fcdf0a347295e09a2a8913"
+      "sha256": "e629b1f35df95d97976b760e16fb4e15be9eb2b2dba788b959792444ffc8b6b2"
     },
     {
       "path": "dev.pancode/prompts/panwrite/analyze-bib.md",
-      "sha256": "1d6d67678bd0efd169a43fc4d177a6f6684b4dec549aa11ad85a84427c62655f"
+      "sha256": "54932166817315d175a0b4b7afff8c6727f463d2e131c57e409d3b089859edc6"
+    },
+    {
+      "path": "dev.pancode/prompts/panwrite/apply-edits.md",
+      "sha256": "f80bca38b43dcf3f806b7031bc13d6aa99ea30c5652ebf1057ddd26ad3404465"
     },
     {
       "path": "dev.pancode/prompts/panwrite/audit-milestone.md",
-      "sha256": "abd3c0ea403cc6e20419badcdadc9f96d1738daaa79a75e5e9dc934cca6dad82"
+      "sha256": "c277b76f32a0afc27de7b36dd385eb48b2eb9315691c1c78bd24091a8eaec072"
     },
     {
       "path": "dev.pancode/prompts/panwrite/check-refs.md",
-      "sha256": "d6fa82579d8060c42931240eac4a448efa9ab8cb6a3857983a34cfbd085ad8da"
+      "sha256": "dcca4cd9b5edc56a79f86f61cccd9c13a5ecc0a3a307486d1fc3ade17f7c19bc"
     },
     {
       "path": "dev.pancode/prompts/panwrite/check-todos.md",
-      "sha256": "e5d98c129ff8909d560242ccd5fa5b2b33be379cf2751cb74dab8d6c67abfcda"
+      "sha256": "1eefe272f8b0a1302d907c74331433e99f8681fc300f192e3e122c6cc3ab75ce"
     },
     {
       "path": "dev.pancode/prompts/panwrite/checkpoint.md",
-      "sha256": "5c03c1321e0cc4b05599fecd2ee303d962f30f33af4a6684e461a1d09dc9549d"
-    },
-    {
-      "path": "dev.pancode/prompts/panwrite/contribute.md",
-      "sha256": "0f942622a97f75b5b066ecd51ab2a9f4090ce45f20009174b56c5dee24207577"
+      "sha256": "49ee3eed2c721a83b480b9450d3a741fb8fba3831dc8df5b2188676b5c25d0fa"
     },
     {
       "path": "dev.pancode/prompts/panwrite/create-outline.md",
-      "sha256": "fcac1a18d2008c0fa9c6661c01bb9cd6dd4e5c38a5ce50a2059eef96186cd85d"
+      "sha256": "e80f9a1e72d03b424f4a6323fb1e681edcb463b45a4dc31e813739f99e951f8b"
     },
     {
       "path": "dev.pancode/prompts/panwrite/create-poster.md",
-      "sha256": "6ba23ed063c47fda9f0aacff7d03f5b27f79181f65169c3dc082de95ede9b9d9"
+      "sha256": "1f491ae1cea6d4112f336676bb6fdc256caa4d78ec317604b765765a45848638"
     },
     {
       "path": "dev.pancode/prompts/panwrite/create-slides.md",
-      "sha256": "eda539f7cd50ed1434c637d8993ca870633ff98a13d5b98df4a1b0647c9cf402"
+      "sha256": "8a81c58666deed329a8175b9b51ab96924e02b6030d92e1a7c75b64583333739"
     },
     {
       "path": "dev.pancode/prompts/panwrite/discuss-section.md",
-      "sha256": "be7ba1f7080d7f072a446235b0c0657f8c95e6be02917026500ffa770269dbfd"
+      "sha256": "00bf52df0c0fe112a2d9824f2e93ad732d864e85edac3d65cf942074eb7b6bb6"
     },
     {
       "path": "dev.pancode/prompts/panwrite/execute-outline.md",
-      "sha256": "eac5e584e752f476c9356253420140781e65c504f14d7f64a18791d462eb7396"
+      "sha256": "ebc90c0ac2ac64c20dcc6f33058186b0171044099dc16b808e869e2fa7c3570f"
     },
     {
       "path": "dev.pancode/prompts/panwrite/export-latex.md",
-      "sha256": "f8778c83e1cb3440a41a31a35bb974b9f203c0ec2e9d2b61f8fd070f3c5ca837"
+      "sha256": "587e74bc06ddbff21eaa9869da5baaeccc1e8b9c97e104b34e7d6dbeefca658e"
     },
     {
       "path": "dev.pancode/prompts/panwrite/help.md",
-      "sha256": "f57672c6c65678b5cfccaf804e2304ac82ef20e9637e2b19d75bf8a0f881fd7c"
+      "sha256": "e95994cdcb7e074cadd37fe2ca62fc599690d5b690472081a9cdacbfdd2ba7f8"
     },
     {
       "path": "dev.pancode/prompts/panwrite/insert-section.md",
-      "sha256": "c5c5c080123039aa571d65805ad80e58869657dbc53efdc76a33498eaab27b3b"
+      "sha256": "553b4bcaa1960ce71981fc90fcfb8cb92a70841338747850911e4d3e7727a485"
     },
     {
       "path": "dev.pancode/prompts/panwrite/list-assumptions.md",
-      "sha256": "705b9c7e30524ced704a272af904b54ba2ecc4a6b52572ea4cb19ee2b356e89c"
+      "sha256": "04ed9179509d086f7c1c45c89b9f1cc04d9e55446dff208b41cbd09e96da2adf"
+    },
+    {
+      "path": "dev.pancode/prompts/panwrite/make-document.md",
+      "sha256": "84c9f688dc224d997caebea9cda87fe0a21143320b6c70706cddbd1f926c2dc6"
     },
     {
       "path": "dev.pancode/prompts/panwrite/map-project.md",
-      "sha256": "94bfa113ab93a3eac9d8208a92c1778e63bd6331d30cb553ff6ab09093bf4d7d"
+      "sha256": "9fb9680c44b85cc1504d963fa9ac6a416545234043559630ad4972b8f9106b09"
     },
     {
       "path": "dev.pancode/prompts/panwrite/new-paper.md",
-      "sha256": "674422377955d1fa045469ed4d9ca9b998157f289e1733835b331896b190ddc3"
+      "sha256": "b8cbd54d63c7a82c55a372606e68cea00c37478ed3326bda6f67d1daa22303da"
     },
     {
       "path": "dev.pancode/prompts/panwrite/pause-writing.md",
-      "sha256": "6aa4d4abae2c09cfeb7b05295a41c6b4eceb9cdb3b2d771d0d133e1884d67a08"
+      "sha256": "f915bdd42db46ea6a0aa35b935654d1a20f71883e3e36b25db085fbb1de56e94"
     },
     {
       "path": "dev.pancode/prompts/panwrite/plan-milestone-gaps.md",
-      "sha256": "763c2a83e1a5e37723b0d69a652adc4440f96c278d4f507b48a4c87cd0c5a77a"
+      "sha256": "9ce3e259cfa98a61a61f26b375fa5c804fd5113dc0a4ccf251aa19e953709faf"
     },
     {
       "path": "dev.pancode/prompts/panwrite/plan-revision.md",
-      "sha256": "a1a5b10fc06847a93006d52a528248bcde3ba83bc60cfead1693c047b3f8d51a"
+      "sha256": "215ccfbfb42de83d47789449d8bfa1ba1ed710844f7526cce836897d748836ae"
     },
     {
       "path": "dev.pancode/prompts/panwrite/plan-section.md",
-      "sha256": "4409fcf8efadf40eb4250f2ea8b5e507d435c12a74a4e9f4af36cc33eb2a58f7"
+      "sha256": "63b22a5ec97f8c2d2698e1d472fca6b5e3e8f50b15cd876c1b9f45bf05bad10e"
     },
     {
       "path": "dev.pancode/prompts/panwrite/polish-prose.md",
-      "sha256": "dd7528d14583246505094eec27c4638932ce89e31f3d027413eea99da2689558"
+      "sha256": "7e14d21ddf52447c13ad49fed5a61ae09da89dbe64453d96824a298a2607b507"
     },
     {
       "path": "dev.pancode/prompts/panwrite/progress.md",
-      "sha256": "8cb4d0b47e65c7c6a869bc61f6e2a9bf165aaabc6a7a81cc1149dd6d73d92568"
+      "sha256": "1a22ea4143e4e455c09853c6a55cefcc9ef8a1baffe249cf757f155de5ca8741"
     },
     {
       "path": "dev.pancode/prompts/panwrite/quick.md",
-      "sha256": "6ff640f02432fdf3e6f60716a3c16b438634681ca414e5bfaa6ac311936cc62d"
+      "sha256": "d589650837cc8b90066fee0f793f3a076682a6b9edb00a797025c0dce94c6f89"
     },
     {
       "path": "dev.pancode/prompts/panwrite/remove-section.md",
-      "sha256": "832a65deeeefb15cfc1008509b38166dea4efdacabd6c2091388a51ac1c14ef1"
-    },
-    {
-      "path": "dev.pancode/prompts/panwrite/report-bug.md",
-      "sha256": "afc22b0df99409baf7f30af38dfec2c87802845f285ee18c8d86cb5019562bed"
-    },
-    {
-      "path": "dev.pancode/prompts/panwrite/request-feature.md",
-      "sha256": "4a83bfa795ace4aa3ad6a6b9c4dbfac005bcad39f3807a7275d10174831a5b20"
+      "sha256": "d543dea8865751ac5e4198eac89b5cbf610eb829c1a5876293ee47538cf893c5"
     },
     {
       "path": "dev.pancode/prompts/panwrite/research-gap.md",
-      "sha256": "4816053c738eb5f0f2da33237cda8e6feee2169b65ddddd73b6793e29af09f64"
+      "sha256": "c7c9872b0367479765ab8b527c7c92b01aa36494933ef1c37339eaf6837f9d0e"
     },
     {
       "path": "dev.pancode/prompts/panwrite/resume-writing.md",
-      "sha256": "fecf8ecdadbf27a7f0393c476a2d642ff9d936e65d1c34c472a5900687530c87"
+      "sha256": "dd07f0f69a5e8b3a775afea6750536be6aab3f2ab3a2ba213beccd015a3ee5b7"
     },
     {
       "path": "dev.pancode/prompts/panwrite/review-section.md",
-      "sha256": "a891d0220b5d6e5c62e74e0215ad91fd56b3d0d1432d1a51c823e10451435370"
+      "sha256": "0226f0e5e8102e82a901c08580672ddd6b2694196b225c703e5c6b3d3a22f6ad"
     },
     {
       "path": "dev.pancode/prompts/panwrite/settings.md",
-      "sha256": "d445461a455fdad76c83afaf075101c433f9bf13395d47cd4ad4e7b5683135dc"
+      "sha256": "7b5ec89d01798f731a3c81c809720b6c6fe57be26e193a6b6e6a84717fc990d3"
     },
     {
       "path": "dev.pancode/prompts/panwrite/submit-milestone.md",
-      "sha256": "002af80f6596abfb1d71910c73584be1fd7fb53c71a31c070fe62899fb3c56dc"
-    },
-    {
-      "path": "dev.pancode/prompts/panwrite/update.md",
-      "sha256": "eea963bc4b130b028ffae8bbc399b5787106b1de5c2ff24a4923272b2f5f84e8"
+      "sha256": "00603df2c813b3f85907eeb7c60b15b4923d8e614f051a1e2d13dba59fbbd170"
     },
     {
       "path": "dev.pancode/prompts/panwrite/verify-work.md",
-      "sha256": "8d729ccc27a08fc5454cc9b9a83cb1c5f6b796e48e255ab087bf0167eb4bebb5"
+      "sha256": "e6e340ed99744981d2d20958b582b144cfdd4ca66f45feee1d53420899c9ec7d"
     },
     {
       "path": "dev.pancode/prompts/panwrite/write-section.md",
-      "sha256": "38ec9b6b1bc6653fb509fb702d6a9fb09eeef002c265c821e5ca8d58882218e5"
-    },
-    {
-      "path": "effects.json",
-      "sha256": "dca4f12a5f6c96ec164c360cc5b914514558583ba7086cad6ff98b83d7ada6b7"
+      "sha256": "11dffbc494b6d6cd63dba6f674e77672f5211c5cd79b010e13141b7ec675a434"
     },
     {
       "path": "mcp.json",
-      "sha256": "962d08d807de3a7986406e9d3099d4f65f9fb94598b758acea81604e15b1b3a3"
+      "sha256": "2ca388426cdfd827468a34f24c113099941599be4dc34d60c0b51be103ab29d3"
     },
     {
       "path": "plugin.json",
-      "sha256": "0ec33e3b1434ac98acffb88c7658bdb869dd7284138bf2096fecf8d38830f086"
+      "sha256": "a2e761498cc81462ff4c800cac756818398d987c5106e4b9ca5806381b20ed57"
     },
     {
       "path": "project/README.md",
-      "sha256": "00f3c53a2f74eb61772f3f6ed27a2e41888230a95b80c94d9a2c977ee73b2ea0"
+      "sha256": "375e2c3d35bfe5c20b6a34581723a200248aa5f4467741e76c9633c657bcbc91"
     },
     {
       "path": "project/schemas/checkpoint.schema.json",
@@ -390,7 +199,7 @@
     },
     {
       "path": "project/schemas/config.schema.json",
-      "sha256": "39ef9ac594c86177919fddd1c0b8ccdb71d04b7f06cb2c834975108cc80b6216"
+      "sha256": "c931ce022ac71650953253c44662e92a2829a973111ad80877d02ccdde91dc54"
     },
     {
       "path": "project/schemas/decisions.schema.json",
@@ -406,15 +215,15 @@
     },
     {
       "path": "project/schemas/manifest.schema.json",
-      "sha256": "fdbde898563a473aeabb4dc2c921227d084c946d152a91aa3e7dcc7c90fe76d5"
+      "sha256": "570a52d9e4b1b12cb781433867d6eb78983b97afde224a5e3091c215bd7eb696"
     },
     {
       "path": "project/schemas/outline.schema.json",
-      "sha256": "54cce3b12d9b08dddc0695d9c9d1d2351949d18e26aa052672b5e22fff9f91fd"
+      "sha256": "87817b14bd6d980b1aac5a17ee113f3e870662a3de1a1634813e8a91f13513f6"
     },
     {
       "path": "project/schemas/section.schema.json",
-      "sha256": "6fc88b01bb0df37c4d9a119374d89df88c9720cb5fa87b72afad9bc8cdcb204d"
+      "sha256": "c1211e34fbd9671c3a246ee1358e937f9669e19ab9844514374e5262470b4dec"
     },
     {
       "path": "project/schemas/source.schema.json",
@@ -473,204 +282,268 @@
       "sha256": "938c335e90c918df5461be9d595d99e03fa10ad43843fb2cb65889b00c10dc6b"
     },
     {
-      "path": "repository/CONTRIBUTING.md",
-      "sha256": "5c56e505fdd83b1e63961f045fcf94bfb899001385704588a4ccc159997159c3"
+      "path": "skills/panwrite/SKILL.md",
+      "sha256": "5ccc66aba3b16f6eab2ed406e945ac640dfe83f24bd6931a09fa16339cafa431"
     },
     {
-      "path": "roles/argument-verifier.md",
-      "sha256": "74db956efb582ff2bab9f7d96f65799f9dadc5858383f6a4970fbc34db763264"
+      "path": "skills/panwrite/references/add-todo.md",
+      "sha256": "adeaee85153d8033a01fd81bc7b00c99808dc7bc1f28892ddb39efa9aabba64f"
     },
     {
-      "path": "roles/citation-expert.md",
-      "sha256": "69c3e4ad144264d584dfb4615ce4a720ae8ec47cbcabd87af26c1132560c51a1"
+      "path": "skills/panwrite/references/advance.md",
+      "sha256": "050fbeeb08768090ee56e774f1419a040e1baa75984aa5256fa241798c877716"
     },
     {
-      "path": "roles/citation-formatter.md",
-      "sha256": "d894ba9fce3e1ffd882aef5fa6c2c7f632ef71eef816191467cc4304466f46f8"
+      "path": "skills/panwrite/references/analyze-bib.md",
+      "sha256": "33ea04d4fbb999e81fdaea79cc253d64101aa58580cea29fa97234b3ed7fd797"
     },
     {
-      "path": "roles/coherence-checker.md",
-      "sha256": "5d4f3e0ea3a737cc5c8bb0c24e5722ae31f449ea7badb5958b44ff611cdc4307"
+      "path": "skills/panwrite/references/apply-edits.md",
+      "sha256": "47035470d4789d42e5113675aecceda82eab2edaa6639d104d76036d4145d802"
     },
     {
-      "path": "roles/outliner.md",
-      "sha256": "46f54e551f86bedcb83ed0aff84173ba8673bece853254f2e7dbbe111c8d8ba0"
+      "path": "skills/panwrite/references/audit-milestone.md",
+      "sha256": "2090ed6b60a8b67aa33b79764f4a5887347baf5e62ea99de3dd01eb287e5622e"
     },
     {
-      "path": "roles/plan-checker.md",
-      "sha256": "5876a3350d8abaf523cd018c95a82e8e17d09007588bb877436e83fab60a284c"
+      "path": "skills/panwrite/references/check-refs.md",
+      "sha256": "89951a2804eb8f91b00eebdc5c23b508fb5876ab085ddc5df78d6cadb8b4736c"
     },
     {
-      "path": "roles/prose-polisher.md",
-      "sha256": "2e5784c5702446ccdf5a16ff0f94aa3948b2b8ac780ba3c7e3788397162f9cfb"
+      "path": "skills/panwrite/references/check-todos.md",
+      "sha256": "7d00c40e14a097aee4229608e789d035568364c7650684101450ade417c0f574"
     },
     {
-      "path": "roles/research-synthesizer.md",
-      "sha256": "5d086dbdcb568c027a7a4b1218e7392f3ae63db0864a73f0f87642b975ca40b6"
+      "path": "skills/panwrite/references/checkpoint.md",
+      "sha256": "dc295f205751dfaaf980523eb78e8d8361afc427ed1daa4395908bf6869c0deb"
     },
     {
-      "path": "roles/section-planner.md",
-      "sha256": "60a1510ff874af2ebc6836287260ec6a61de25084fc837b600c662e58c63fcd8"
+      "path": "skills/panwrite/references/create-outline.md",
+      "sha256": "01b3dee149be7dc2416b4720b4f26951e752c4dd86266e9a9017dfee9309f2e5"
     },
     {
-      "path": "roles/section-reviewer.md",
-      "sha256": "2317ef0cfab4a691d8300256f8de1778de920f826d3865b20aaf9e5fb10df0b7"
+      "path": "skills/panwrite/references/create-poster.md",
+      "sha256": "feb16c7727b050fbe204aa8e0ec81111bf781419b47f9373b0013dcabd4e253d"
     },
     {
-      "path": "roles/section-writer.md",
-      "sha256": "93dff0b4e1b72f74aded4e94a471388597c32a5c001ff6f4055f894f7bb840ef"
+      "path": "skills/panwrite/references/create-slides.md",
+      "sha256": "90d3e25689933296eb3a95b8e984c560b32d217592a816ae4db3c0b06a85507d"
     },
     {
-      "path": "schemas/action.schema.json",
-      "sha256": "1b31290a0098b91100592ecb8fb9167b5628f4f281535c115d1bf644e67211af"
+      "path": "skills/panwrite/references/discuss-section.md",
+      "sha256": "475add73f383e7fdeca2282eef5caad13386d67dabb7893334bc88c83f076954"
     },
     {
-      "path": "schemas/aliases.schema.json",
-      "sha256": "890e5619166d2e9daab7e0bb605edfd60b4b2f49ef7a215f20dd075452bf45c0"
+      "path": "skills/panwrite/references/execute-outline.md",
+      "sha256": "c209920a8a14e2ba32999ca0fcbfc745c064c8e32bf4ed047ac56bb24bbb96e4"
     },
     {
-      "path": "schemas/catalog.schema.json",
-      "sha256": "0978b346e79eb82ba6336acdee447cbfe8618f93131eb971669e77e51a97ce7a"
+      "path": "skills/panwrite/references/export-latex.md",
+      "sha256": "eaee1d70d0cdd57c69fef51c570a968452c6da89a351fcd290b13c7fac88486b"
     },
     {
-      "path": "schemas/effects.schema.json",
-      "sha256": "e08ed39bc2a510154a356b4797e0f3b2631b1edb9805d2f93dd8d4d084e34ee3"
+      "path": "skills/panwrite/references/help.md",
+      "sha256": "2b5df10e7a29e66a07351800e385af872bd554d58829c2148fff3bb16108bdb3"
     },
     {
-      "path": "schemas/role-result.schema.json",
-      "sha256": "04cd6f7819502bbd0936dca7216f78b00bb1931c9c3485eba061db89949344b5"
+      "path": "skills/panwrite/references/insert-section.md",
+      "sha256": "d46c5d19f8ff94ecedb0cd62dcdb3e3419743f5ad8c0b1a7aac139aec37abe69"
     },
     {
-      "path": "schemas/tools.schema.json",
-      "sha256": "2999b5c81fc46f70d99dab04fee44042f2afac850dcce916dbcb71f167f71209"
+      "path": "skills/panwrite/references/list-assumptions.md",
+      "sha256": "dfc600d1478ee168f5012e09d248a2f61bb5f187006f91f842ac946dad0c3b87"
     },
     {
-      "path": "skills/panwrite-deliver-research/agents/openai.yaml",
-      "sha256": "01745236851437eeb13e5d078b3180dafe6bb55202820cac12b7df56cf8ae657"
+      "path": "skills/panwrite/references/make-document.md",
+      "sha256": "56d11d054ddbd0dc7a9c8628edd1bd8c88a1c815e79afddb52943c454e0106a5"
     },
     {
-      "path": "skills/panwrite-deliver-research/references/actions.md",
-      "sha256": "3da9fb41fa22eea6f3e2ab13e967ba1596db139849531f7e006db20ff0f2664d"
+      "path": "skills/panwrite/references/map-project.md",
+      "sha256": "6922b19b0aec98c836736abab6189f831a9361bcd26c3f5cb217c9615c548f2f"
     },
     {
-      "path": "skills/panwrite-deliver-research/SKILL.md",
-      "sha256": "75c7f00bc72a56bc873a38a946dc4f81b10ecea88cabf5b5f0936040c836bebf"
+      "path": "skills/panwrite/references/new-paper.md",
+      "sha256": "c623061d8c1c1f91010c1ea30e293ab4e32bdd6e3e202c7720c48ae6bfd96138"
     },
     {
-      "path": "skills/panwrite-manage-project/agents/openai.yaml",
-      "sha256": "fe168dfe16c2d636df7def9d7dbe4e1ad8b2d21752520738b8b28e9579d6b18c"
+      "path": "skills/panwrite/references/pause-writing.md",
+      "sha256": "76d800125b0390832fce247e0f462969c72c4939653997516b4e20bc91e9c840"
     },
     {
-      "path": "skills/panwrite-manage-project/references/actions.md",
-      "sha256": "016547adf6819000535da2c018b32fa1d28ea012f1a6b038fd9d027a2d1715b0"
+      "path": "skills/panwrite/references/plan-milestone-gaps.md",
+      "sha256": "513480f9f98380cf0d69fdea5985c40cd96070988fd553418eff73a9fae17274"
     },
     {
-      "path": "skills/panwrite-manage-project/SKILL.md",
-      "sha256": "e28b390dc5c4aa7bcebf4f0320ed89fdb7cf4f085530fd96b7e6dbd2c1e5ffde"
+      "path": "skills/panwrite/references/plan-revision.md",
+      "sha256": "cabcf43d36d735c03da7a14585c73c83208f77c7bacfe91703ae796d4f4eefcd"
     },
     {
-      "path": "skills/panwrite-plan-section/agents/openai.yaml",
-      "sha256": "66fe7f54dc0f60d781d138ee8f1ccc0c5ba9e63e9b77812f849ca418fce2ba58"
+      "path": "skills/panwrite/references/plan-section.md",
+      "sha256": "9d0b90783ba2fce10f1560cce69d5183d03164e2c55ca62e2fd7500b12423965"
     },
     {
-      "path": "skills/panwrite-plan-section/references/actions.md",
-      "sha256": "4b55ab97eb18082a730611a370008558ca3ef92846a28da09fb50b4ac52a9501"
+      "path": "skills/panwrite/references/polish-prose.md",
+      "sha256": "aa409b0de3d47348586c51f3561a6420935b933bd615e7fa8d45336efefa03b4"
     },
     {
-      "path": "skills/panwrite-plan-section/SKILL.md",
-      "sha256": "6b7957b11de48fb0c9bb676f9688eba7828a950bad2cb408e17b285cfcc4157f"
+      "path": "skills/panwrite/references/progress.md",
+      "sha256": "9365f5b17db0825703f7e48306e302bb45bb851f767344e310d8d226fd91bc9e"
     },
     {
-      "path": "skills/panwrite-research-literature/agents/openai.yaml",
-      "sha256": "6d518f5286da714908259874747d646f1232eae1d7b6ce2b955c5f96226b7eef"
+      "path": "skills/panwrite/references/quick.md",
+      "sha256": "2a847d7cd61944e4565a2a09e7abf1e1e95eecd4382feefaad8a8bb85d9666e0"
     },
     {
-      "path": "skills/panwrite-research-literature/references/actions.md",
-      "sha256": "1a4bda768e9d3a24cb637f0966b6498a95e3dc752879468caf65ebe1e1b5a2a9"
+      "path": "skills/panwrite/references/remove-section.md",
+      "sha256": "4f102a3054ec3213535c25738e697499ec2f73198684f7d4c3e0593ca4c8ecfe"
     },
     {
-      "path": "skills/panwrite-research-literature/SKILL.md",
-      "sha256": "f175517b8834b018b98d021a27626eb93312651c4bdd67584bf2da3fd083c4f3"
+      "path": "skills/panwrite/references/research-gap.md",
+      "sha256": "328a3b26f745b7a9880f4c8f9b0d3af014e2a2cd924a4ae6c8cde1e9f11bb051"
     },
     {
-      "path": "skills/panwrite-review-manuscript/agents/openai.yaml",
-      "sha256": "a16b880dfba9af125f501036df18793fe35b97d697cbc5b09d0ab89ab7981cf1"
+      "path": "skills/panwrite/references/resume-writing.md",
+      "sha256": "dc6b2437d7d7e4f4475300e4e02ce47231b38c3ac61a235d31cb3b81fba32e22"
     },
     {
-      "path": "skills/panwrite-review-manuscript/references/actions.md",
-      "sha256": "02653a5c2e96d5c75d62a1f06f3185bbbdda184910c333bf6a7543fc941c9c6c"
+      "path": "skills/panwrite/references/review-section.md",
+      "sha256": "d0d7f8daa70f0cdcf1c2c9e55c71bbe02c30c024604d9f9c7c1a6c499f0f1973"
     },
     {
-      "path": "skills/panwrite-review-manuscript/SKILL.md",
-      "sha256": "d96ac9018e77e41ce64f84c6afa5abd85d507382ea80087bcb461c88e0f63307"
+      "path": "skills/panwrite/references/roles/coherence-checker.md",
+      "sha256": "1a11c2f06f3dbbda8d78aceafc69ea450af81501e178604397c66c3b69395954"
     },
     {
-      "path": "skills/panwrite-start-project/agents/openai.yaml",
-      "sha256": "0453013db31e6a97fb182ec84a53528719d18aebf9b93e89e85017475ed157e2"
+      "path": "skills/panwrite/references/roles/plan-checker.md",
+      "sha256": "4520b0c288bb2da0d2076a9fe6c08764bc12002ce20a9c0c65c99299558a8f69"
     },
     {
-      "path": "skills/panwrite-start-project/references/actions.md",
-      "sha256": "56a04dd70007b0530d38d49cbe2fc2939fdfd8e5656922d8424a729c652977a2"
+      "path": "skills/panwrite/references/roles/prose-polisher.md",
+      "sha256": "a93d1351b66c4b3ac04e19f3ea6b6695dfebe54f29dea4ee739f14388a7b5a6c"
     },
     {
-      "path": "skills/panwrite-start-project/SKILL.md",
-      "sha256": "fab00db5edf819f584e926127b6560f9512199b440556c534cb1ceae0811086d"
+      "path": "skills/panwrite/references/roles/research-synthesizer.md",
+      "sha256": "d481532ea59d90eda14008f23bb97c93d4a33ad9bb0e3a9d4880f13b0cbf5351"
     },
     {
-      "path": "skills/panwrite-write-section/agents/openai.yaml",
-      "sha256": "fad90fd71ce2736f0f88139dd09e568bdd40db41301ca92def1441445ec60c8c"
+      "path": "skills/panwrite/references/roles/section-planner.md",
+      "sha256": "30004eb154d4b7f4660d9f79f4fe1d6837ea73c095dd490eaef937cd9eb2ee6a"
     },
     {
-      "path": "skills/panwrite-write-section/references/actions.md",
-      "sha256": "22eabfcece3ede2442d74211a405dc4ed2ed4abf930656217b4384af86117171"
+      "path": "skills/panwrite/references/roles/section-reviewer.md",
+      "sha256": "f6e1fef7b1be543841edf9adb236414b693251e36a1cbd9dff26f189dea07c49"
     },
     {
-      "path": "skills/panwrite-write-section/SKILL.md",
-      "sha256": "9a88df76927bd76a6ae9c1b237cf2329995b0a6d43af44b83f5c302eed895020"
+      "path": "skills/panwrite/references/roles/section-writer.md",
+      "sha256": "2bd31c7526fc46fe60870fae70d2e59101b00b58e3eff9f582c7141cd57637bf"
     },
     {
-      "path": "templates/grant-proposal-outline.md",
-      "sha256": "8b35bf6e2841845fe41e1edddaadb8fb922d5f59435e369a157e53933f67e1a5"
+      "path": "skills/panwrite/references/settings.md",
+      "sha256": "8ac306830ea28a32be023151b6b9bd7630c70baf65a2e901c4d11bfd71dc104f"
     },
     {
-      "path": "templates/paper-outline.md",
-      "sha256": "8145d91548d5cb0f63c23428f319eb6ef99f7e179421dbdddb5476935f776cb4"
+      "path": "skills/panwrite/references/submit-milestone.md",
+      "sha256": "193f6b04566d768fc623528040e5109e826bd01de6a7645f33b7420b16487bc1"
     },
     {
-      "path": "templates/poster.md",
-      "sha256": "b9cdf29740bf0f0cc87e84cb84d5e35cba94023b326414f5211275413e81c7f7"
+      "path": "skills/panwrite/references/templates/paper-outline.md",
+      "sha256": "45a55303c5942309e1a739de65237ab7e0a6cd7ca526ae03264b89da505dbc89"
     },
     {
-      "path": "templates/README.md",
-      "sha256": "6775b165a02d42ff53e3ddb2a63ff75498d5b1ae2396c887237f4a34b0147e31"
+      "path": "skills/panwrite/references/templates/poster.md",
+      "sha256": "427af3c3ba8740cf133e51b1e0e663317aaf3cacaa22b1be767bb0ba52cae5d5"
     },
     {
-      "path": "templates/slides.md",
-      "sha256": "d21113019f190b7f31df22fbbd0f694bb0adba2c0d53401643663927536081e6"
+      "path": "skills/panwrite/references/templates/slides.md",
+      "sha256": "5f441a395be2f118c9d2ef7ee6962c6098c50938041dbed2ffcc9f89022bfab1"
     },
     {
-      "path": "tools.json",
-      "sha256": "6defcfd0f6c57387d198c55f823ea82b0dea740af394723b78f82ceaca8924af"
+      "path": "skills/panwrite/references/verify-work.md",
+      "sha256": "036aaed5736db35f1da8178450cf7e18dbec070dae7335f15fb8fff783a57a72"
     },
     {
-      "path": "tools/bibliography/analyze-impact.js",
-      "sha256": "56867d344c00580ba368dbc2c2e95af4f2a465f598a68452251c5e033ceae907"
+      "path": "skills/panwrite/references/write-section.md",
+      "sha256": "337e45c2086cbf766a53e07e38cc96a6e4fbdb9d7ea72ef36cf54a342e9076ff"
     },
     {
-      "path": "tools/bibliography/format.js",
-      "sha256": "bbc772d580a04c97238059c47b899e77f1a1aff7c8afbf06bfa979ee66551760"
+      "path": "targets/business-plan.yaml",
+      "sha256": "6a866986f2098f858b3d372469106d0a247cca1b16cdeecb170faabe64f08e82"
     },
     {
-      "path": "tools/bibliography/index.js",
-      "sha256": "77ca8deb56cb64993083d85c72fb08c233a90d4f8b00ed9ddc0fe7d4c3885995"
+      "path": "targets/grant-proposal.yaml",
+      "sha256": "059ae9c379e2f1e991cae9ad3ccdb873d5799caedbb309fcd021fb3e482e0f4e"
     },
     {
-      "path": "tools/citation/fetch.js",
-      "sha256": "13bfec64a720eee8292d4b2fae921256f1ddb817f5f408fbbc9ff031a296a9dd"
+      "path": "targets/investor-pitch.yaml",
+      "sha256": "aa553d621f41e20326d558a2991c55acd7064a87e446acfedd7c08951493a1ef"
     },
     {
-      "path": "tools/citation/rank.js",
-      "sha256": "e47e19d0505d218f367b830a17f106c34564bfe73109d00609051b998b8ca99a"
+      "path": "targets/research-paper.yaml",
+      "sha256": "f559b793af8bfe05e3847322ee98fe561204d548f3b19f4ff683f8410d644cdd"
+    },
+    {
+      "path": "tools/assets/document.css",
+      "sha256": "6ffec29465d7e55dfe1564b9367ed94e1c5e22f52ff055280b6cca8696eb5574"
+    },
+    {
+      "path": "tools/assets/filter.lua",
+      "sha256": "df57d9f04f63c77a29b5cfd532637c0f4c8e684932cc0619dcb6e752856a45dd"
+    },
+    {
+      "path": "tools/assets/numeric.csl",
+      "sha256": "c31cb182ec497e38e5365434113f52eecc76d5eba473a25dae96d643a4f54339"
+    },
+    {
+      "path": "tools/assets/references-only.lua",
+      "sha256": "15b4674c3cba8c033d997d77d2ce677c70dd0e4475b65e018e8f709ac5cadbd7"
+    },
+    {
+      "path": "tools/assets/venue.tex",
+      "sha256": "1dbbd3654c5799fa3858b5a8af19f976ea6d9b90ae2d83d2bd69deb44fd15211"
+    },
+    {
+      "path": "tools/lib/analyze-impact.js",
+      "sha256": "eee3bd2f4c27d96610121f35a3689ac8277e0a3e9584306465122c7bfb18c384"
+    },
+    {
+      "path": "tools/lib/bib.js",
+      "sha256": "e3a33d78cc79ca09327c0e985f2f781d079983bffb34f51b17e319eaaa91f3dd"
+    },
+    {
+      "path": "tools/lib/check.js",
+      "sha256": "c18b95d515a969dab7e8418d8ad7e8cd5c1510afa331393e7be7ac3e3307df4e"
+    },
+    {
+      "path": "tools/lib/document.js",
+      "sha256": "9e71ab25aa187c8b74d0331f24ca1f31ea4efe548147aa424e811244e7102b67"
+    },
+    {
+      "path": "tools/lib/facts.js",
+      "sha256": "9b157f40c4efb043a510545b058b1d1807b1e739b4eec7c4cf4dbdcd8c371707"
+    },
+    {
+      "path": "tools/lib/json-schema.js",
+      "sha256": "8240855af649016e9bc4159455a077aa186c4ab2c2696d8d6325bde1caa3cf81"
+    },
+    {
+      "path": "tools/lib/office.js",
+      "sha256": "bd0f86bbc2f0224766dbe07d6d9110cb26eece5cf9be0d0ce6208507187f88dd"
+    },
+    {
+      "path": "tools/lib/pancite-client.js",
+      "sha256": "85be9f025cc1f0fde303ca75f401f71ce048a5a3034920570088ce958af30aa6"
+    },
+    {
+      "path": "tools/lib/project.js",
+      "sha256": "eaff718e11b26a7b0d49d51718ccc4d176c188c958e032936a34b1e3b4fb3774"
+    },
+    {
+      "path": "tools/lib/target.js",
+      "sha256": "c136d7620c592de844eba9961848623038ae0d970024eaac3248321d04646345"
+    },
+    {
+      "path": "tools/lib/yaml.js",
+      "sha256": "d9226d340277f141653bb9f02c50869d410ddc410018e07ec3c38d64a5ecc5fa"
     },
     {
       "path": "tools/package.json",
@@ -678,163 +551,7 @@
     },
     {
       "path": "tools/panwrite-tool.js",
-      "sha256": "e15365e50131a22934dc5c7963095decd1e086735608a4154046509206c894b9"
-    },
-    {
-      "path": "tools/README.md",
-      "sha256": "9ccd886f6e741a96ba748d022b891ba5c10f0523404f7e631895b48960fb0ed0"
-    },
-    {
-      "path": "tools/support/pancite-client.js",
-      "sha256": "72d9e93cfd12b7fa9465fc693bb03fe5d92ea99a2a1646d8b21a320e36d38944"
-    },
-    {
-      "path": "workflows/add-todo.md",
-      "sha256": "0a5ca274b4ad809fe3902a600ef2f35d9abd31ff9e66db0307e507289f6d7a62"
-    },
-    {
-      "path": "workflows/advance.md",
-      "sha256": "9271a65ee93fb339a525586ff891b41da5e7031c89f9607be11002799129e8cc"
-    },
-    {
-      "path": "workflows/analyze-bib.md",
-      "sha256": "cf7a8265eb8b9745cd7ac7d57e3be168bb233d501db9ea8a1d1a9f1dca394aa1"
-    },
-    {
-      "path": "workflows/audit-milestone.md",
-      "sha256": "fcc81bce13608a883e9a060eea5c3f98f4db70c4aa5ec2327dc50f44d2f09db4"
-    },
-    {
-      "path": "workflows/check-refs.md",
-      "sha256": "3f891f206c280fd228bbdb6641a6533b328fd5c7c46477ff14a8638edf767036"
-    },
-    {
-      "path": "workflows/check-todos.md",
-      "sha256": "b8575dbe95556b1ce95c40afd13bb280d0ad15305ebf2b40b2abbcd5444a1d72"
-    },
-    {
-      "path": "workflows/checkpoint.md",
-      "sha256": "f123f72fd489a1c84fd81616fdbc004240cfbb5641183e5f8190dca83ef3f32e"
-    },
-    {
-      "path": "workflows/contribute.md",
-      "sha256": "ad990684c2ee1afc015027f796c50c7ea12ace696796b493bd39d071bdbd7cbd"
-    },
-    {
-      "path": "workflows/create-outline.md",
-      "sha256": "44e406866e2bca90b40df1d95a4387220ee83768ed81fa0d1b698d2d07143910"
-    },
-    {
-      "path": "workflows/create-poster.md",
-      "sha256": "091575dec1c0d0797c370a496d27134f00827ed159932de4b30500afb3dfbc49"
-    },
-    {
-      "path": "workflows/create-slides.md",
-      "sha256": "798fdcfb4723ea9461e2794f297face47efba0e60ebf74ceddbf1d29cfcbee1c"
-    },
-    {
-      "path": "workflows/discuss-section.md",
-      "sha256": "8dd539e635138c9fa76b6240f0d311c50fb48f9109a22ffe8802204f294031c7"
-    },
-    {
-      "path": "workflows/execute-outline.md",
-      "sha256": "4bead62bb26c6d4a21243b3b8a5ff2cfdbf08149b813f9b72625b379e531723a"
-    },
-    {
-      "path": "workflows/export-latex.md",
-      "sha256": "c63aad2a89925dedb97da4c4794416286f82a3b4194722311937c08a21d175ba"
-    },
-    {
-      "path": "workflows/help.md",
-      "sha256": "59313a3d0d8746ad8c9496778c80eeb20c0996b44f8fe6007dfd604fd035ba3d"
-    },
-    {
-      "path": "workflows/insert-section.md",
-      "sha256": "85d3b978a2753a75900b0c583122aab769428634810f4f314bb7547314ad9cf9"
-    },
-    {
-      "path": "workflows/list-assumptions.md",
-      "sha256": "6a9919e5049877a096e30a790273bdc512e22b85c685a1ecd67cbe6949dd85dc"
-    },
-    {
-      "path": "workflows/map-project.md",
-      "sha256": "c1fe4657121a8d9a6879f1bebd5a35ee7c582ed4084e61ee6079d5910ede11a1"
-    },
-    {
-      "path": "workflows/new-paper.md",
-      "sha256": "8e279b136902e404c266e598db698b8bb953dde195018afb67e18d8bb933cf14"
-    },
-    {
-      "path": "workflows/pause-writing.md",
-      "sha256": "cb328e884aed585aaddfc463aa861f399052f46b63711877b541d5bd0a6823b8"
-    },
-    {
-      "path": "workflows/plan-milestone-gaps.md",
-      "sha256": "422020e7872db40cfcc2749fb7a0dd7961e63a6bc718ec1d480cbfcabe474d12"
-    },
-    {
-      "path": "workflows/plan-revision.md",
-      "sha256": "a138eca5c03452c8e13ffa353d53f688eaa4bf12ebbb26336a041d21b36cee9c"
-    },
-    {
-      "path": "workflows/plan-section.md",
-      "sha256": "fbbf49362a681f80a6c39c4faf55f0ad0aeea6780daa543381948de5f34d34f0"
-    },
-    {
-      "path": "workflows/polish-prose.md",
-      "sha256": "b269098fe8eedeb24ce4d171097691d77b34ad5fd1b6fe9e6fc63ddfc616e4eb"
-    },
-    {
-      "path": "workflows/progress.md",
-      "sha256": "8d3949502dde878a977f5f4dd764a402271a23f1d9e4a02e688af9666fc1c2e5"
-    },
-    {
-      "path": "workflows/quick.md",
-      "sha256": "68e3469e20037a7cc604fca0cb349ea2d9238c97c015fb0a9fee87a22db1c5d1"
-    },
-    {
-      "path": "workflows/remove-section.md",
-      "sha256": "0f59557c2b4d887f51df972c71fd04dcbe02e06ea1ac3672115d31f09343a53d"
-    },
-    {
-      "path": "workflows/report-bug.md",
-      "sha256": "988dea2e6762020edcf3a3aed10a9a402cfffe8bf99824a708029d47b72cdb15"
-    },
-    {
-      "path": "workflows/request-feature.md",
-      "sha256": "7de1fda80c5190de63d600efde7cbe5662106214e52b49c79355892f0e9d0e9c"
-    },
-    {
-      "path": "workflows/research-gap.md",
-      "sha256": "cec983b1b2779a5e35ff212c238690fd50a78a05b98817f0fc16e8543c49fc7e"
-    },
-    {
-      "path": "workflows/resume-writing.md",
-      "sha256": "0c58796db08fa7ba1b3b279ab726b619f98fc41c628a25af5a1dec998851649b"
-    },
-    {
-      "path": "workflows/review-section.md",
-      "sha256": "7e96979e287caec95fcf818f9d64b85221dcd8a612b760bbccf7980cea40512f"
-    },
-    {
-      "path": "workflows/settings.md",
-      "sha256": "f4d61656197997d9bb3d5e39e6381b94b2ea4a59b8f0a61f7cac04c764943782"
-    },
-    {
-      "path": "workflows/submit-milestone.md",
-      "sha256": "89ccfbe967866f9442d806f8cf304875d0e04794dda9ebe3af825df5741f387b"
-    },
-    {
-      "path": "workflows/update.md",
-      "sha256": "cbff90920587ce8003660ae0a8facf9ab35d9d05f084d97c8daae06d91257029"
-    },
-    {
-      "path": "workflows/verify-work.md",
-      "sha256": "f578abb349500335421c3722e0d27f73ae365e1c40a055b64fe8240b98491e4f"
-    },
-    {
-      "path": "workflows/write-section.md",
-      "sha256": "bbf6a930b95bd934085c2812aeadde605d8f62243553e45d36923a5107af26f0"
+      "sha256": "838a2664bf2a64eec4fdad4bf21fc5efa863e83bd1849cf6eda67f6e7338ad8a"
     }
   ]
 }
