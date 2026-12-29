@@ -105,6 +105,9 @@ call document says. See [writing a proposal](docs/PROPOSAL_WORKFLOW.md).
 - Fill a gap with something plausible.
 - Submit, publish, commit or send anything.
 
+These are instructions to your agent. PanWrite's tool records your answers and shows where the
+text went ahead without one, but it cannot stop an agent that ignores its instructions.
+
 ## Learn more
 
 - [Getting started](docs/GETTING_STARTED.md) and [writing a proposal](docs/PROPOSAL_WORKFLOW.md)

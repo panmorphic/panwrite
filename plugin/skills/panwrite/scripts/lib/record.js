@@ -5,16 +5,26 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { load, questionHash, sha256, uriOf } = require('./status');
+const { load, concerns, entriesOf, questionHash, sha256, status, uriOf } = require('./status');
 const { fileOf, json } = require('./project');
 
 const ARCHIVES = '.planning/archives';
 
+/** Writes a record in one step; a field that is undefined is left out. */
 function save(root, name, record) {
   const file = path.join(root, name);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(`${file}.partial`, `${JSON.stringify(record, null, 2)}\n`);
   fs.renameSync(`${file}.partial`, file);
+}
+
+/** Copies a file with its time, which says whether a review is newer than the text. */
+function copy(from, to, name) {
+  const [source, target] = [path.join(from, name), path.join(to, name)];
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.copyFileSync(source, target);
+  const { atime, mtime } = fs.statSync(source);
+  fs.utimesSync(target, atime, mtime);
 }
 
 /** Counts the words of every section and writes the counts into the section records and the state. */
@@ -43,15 +53,15 @@ function answer(root, id, { option, outcome, note }) {
   if (option ? !chosen : outcome === 'done' && options.length > 0) throw new Error(`${id} needs --option= with one of: ${options.join(', ') || '(it has no options; use --done)'}`);
   const at = new Date().toISOString();
   const uri = uriOf('checkpoints', checkpoint);
-  const about = path.join(root, `${fileOf(checkpoint.scope_uri)}`);
-  const shown = fs.existsSync(about) && fs.statSync(about).isFile() ? { artifact: { uri: checkpoint.scope_uri, sha256: sha256(fs.readFileSync(about)) } } : {};
+  const about = path.join(root, fileOf(checkpoint.scope_uri));
+  const artifact = fs.existsSync(about) && fs.statSync(about).isFile() ? { uri: checkpoint.scope_uri, sha256: sha256(fs.readFileSync(about)) } : undefined;
   const answerId = `${id}-${crypto.randomBytes(4).toString('hex')}`;
   save(root, `.planning/interactions/${answerId}.json`, {
     schema: 'panwrite.project.interaction/v1', id: answerId, project_id: checkpoint.project_id, kind: 'checkpoint-answer', subject_uri: uri, channel: 'host-prompt', outcome: option ? 'selected' : outcome, answered_by: 'author',
-    ...(option ? { selected_option: option } : {}), presented: { content_sha256: questionHash(checkpoint), options, ...shown }, asked_at: at, answered_at: at
+    selected_option: option, presented: { content_sha256: questionHash(checkpoint), options, artifact }, asked_at: at, answered_at: at
   });
   const said = chosen ? `The author chose "${chosen.label}".` : outcome === 'waived' ? 'The author dropped it.' : 'The author marked it done.';
-  save(root, `.planning/checkpoints/${id}.json`, { ...checkpoint, status: outcome === 'waived' ? 'waived' : 'resolved', resolution: { resolved_by: 'author', ...(option ? { selected_option: option } : {}), summary: note ? `${said} The author's note: ${note}` : said, resolved_at: at } });
+  save(root, `.planning/checkpoints/${id}.json`, { ...checkpoint, status: outcome === 'waived' ? 'waived' : 'resolved', resolution: { resolved_by: 'author', selected_option: option, summary: note ? `${said} The author's note: ${note}` : said, resolved_at: at } });
 
   const change = (sectionId, edit) => {
     const record = project.sections.find((entry) => entry.id === sectionId)?.record;
@@ -60,14 +70,14 @@ function answer(root, id, { option, outcome, note }) {
   const plan = /^project:\/\/sections\/([^/]+)\/plans\/[^/]+$/u.exec(checkpoint.scope_uri);
   if (plan && option === 'approve') change(plan[1], ({ artifacts }) => ({ status: 'planned', artifacts: { ...artifacts, plans: [...artifacts.plans.filter((entry) => entry !== checkpoint.scope_uri), checkpoint.scope_uri] } }));
   const check = project.validations.find(({ record }) => uriOf('validations', record) === checkpoint.scope_uri)?.record;
-  if (check?.action_id === 'verify-work' && option === 'accept') change(/^project:\/\/(?:sections|paper)\/([^/.]+)/u.exec(check.subject_uri)?.[1], () => ({ status: 'complete' }));
+  if (check?.action_id === 'verify-work' && option === 'accept') change(project.sections.find((section) => concerns(section, check.subject_uri))?.id, () => ({ status: 'complete' }));
   measure(root, { answered: uri });
-  return { checkpoint: id, answer: option ?? outcome, recorded_in: `.planning/interactions/${answerId}.json`, next: require('./status').status(root).next };
+  return { checkpoint: id, answer: option ?? outcome, recorded_in: `.planning/interactions/${answerId}.json`, next: status(root).next };
 }
 
 /** Every file of the project that a version consists of. */
 function files(root) {
-  const walk = (folder) => (fs.existsSync(path.join(root, folder)) ? fs.readdirSync(path.join(root, folder), { withFileTypes: true }) : []).flatMap((entry) => {
+  const walk = (folder) => entriesOf(path.join(root, folder), { withFileTypes: true }).flatMap((entry) => {
     const name = path.posix.join(folder, entry.name);
     return entry.name.startsWith('.') || name === ARCHIVES ? [] : entry.isDirectory() ? walk(name) : entry.isFile() ? [name] : [];
   });
@@ -76,14 +86,11 @@ function files(root) {
 
 /** Copies the project as it is now into an archive that is never changed again. */
 function archive(root, name) {
-  if (!/^(?:checkpoints\/|recovery\/)?[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(name)) throw new Error(`${name} is no archive name; use lower case, digits and hyphens, with checkpoints/ before a saved version`);
+  if (!/^(?:checkpoints\/|recovery\/|(?!(?:checkpoints|recovery)$))[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(name)) throw new Error(`${name} is no archive name; use lower case, digits and hyphens, with checkpoints/ before a saved version`);
   const folder = path.join(root, ARCHIVES, name);
   if (fs.existsSync(folder)) throw new Error(`${ARCHIVES}/${name} exists and is not changed; choose another name`);
   const list = files(root).map((file) => ({ path: file, sha256: sha256(fs.readFileSync(path.join(root, file))) }));
-  for (const file of list) {
-    fs.mkdirSync(path.dirname(path.join(folder, file.path)), { recursive: true });
-    fs.copyFileSync(path.join(root, file.path), path.join(folder, file.path));
-  }
+  for (const file of list) copy(root, folder, file.path);
   save(folder, 'manifest.json', { archive: `project://archives/${name}`, created_at: new Date().toISOString(), files: list });
   return { archive: `${ARCHIVES}/${name}`, files: list.length };
 }
@@ -94,23 +101,20 @@ function compare(root, name, { restore = false } = {}) {
   const manifest = json(path.join(folder, 'manifest.json'));
   if (!manifest) throw new Error(`no archive ${ARCHIVES}/${name}`);
   const hash = (file) => (fs.existsSync(file) ? sha256(fs.readFileSync(file)) : null);
-  const damaged = manifest.files.filter((file) => hash(path.join(folder, file.path)) !== file.sha256).map((file) => file.path);
-  const differs = manifest.files.filter((file) => hash(path.join(root, file.path)) !== file.sha256).map((file) => file.path);
+  const changedIn = (base) => manifest.files.filter((file) => hash(path.join(base, file.path)) !== file.sha256).map((file) => file.path);
+  const [damaged, differs] = [changedIn(folder), changedIn(root)];
   const report = { archive: `${ARCHIVES}/${name}`, made: manifest.created_at, files: manifest.files.length, damaged, differs };
   if (!restore) return report;
   if (damaged.length > 0) throw new Error(`the archive is damaged and nothing was restored: ${damaged.join(', ')}`);
   const kept = archive(root, `recovery/${crypto.randomBytes(4).toString('hex')}`);
-  for (const file of differs) {
-    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-    fs.copyFileSync(path.join(folder, file), path.join(root, file));
-  }
+  for (const file of differs) copy(folder, root, file);
   return { ...report, restored: differs.length, kept_before: kept.archive };
 }
 
 function archives(root) {
   return ['', 'checkpoints', 'recovery'].flatMap((group) => {
     const folder = path.join(root, ARCHIVES, group);
-    return (fs.existsSync(folder) ? fs.readdirSync(folder) : []).flatMap((name) => { const manifest = json(path.join(folder, name, 'manifest.json')); return manifest ? [{ name: path.posix.join(group, name), made: manifest.created_at, files: manifest.files?.length }] : []; });
+    return entriesOf(folder).flatMap((name) => { const manifest = json(path.join(folder, name, 'manifest.json')); return manifest ? [{ name: path.posix.join(group, name), made: manifest.created_at, files: manifest.files?.length }] : []; });
   });
 }
 

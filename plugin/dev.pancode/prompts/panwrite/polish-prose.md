@@ -2,7 +2,7 @@
 description: "Make a text clearer and tighter in the author's voice without changing what it says."
 argument-hint: "<section or file>"
 allowed-tools: ["read","grep","find","ls","context","bash","write","edit","ask_user","dispatch","monitor"]
-delegated-tools: ["context","edit","find","grep","ledger","limitation","ls","read","write"]
+delegated-tools: ["context","edit","find","grep","ledger","ls","read","tasks","write"]
 ---
 
 Load the skill `panwrite` with `context(scope="skills", name="panwrite")`, unless it is loaded. Then read `${pluginRoot}/skills/panwrite/references/polish-prose.md` and follow it.

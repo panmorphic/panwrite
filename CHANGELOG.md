@@ -25,6 +25,7 @@ PanWrite is now one plugin that works the same in Claude Code, Codex, GitHub Cop
 
 ### Fixed
 
+- The roles that write start again in PanCode 0.9.19, which removed a tool they named.
 - PanCite reaches Claude Code, Codex and Copilot CLI. Its declaration did not follow the Agent Plugins standard, and all three left it out.
 
 ### Removed

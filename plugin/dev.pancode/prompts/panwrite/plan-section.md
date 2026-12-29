@@ -2,7 +2,7 @@
 description: "Turn the author's points and the evidence into a writing plan for one section, have it checked, and get it approved."
 argument-hint: "<section>"
 allowed-tools: ["read","grep","find","ls","context","bash","write","edit","ask_user","dispatch","monitor"]
-delegated-tools: ["context","edit","find","grep","ledger","limitation","ls","read","write"]
+delegated-tools: ["context","edit","find","grep","ledger","ls","read","tasks","write"]
 ---
 
 Load the skill `panwrite` with `context(scope="skills", name="panwrite")`, unless it is loaded. Then read `${pluginRoot}/skills/panwrite/references/plan-section.md` and follow it.

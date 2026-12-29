@@ -65,6 +65,13 @@ function validate(root) {
     if (sum !== outline.target_words) add(file, `the sections' word_target add up to ${sum}, target_words says ${outline.target_words}`);
     for (const id of new Set(ids.filter((entry, index) => ids.indexOf(entry) !== index))) add(file, `section ${id} is listed twice`);
     for (const section of outline.sections) for (const id of section.depends_on) if (!ids.includes(id)) add(file, `${section.id} depends on ${id}, which is no section`);
+    let stuck = outline.sections;
+    for (let before; before !== stuck.length;) {
+      before = stuck.length;
+      const waiting = stuck.map((section) => section.id);
+      stuck = stuck.filter((section) => section.depends_on.some((id) => waiting.includes(id)));
+    }
+    if (stuck.length > 0) add(file, `${stuck.map((section) => section.id).join(', ')} can never start: their depends_on lead in a circle`);
     const target = targets.ofProject(root);
     const parts = target?.documents.flatMap((document) => document.parts.map((part) => `${document.id}/${part.id}`));
     for (const section of outline.sections) if (parts && section.part && !parts.includes(section.part)) add(file, `${section.id} belongs to ${section.part}, which target.yaml does not have`);

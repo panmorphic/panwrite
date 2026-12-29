@@ -147,18 +147,18 @@ test('a project goes from its outline to an archive, and an approval holds only 
   const outline = EXAMPLE('outline');
   outline.sections = [{ ...outline.sections[0], id: 'idea', title: 'Idea', claim_ids: ['claim-fast'], word_target: 6000 }];
   const root = folder(t, { '.planning/project.json': EXAMPLE('manifest'), '.planning/config.json': EXAMPLE('config'), '.planning/state.json': EXAMPLE('state'), '.planning/decisions.json': EXAMPLE('decisions'), '.planning/structure/outline.json': outline });
-  let clock = Date.now() - 60_000;
+  let clock = Date.now() - 3_600_000;
   const write = (name, content) => {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.writeFileSync(path.join(root, name), typeof content === 'string' ? content : JSON.stringify(content));
-    fs.utimesSync(path.join(root, name), new Date(clock += 1000), new Date(clock));
+    fs.utimesSync(path.join(root, name), new Date(clock += 10_000), new Date(clock));
   };
   const read = (name) => JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
   const update = (name, change) => write(name, { ...read(name), ...change });
   const next = () => tool(root, 'status').next.action;
   const check = (id, action_id, subject_uri, status = 'passed') => write(`.planning/validations/${id}.json`, { ...EXAMPLE('validation'), id, action_id, subject_uri, status });
   const ask = (id, scope_uri, options) => write(`.planning/checkpoints/${id}.json`, { ...EXAMPLE('checkpoint'), id, scope_uri, status: 'pending', blocking: true, kind: 'decision', resolution: undefined, options: options.map((name) => ({ id: name, label: name, implication: name })) });
-  const answer = (id, option) => { const done = tool(root, 'answer', id, `--option=${option}`); clock = Date.now() + 1000; return done; };
+  const answer = (id, option) => { const done = tool(root, 'answer', id, `--option=${option}`); clock = Date.now(); return done; };
   const record = '.planning/sections/idea/section.json';
 
   assert.equal(next(), 'create-outline');
@@ -186,6 +186,7 @@ test('a project goes from its outline to an archive, and an approval holds only 
   write(plan, 'Say that it is fast (P1).\n');
   assert.equal(next(), 'write-section');
 
+  clock = Date.now();
   write('paper/idea.md', '# Idea\n\nIt is fast [@smith].\n');
   assert.match(tool(root, 'status').next.why, /not measured and recorded/);
   check('v-write', 'write-section', 'project://paper/idea');
@@ -193,18 +194,15 @@ test('a project goes from its outline to an archive, and an approval holds only 
   assert.equal(tool(root, 'measure').words, 3);
   assert.deepEqual([read(record).word_count, read('.planning/state.json').progress.word_count], [3, 3]);
   assert.equal(next(), 'review-section');
-  clock = Date.now() + 5000;
-  check('v-review', 'review-section', 'project://paper/idea', 'issues-found');
+  check('v-review', 'review-section', 'project://paper/idea.md', 'issues-found');
   assert.equal(next(), 'verify-work');
   check('v-accept-1', 'verify-work', 'project://sections/idea');
   ask('accept-1', 'project://validations/v-accept-1', ['accept', 'revise']);
   assert.equal(answer('accept-1', 'revise').next.action, 'plan-revision');
-  clock += 9000;
   check('v-accept-2', 'verify-work', 'project://sections/idea');
   ask('accept-2', 'project://validations/v-accept-2', ['accept', 'revise']);
   assert.equal(answer('accept-2', 'accept').next.action, 'make-document');
   assert.deepEqual([read(record).status, read('.planning/state.json').progress.sections_complete], ['complete', 1]);
-  clock += 20_000;
   write('deliverables/full/check.json', {});
   assert.equal(next(), 'audit-milestone');
   check('v-audit', 'audit-milestone', 'project://manifest');
@@ -212,6 +210,7 @@ test('a project goes from its outline to an archive, and an approval holds only 
 
   assert.ok(tool(root, 'archive', 'as-sent').files > 10);
   assert.match(tool(root, 'archive', 'as-sent').failed, /exists/);
+  assert.match(tool(root, 'archive', 'recovery').failed, /no archive name/);
   check('v-sent', 'submit-milestone', 'project://manifest');
   assert.equal(next(), null);
   write('paper/idea.md', '# Idea\n\nGone.\n');
@@ -219,5 +218,15 @@ test('a project goes from its outline to an archive, and an approval holds only 
   const back = tool(root, 'archive', 'as-sent', '--restore');
   assert.match(fs.readFileSync(path.join(root, 'paper/idea.md'), 'utf8'), /It is fast/);
   assert.match(fs.readFileSync(path.join(root, back.kept_before, 'paper/idea.md'), 'utf8'), /Gone/);
+  assert.equal(next(), null, 'a restored version is as reviewed as it was');
   assert.deepEqual(tool(root, 'validate').problems.filter(({ file }) => /interactions|checkpoints|state/.test(file)), []);
+
+  write('paper/idea.md', '# Idea\n\nWe ask $50,000 for one year and $60,000 for two, since $x + 1$ holds.\n');
+  assert.equal(tool(root, 'status').words, 12);
+  update('.planning/structure/outline.json', { sections: ['a', 'b'].map((id, index) => ({ ...outline.sections[0], id, depends_on: ['ba'[index]] })) });
+  for (const id of ['a', 'b']) write(`.planning/sections/${id}/section.json`, { ...example, id, status: 'not-started' });
+  assert.match(tool(root, 'status').next.why, /each waits for the other/);
+  assert.ok(tool(root, 'validate').problems.some(({ what }) => /in a circle/.test(what)));
+  write('.planning/project.json', '{');
+  assert.match(tool(root, 'status').failed, /not readable JSON/);
 });

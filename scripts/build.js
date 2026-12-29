@@ -38,7 +38,7 @@ function pages(folder) {
     const fields = match && yaml.parse(match[1]);
     if (!fields?.description) throw new Error(`${file} needs front matter with a description`);
     for (const key of Object.keys(fields)) if (!KEYS.includes(key)) throw new Error(`${file} has an unknown field: ${key}`);
-    return { id: file.replace(/\.md$/u, ''), roles: [], uses: [], ...fields, hint: TAKES[fields.takes] ?? '', body: match[2] };
+    return { id: file.replace(/\.md$/u, ''), roles: [], uses: [], ...fields, hint: TAKES[fields.takes] ?? '', body: match[2].trim() };
   });
 }
 
@@ -47,24 +47,24 @@ function pages(folder) {
 const WHERE = `## Where things are
 
 In the project folder: the outline is \`.planning/structure/outline.json\`, the decisions \`.planning/decisions.json\`; a section has \`.planning/sections/<id>/section.json\`, \`context.md\` (the author's points), \`research.md\`, \`summary.md\`, \`plans/<plan>.md\` and \`reviews/\`; evidence is \`.planning/evidence/<id>.json\`, sources \`.planning/sources/<id>.json\`; the text is \`paper/<section>.md\`; the rules of the call are \`target.yaml\`.`;
-const limits = (role) => (role.writes ? `You may write only ${role.writes.map((file) => `\`${file}\``).join(', ')}, and only the ones named in your task.` : 'You change nothing.');
+const brief = (role) => `${role.body}\n\n${WHERE}\n\n${role.writes ? `You may write only ${role.writes.map((file) => `\`${file}\``).join(', ')}, and only the ones named in your task.` : 'You change nothing.'}`;
 
 const roleAgent = (role) => page({ name: role.id, description: role.description, tools: ['Read', 'Grep', 'Glob', ...(role.writes ? ['Write', 'Edit'] : [])] },
-  `${role.body.trim()}\n\n${WHERE}\n\n${limits(role)} ${role.writes ? 'Report what you wrote and what is open.' : 'Report each finding with its place, severity and fix.'}`);
+  `${brief(role)} ${role.writes ? 'Report what you wrote and what is open.' : 'Report each finding with its place, severity and fix.'}`);
 
 const PANCODE_TOOLS = (role) => (role.writes
-  ? { required: ['read', 'context', 'limitation', 'write', 'edit'], optional: ['grep', 'find', 'ls', 'ledger'] }
+  ? { required: ['read', 'context', 'write', 'edit'], optional: ['grep', 'find', 'ls', 'ledger', 'tasks'] }
   : { required: ['read'], optional: ['context', 'grep', 'find', 'ls', 'ledger'] });
 
 function pancodeAgent(role) {
   const report = role.writes
-    ? 'End with one JSON object and nothing else: `{"mutatedPaths":["..."],"validations":[{"name":"...","passed":true,"evidence":"..."}]}`. List the files you changed and the checks you did. If a question to the author or a missing file stops you, add `{"name":"blocked","passed":false,"evidence":"<the question or what is missing>"}`. When a check cannot be run with your tools, call `limitation` with the file and the check first.'
+    ? 'End with one JSON object and nothing else: `{"mutatedPaths":["..."],"validations":[{"name":"...","passed":true,"evidence":"..."}]}`. List the files you changed and the checks you did. A check has failed only when somebody must repair something; a budget you missed for a reason you give is passed, with the reason. If a question to the author or a missing file stops you, add `{"name":"blocked","passed":false,"evidence":"<the question or what is missing>"}`. When a check cannot be run with your tools, first record it with `tasks(ops=[{op: "limit", reason: "no-runner", paths: ["<file>"], scope: "<the check>"}])`.'
     : 'End with one JSON object and nothing else, no Markdown around it: `{"verdict":"pass|fail","checks":[{"name":"...","passed":true,"evidence":"..."}]}`. One check for each thing you judged and one failed check for each finding, most serious first, at most 12, with place, quoted words and fix in one or two sentences; below 4096 bytes in all. The verdict is `fail` when any check failed. A question to the author is a failed check that begins with "Ask:".';
   return page({
     version: 1, name: role.id.split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join(' '), description: role.description, tools: PANCODE_TOOLS(role), skills: [], audience: 'custom',
     category: role.writes ? 'implement' : 'quality', capabilityClass: role.writes ? 'workspace-edit' : 'read-only', latencyClass: role.effort >= 60 ? 'deep' : role.effort > 24 ? 'balanced' : 'fast',
     projectContextTier: role.writes ? 'bounded' : 'none', budget: { toolCalls: role.effort, synthesis: true }, resultContract: { kind: role.writes ? 'mutation-report' : 'verifier-report' }, tags: ['panwrite', 'writing']
-  }, `${role.body.trim()}\n\n${WHERE}\n\n${limits(role)}\n\n## Your report\n\n${report}`);
+  }, `${brief(role)}\n\n## Your report\n\n${report}`);
 }
 
 // --- actions ------------------------------------------------------------------------

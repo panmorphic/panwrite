@@ -36,7 +36,7 @@ One file for each section, with the section's title as the only `#` heading. The
 ## How an action runs
 
 1. Read its page, `references/<action>.md`, and follow it. When the author names no action, `panwrite-tool status` says where the project stands and which action is next.
-2. `panwrite-tool` stands for `node <folder of this file>/scripts/panwrite-tool.js`, run from the project's folder. Without a command it lists what it can do. It needs Node 20 or later.
+2. `panwrite-tool` stands for `node <folder of this file>/scripts/panwrite-tool.js`, run from the project's folder. Run it by itself, one command in a call and with the full path written out, so that the author can allow it once. Without a command it lists what it can do. It needs Node 20 or later.
 3. At the end run `panwrite-tool validate` and repair what it names. Then tell the author in a few plain lines what changed, what is open, and the one next action. Claim nothing you did not check.
 
 **The project is plain files.** Records are JSON in `.planning/`: `project.json` (the manifest), `config.json`, `state.json`, `decisions.json`, `structure/outline.json`, `sections/<id>/section.json`, and one file each in `sources/`, `evidence/`, `checkpoints/` and `validations/`. Beside a section's record lie its `context.md` (the author's points), `research.md`, `summary.md`, `plans/` and `reviews/`. The text is in `paper/`, the finished files in `deliverables/`, the rules in `target.yaml`. Inside a record, `project://sections/intro/plans/plan-1` means `.planning/sections/intro/plans/plan-1.md`. Begin a new record from `assets/records/<kind>.json`; when you change one, raise its `revision` if it has one and set `updated_at` from the clock (`date -u +%FT%TZ`). `references/records.md` explains the rest.
