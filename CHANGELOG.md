@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.2] - Unreleased
+
+PanWrite is now one plugin that works the same in Claude Code, Codex, GitHub Copilot CLI and PanCode. In PanCode it needs 0.9.19 or later, and `extension:panwrite` must be removed; see [From 1.5.1 in PanCode](README.md#from-151-in-pancode). Projects and the approvals in them keep working.
+
+### Added
+
+- **Commands and role agents in Claude Code and Copilot CLI.** `/panwrite:new-paper` and the other 34 actions are slash commands there too, and the seven roles are native agents. The ones that review cannot write.
+- **Questions through your agent's own tool.** The skill names it for each agent: `AskUserQuestion`, `request_user_input_async`, `ask_user`.
+- **`advance` everywhere.** `panwrite-tool status` reads the project and names the next step with its reason. It also says whether a section may be written, and shows a text whose plan was not approved or was changed after your yes.
+- **`panwrite-tool answer`** records what you decided with a hash of the file you were asked about.
+- **`panwrite-tool measure`** counts the words, and **`panwrite-tool archive`** saves, compares and restores versions.
+
+### Changed
+
+- The package moved from `pancode/plugin` to `plugin`. The tool, targets and schemas are inside the skill folder, which works by itself in any agent that reads Agent Skills.
+- What the PanCode desk enforced in code is now recorded and checked by the tool, or an instruction to the agent. [Confidential projects](docs/GETTING_STARTED.md#confidential-projects) says which is which, and names the locks the agents have.
+- Evidence that speaks against a claim is shown and no longer blocks the section.
+
+### Fixed
+
+- PanCite reaches Claude Code, Codex and Copilot CLI. Its declaration did not follow the Agent Plugins standard, and all three left it out.
+
+### Removed
+
+- The PanCode extension with its writing desk, and the evaluation campaign that depended on it.
+
 ## [1.5.1] - 2026-12-29
 
 Replaces 1.5.0, which was withdrawn.

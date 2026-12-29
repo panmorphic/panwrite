@@ -12,7 +12,5 @@ panmorphic-panwrite-*.tgz
 # Local coding-team sprint plan
 /SPRINT-*.md
 
-# PanCode project state: install copies of pancode/* with machine-local source
-# paths and trust records. Ignored as a whole because PanCode's own
-# .pancode/.gitignore re-includes plugins/ and extensions/.
+# PanCode's own state in a project folder.
 /.pancode/

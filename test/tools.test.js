@@ -6,14 +6,15 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const bib = require('../tools/lib/bib');
-const facts = require('../tools/lib/facts');
-const targets = require('../tools/lib/target');
-const yaml = require('../tools/lib/yaml');
-const { program } = require('../tools/lib/document');
+const bib = require('../plugin/skills/panwrite/scripts/lib/bib');
+const facts = require('../plugin/skills/panwrite/scripts/lib/facts');
+const targets = require('../plugin/skills/panwrite/scripts/lib/target');
+const yaml = require('../plugin/skills/panwrite/scripts/lib/yaml');
+const { program } = require('../plugin/skills/panwrite/scripts/lib/document');
 
-const TOOL = path.join(__dirname, '..', 'tools', 'panwrite-tool.js');
-const TEMPLATES = path.join(__dirname, '..', 'protocol', 'project', 'templates');
+const SKILL = path.join(__dirname, '../plugin/skills/panwrite');
+const TOOL = path.join(SKILL, 'scripts/panwrite-tool.js');
+const EXAMPLE = (name) => JSON.parse(fs.readFileSync(path.join(SKILL, `assets/records/${name}.json`), 'utf8'));
 
 function folder(t, files = {}) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'panwrite-tools-')));
@@ -89,9 +90,8 @@ test('the bibliography is read, checked against the text, and asked about only o
 });
 
 test('the example records are a valid project, and a broken one is named', (t) => {
-  const record = (name) => JSON.parse(fs.readFileSync(path.join(TEMPLATES, `${name}.json`), 'utf8'));
-  const [manifest, section, source, evidence] = ['manifest', 'section', 'source', 'evidence'].map(record);
-  const root = folder(t, { '.planning/project.json': manifest, '.planning/config.json': record('config'), [`.planning/sources/${source.id}.json`]: source, [`.planning/evidence/${evidence.id}.json`]: { ...evidence, invented: true } });
+  const [manifest, section, source, evidence] = ['manifest', 'section', 'source', 'evidence'].map(EXAMPLE);
+  const root = folder(t, { '.planning/project.json': manifest, '.planning/config.json': EXAMPLE('config'), [`.planning/sources/${source.id}.json`]: source, [`.planning/evidence/${evidence.id}.json`]: { ...evidence, invented: true } });
   const { problems } = tool(root, 'validate');
   assert.ok(problems.some((entry) => entry.file.includes(evidence.id) && /invented/.test(entry.what)), JSON.stringify(problems));
   assert.ok(!problems.some((entry) => /project\.json|config\.json|sources/.test(entry.file) && !/links/.test(entry.what)), JSON.stringify(problems));
@@ -140,4 +140,84 @@ test('a PDF is measured against the limits of its parts', { skip: !(has('pandoc'
   assert.deepEqual(made.failed, []);
   assert.ok(made.pages > 7, `${made.pages} pages`);
   assert.ok(made.findings.some((finding) => finding.severity === 'error' && /page/.test(finding.what)), JSON.stringify(made.findings));
+});
+
+test('a project goes from its outline to an archive, and an approval holds only for the plan the author saw', (t) => {
+  const [example, project_id] = [EXAMPLE('section'), EXAMPLE('manifest').id];
+  const outline = EXAMPLE('outline');
+  outline.sections = [{ ...outline.sections[0], id: 'idea', title: 'Idea', claim_ids: ['claim-fast'], word_target: 6000 }];
+  const root = folder(t, { '.planning/project.json': EXAMPLE('manifest'), '.planning/config.json': EXAMPLE('config'), '.planning/state.json': EXAMPLE('state'), '.planning/decisions.json': EXAMPLE('decisions'), '.planning/structure/outline.json': outline });
+  let clock = Date.now() - 60_000;
+  const write = (name, content) => {
+    fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+    fs.writeFileSync(path.join(root, name), typeof content === 'string' ? content : JSON.stringify(content));
+    fs.utimesSync(path.join(root, name), new Date(clock += 1000), new Date(clock));
+  };
+  const read = (name) => JSON.parse(fs.readFileSync(path.join(root, name), 'utf8'));
+  const update = (name, change) => write(name, { ...read(name), ...change });
+  const next = () => tool(root, 'status').next.action;
+  const check = (id, action_id, subject_uri, status = 'passed') => write(`.planning/validations/${id}.json`, { ...EXAMPLE('validation'), id, action_id, subject_uri, status });
+  const ask = (id, scope_uri, options) => write(`.planning/checkpoints/${id}.json`, { ...EXAMPLE('checkpoint'), id, scope_uri, status: 'pending', blocking: true, kind: 'decision', resolution: undefined, options: options.map((name) => ({ id: name, label: name, implication: name })) });
+  const answer = (id, option) => { const done = tool(root, 'answer', id, `--option=${option}`); clock = Date.now() + 1000; return done; };
+  const record = '.planning/sections/idea/section.json';
+
+  assert.equal(next(), 'create-outline');
+  write(record, { ...example, id: 'idea', title: 'Idea', status: 'not-started', word_target: 6000, claims: [{ ...example.claims[0], id: 'claim-fast', evidence_uris: [] }], artifacts: { plans: [], reviews: [] } });
+  assert.equal(next(), 'discuss-section');
+  write('.planning/sections/idea/context.md', '## Points\n\nP1 It is fast.\n');
+  assert.equal(next(), 'research-gap');
+  write('.planning/sections/idea/research.md', 'Smith agrees.\n');
+  write('.planning/sources/smith.json', { ...EXAMPLE('source'), id: 'smith', status: 'verified' });
+  write('.planning/evidence/e-smith.json', { ...EXAMPLE('evidence'), id: 'e-smith', source_uri: 'project://sources/smith', claim_id: 'claim-fast', relation: 'supports', inspection_depth: 'full-text' });
+  assert.equal(next(), 'research-gap');
+  update(record, { claims: [{ ...read(record).claims[0], evidence_uris: ['project://evidence/e-smith'] }] });
+  assert.equal(next(), 'plan-section');
+
+  const plan = '.planning/sections/idea/plans/plan-1.md';
+  write(plan, 'Say that it is fast (P1).\n');
+  ask('approve-plan-1', 'project://sections/idea/plans/plan-1', ['approve', 'revise', 'reject']);
+  assert.deepEqual([next(), tool(root, 'status', 'idea').may_be_written], ['check-todos', false]);
+  assert.match(tool(root, 'answer', 'approve-plan-1', '--option=maybe').failed, /approve, revise, reject/);
+  assert.equal(answer('approve-plan-1', 'approve').next.action, 'write-section');
+  assert.deepEqual([tool(root, 'status', 'idea').may_be_written, read(record).artifacts.plans], [true, ['project://sections/idea/plans/plan-1']]);
+  assert.match(tool(root, 'answer', 'approve-plan-1', '--option=reject').failed, /already resolved/);
+  fs.appendFileSync(path.join(root, plan), 'And that it is cheap.\n');
+  assert.match(tool(root, 'status', 'idea').missing[0], /plan changed after the author approved it/);
+  write(plan, 'Say that it is fast (P1).\n');
+  assert.equal(next(), 'write-section');
+
+  write('paper/idea.md', '# Idea\n\nIt is fast [@smith].\n');
+  assert.match(tool(root, 'status').next.why, /not measured and recorded/);
+  check('v-write', 'write-section', 'project://paper/idea');
+  update(record, { status: 'reviewing' });
+  assert.equal(tool(root, 'measure').words, 3);
+  assert.deepEqual([read(record).word_count, read('.planning/state.json').progress.word_count], [3, 3]);
+  assert.equal(next(), 'review-section');
+  clock = Date.now() + 5000;
+  check('v-review', 'review-section', 'project://paper/idea', 'issues-found');
+  assert.equal(next(), 'verify-work');
+  check('v-accept-1', 'verify-work', 'project://sections/idea');
+  ask('accept-1', 'project://validations/v-accept-1', ['accept', 'revise']);
+  assert.equal(answer('accept-1', 'revise').next.action, 'plan-revision');
+  clock += 9000;
+  check('v-accept-2', 'verify-work', 'project://sections/idea');
+  ask('accept-2', 'project://validations/v-accept-2', ['accept', 'revise']);
+  assert.equal(answer('accept-2', 'accept').next.action, 'make-document');
+  assert.deepEqual([read(record).status, read('.planning/state.json').progress.sections_complete], ['complete', 1]);
+  clock += 20_000;
+  write('deliverables/full/check.json', {});
+  assert.equal(next(), 'audit-milestone');
+  check('v-audit', 'audit-milestone', 'project://manifest');
+  assert.equal(next(), 'submit-milestone');
+
+  assert.ok(tool(root, 'archive', 'as-sent').files > 10);
+  assert.match(tool(root, 'archive', 'as-sent').failed, /exists/);
+  check('v-sent', 'submit-milestone', 'project://manifest');
+  assert.equal(next(), null);
+  write('paper/idea.md', '# Idea\n\nGone.\n');
+  assert.ok(tool(root, 'archive', 'as-sent', '--compare').differs.includes('paper/idea.md'));
+  const back = tool(root, 'archive', 'as-sent', '--restore');
+  assert.match(fs.readFileSync(path.join(root, 'paper/idea.md'), 'utf8'), /It is fast/);
+  assert.match(fs.readFileSync(path.join(root, back.kept_before, 'paper/idea.md'), 'utf8'), /Gone/);
+  assert.deepEqual(tool(root, 'validate').problems.filter(({ file }) => /interactions|checkpoints|state/.test(file)), []);
 });

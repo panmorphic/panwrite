@@ -1,0 +1,23 @@
+{
+  "name": "panwrite",
+  "version": "1.5.2",
+  "description": "Write grant proposals, papers, pitch decks, business plans, posters and talks together with their author.",
+  "author": {
+    "name": "Anthony Kougkas"
+  },
+  "homepage": "https://github.com/panmorphic/panwrite",
+  "repository": "https://github.com/panmorphic/panwrite",
+  "license": "LicenseRef-Panmorphic-1.0",
+  "displayName": "PanWrite",
+  "commands": "./com.github.copilot/commands/",
+  "agents": [
+    "./com.github.copilot/agents/coherence-checker.agent.md",
+    "./com.github.copilot/agents/plan-checker.agent.md",
+    "./com.github.copilot/agents/prose-polisher.agent.md",
+    "./com.github.copilot/agents/research-synthesizer.agent.md",
+    "./com.github.copilot/agents/section-planner.agent.md",
+    "./com.github.copilot/agents/section-reviewer.agent.md",
+    "./com.github.copilot/agents/section-writer.agent.md"
+  ],
+  "mcpServers": "./mcp.json"
+}

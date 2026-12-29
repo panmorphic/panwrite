@@ -10,39 +10,40 @@ npm test
 ## Where things are
 
 ```text
-protocol/
-  actions/     one Markdown file for each action: what it may change, and its steps
-  roles/       the seven readers and writers an action can give work to
-  skill.md     the rules every action follows
-  targets/     the rules of calls and venues
-  templates/   scaffolds for outlines, slides and posters
-  project/     the record schemas and examples
-tools/         panwrite-tool: files, checks, facts, bibliography
-hosts/pancode/ the desk for PanCode and two playbooks
-pancode/       built from the above; never edit
-test/          tests of the tools and packages; the desk's tests stand beside it
+plugin/
+  skills/panwrite/        the skill, written by hand, the same for every agent
+    SKILL.md              the rules every action follows, and each agent's own tools
+    references/           one page for each action; roles/ has the seven readers and writers
+    assets/               targets, templates, record schemas and examples
+    scripts/              panwrite-tool: status, answers, files, checks, facts, bibliography
+  mcp.json                the PanCite server
+  dev.pancode/playbooks/  two playbooks for PanCode, written by hand
+  everything else         built from the pages; never edit
+scripts/build.js          the build
+test/                     tests of the tool and the package
 ```
 
-Change a source, run `npm run build:adapters`, and commit the source and the built files together.
+Change a page, run `npm run build`, and commit the page and the built files together.
 
 ## An action
 
-The front matter says what the action takes and what it may `create`, `update` or `archive`. The build
-turns it into the prompt, the page of the skill and the desk's write limit, so there is one place to
-change. `roles` names who gets work, `asks` whether it asks the author, `tool` whether it runs
-`panwrite-tool`, `search` and `web` whether it goes out. The body is a short list of numbered steps in plain words.
+The front matter says what the action takes, what it `writes`, which `roles` get work, and what it
+`uses`: `questions` to the author, `literature` through PanCite, the `web`. The build turns it into the
+slash command of each agent and, in PanCode, into the tools a turn may use. The body is a short list of
+numbered steps in plain words. It names no agent's tool; `SKILL.md` says which tool that is in each.
 
 ## A target
 
-Copy the nearest file in `protocol/targets/`. Every limit needs its official source in `sources`, and
+Copy the nearest file in `plugin/skills/panwrite/assets/targets/`. Every limit needs its official source in `sources`, and
 `checked` is the day you read it. `works` and `fails` need evidence: funded or accepted documents, reports,
 or what reviewers said in public. Put opinions of your own nowhere. `npm test` loads every target.
 
 ## Before a pull request
 
-- `npm test` passes, and `npm run test:desk` when you changed `hosts/pancode/`.
+- `npm test` passes.
+- A change to `SKILL.md` or the build was tried in the agents it touches.
 - A new test proves behaviour that nothing else proves. A smaller change is better than a complete one.
-- Never test with your own PanCode configuration or a real unpublished document.
+- Never test with your own agent configuration or a real unpublished document.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 
 Questions go to [Discussions](https://github.com/panmorphic/panwrite/discussions), faults to

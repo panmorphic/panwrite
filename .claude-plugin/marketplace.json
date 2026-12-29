@@ -4,13 +4,13 @@
     "name": "Panmorphic"
   },
   "metadata": {
-    "description": "PanWrite: evidence-grounded academic research and writing workflows for coding agents."
+    "description": "Write grant proposals, papers, pitch decks, business plans, posters and talks together with their author."
   },
   "plugins": [
     {
       "name": "panwrite",
-      "source": "./pancode/plugin",
-      "description": "Portable academic research and writing workflows.",
+      "source": "./plugin",
+      "description": "Write grant proposals, papers, pitch decks, business plans, posters and talks together with their author.",
       "author": {
         "name": "Anthony Kougkas"
       },

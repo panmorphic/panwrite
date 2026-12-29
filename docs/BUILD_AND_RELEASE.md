@@ -1,46 +1,49 @@
 # Building and releasing
 
-`protocol/`, `tools/` and `hosts/pancode/` are the sources. `scripts/build-adapters.js` builds two
-packages from them. Never edit a file under `pancode/`.
+`plugin/` is the package every agent installs, an [Agent Plugin 1.0.0](https://agent-plugins.org).
+The skill in it is written by hand. `npm run build` writes what single agents want beside it:
 
-| Package | What it is |
-| --- | --- |
-| `pancode/plugin` | The method: the skill `panwrite`, the targets and the tool. Under `dev.pancode/` the prompts, roles and playbooks for PanCode. An [Agent Plugin 1.0.0](https://agent-plugins.org) that Claude Code, Codex and Copilot CLI install too, through the marketplace files in `.claude-plugin/`, `.agents/` and `.github/plugin/` |
-| `pancode/extension` | The desk for PanCode, from `hosts/pancode/` |
+| Agent | Installs through | Reads |
+| --- | --- | --- |
+| Claude Code | `.claude-plugin/marketplace.json` | `.claude-plugin/plugin.json`, which names the commands, the agents and `mcp.json`, and `skills/` |
+| Codex | `.agents/plugins/marketplace.json` | `plugin.json`, `skills/`, `mcp.json`. Codex plugins hold no commands or agents |
+| Copilot CLI | `.github/plugin/marketplace.json` | `plugin.json`, `skills/`, `mcp.json`, `com.github.copilot/` |
+| PanCode | its hub | `plugin.json`, `skills/`, `mcp.json`, `dev.pancode/` |
+
+Claude Code and Copilot CLI share the commands and agents in `com.github.copilot/`.
+
+**Two limits of the standard.** PanCode 0.9.19 reads version 1.0.0 only, so the plugin stays on it. And
+`mcp.json` holds nothing the standard does not name, because strict agents drop a server with an extra
+field. PanCode's own fields, such as `toolActionClasses`, have no place there.
 
 ```bash
-npm run build:adapters    # after every change to a source
-npm test                  # packages current, tools, bibliography, records; about ten seconds
-npm run test:desk         # the desk, with PanCode installed
+npm run build     # after every change to a page, a role or the version
+npm test          # package, tool, bibliography, records; about ten seconds
 ```
 
 The file tests need `pandoc`, `poppler-utils` and Chrome or `pdflatex`; without them they are skipped.
-`.panwrite-generated.json` in each package lists every built file with its hash, so that a file that is
-no longer built is removed and nothing else is.
 
-## Trying a build in PanCode
+## Trying a build
 
-Use a scratch configuration, never your own:
+Use a scratch configuration, or load the plugin for one session:
 
 ```bash
-export PANCODE_CONFIG_DIR=/path/to/scratch/config PANCODE_DATA_DIR=/path/to/scratch/data \
-  PANCODE_STATE_DIR=/path/to/scratch/state PANCODE_CACHE_DIR=/path/to/scratch/cache
-pancode hub install ./pancode/plugin --user
-pancode hub install ./pancode/extension --user
+claude --plugin-dir ./plugin
+export CODEX_HOME=/path/to/scratch      # codex plugin marketplace add . && codex plugin add panwrite@panwrite
+export COPILOT_HOME=/path/to/scratch    # copilot plugin marketplace add . && copilot plugin install panwrite@panwrite
 ```
 
-`evaluation/campaign/run.js` runs `new-paper` with a scripted author on several models and reports what
-each did. Report a run answered by a script as that, never as an author's.
+For PanCode set `PANCODE_CONFIG_DIR`, `PANCODE_DATA_DIR`, `PANCODE_STATE_DIR` and `PANCODE_CACHE_DIR` to
+scratch folders and run `pancode hub install ./plugin --user`.
 
 ## Release
 
 1. Set the version in `package.json` and `CITATION.cff` (with `date-released`), and write the changelog.
-2. `npm run build:adapters`, `npm test`, `npm run test:desk`, `pancode hub validate ./pancode/plugin`.
-3. Install both packages in a scratch PanCode and run one document through. Install the plugin in Claude
-   Code, Codex and Copilot CLI and check that each finds the skill.
+2. `npm run build`, `npm test`, `claude plugin validate ./plugin`, `pancode hub validate ./plugin`.
+3. Install the plugin in all four agents and take one section from plan to review in each.
 4. Merge to `main` and push an annotated tag `v<version>`.
 5. PanCode users get the release when PanCode's hub names it. The row
-   `hub/community/panmorphic/panwrite.yaml` in PanCode's repository holds the commit and the hash of both
-   packages; `pnpm hub:pin` there writes them.
+   `hub/community/panmorphic/panwrite.yaml` in PanCode's repository holds the commit, the folder `plugin`
+   and its hash; `pnpm hub:pin` there writes them.
 
 Nothing is published to npm. `package.json` serves development.

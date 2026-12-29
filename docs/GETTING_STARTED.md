@@ -1,14 +1,13 @@
 # Getting started
 
-This page takes one document from an empty folder to a finished file, in PanCode. Another
-agent runs the same steps when you name them: "Use the panwrite skill: discuss-section background".
+This page takes one document from an empty folder to a finished file. The commands are the same in
+Claude Code, Copilot CLI and PanCode. In Codex write `$panwrite` and the action:
+`$panwrite discuss-section background`.
 
 ## Before you begin
 
-- PanCode 0.9.16 or later with both packages: `pancode hub install plugin:panwrite` and
-  `pancode hub install extension:panwrite`. The first is the method, the second the desk
-  that keeps approvals and records.
-- `pandoc`, and `pdflatex` or Google Chrome. See the [README](../README.md#install).
+- PanWrite in your agent. See the [README](../README.md#install).
+- `pandoc`, and `pdflatex` or Google Chrome for the files.
 - A folder for the document, with what you have: the call, notes, drafts, data, figures,
   a `.bib` file. PanWrite reads what you name.
 
@@ -18,7 +17,8 @@ agent runs the same steps when you name them: "Use the panwrite skill: discuss-s
 /panwrite:new-paper Our grant proposal on crash recovery. Notes in notes.md, references in refs.bib.
 ```
 
-PanWrite confirms the call, shows you its deadline and notes, and asks what the document
+PanWrite asks through your agent's question tool: choose an answer or write your own. It confirms
+the call, shows you its deadline and notes, and asks what the document
 must achieve, who decides about it, and how you want to work:
 
 - **With approvals.** You approve the outline and each section's plan before text is written.
@@ -63,43 +63,35 @@ it in `target.yaml`: `template: ourstyle.docx`.
 **A colleague's changes.** Save the returned Word file and run
 `/panwrite:apply-edits review-by-anna.docx`. You decide about each change.
 
-## The desk
-
-`/ext:panwrite:desk` shows the sections, their state, the open questions and the files.
-`Ctrl+G` then `F` fills in the next step, `A` advances, `C` answers an open question,
-`V` checks the records, `H` shows the help.
-
 ## Confidential projects
 
-Say yes when `new-paper` asks, or run `/panwrite:settings`. From then on:
+Say yes when `new-paper` asks, or run `/panwrite:settings`. This is what holds, and how:
 
-- Only the models you list may read the project. Name a model id or the start of one, such
-  as `qwen4` or `mini/`. On any other model PanWrite refuses the turn.
-- Every search, web page and network command waits until you have seen its exact words.
-- Workers must run on a listed model.
+| | Held by |
+| --- | --- |
+| PanWrite's own searches and reference checks refuse to run until you have seen their exact words | The tool, in code |
+| Other searches, web pages and commands wait for your yes | The agent, by instruction |
+| A model that is not on your list stops before it reads the project. Name a model id or the start of one, such as `qwen4` | The agent, by instruction |
 
-Two limits. PanCode shows the desk no calls of other extensions' tools, so leave out any that
-search or upload while you work on a confidential project. And a command is judged by its text;
-a program that sends something without saying so is not seen.
+An instruction can be missed, and a model does not always know its own name. When the text must
+not reach a model or a service, use the lock your agent has:
 
-The desk holds this for its own turns and tools. PanCode itself also sends text to a model
-when it compacts a session, writes memory or suggests a prompt. Close that way too with
-PanCode's information flow, in `.pancode/safety.yaml` of the project:
+- **PanCode**: its information flow lets files go only to the connections you name. In
+  `.pancode/safety.yaml` of the project, then `pancode config trust safety` and a restart:
 
-```yaml
-version: 1
-informationFlow:
-  connections:
-    local: { runtime: llamacpp, endpoint: http://127.0.0.1:8080/v1 }
-  sources:
-    - id: document
-      paths: [.planning/, paper/, deliverables/, notes.md]
-      tools: [extension_panwrite__status, extension_panwrite__read_record, extension_panwrite__readiness]
-      recipients: ["connection:local"]
-```
+  ```yaml
+  version: 1
+  informationFlow:
+    connections:
+      local: { runtime: llamacpp, endpoint: http://127.0.0.1:8080/v1 }
+    sources:
+      - { id: document, paths: [.planning/, paper/, deliverables/, notes.md], recipients: ["connection:local"] }
+  ```
 
-Approve it with `pancode config trust safety` and restart. PanCode's guide "Information flow"
-explains the fields. In another agent the skill follows the same rule, but nothing enforces it.
+- **Claude Code**: `availableModels` in the project's `.claude/settings.json` limits the models one can
+  choose, and `permissions.deny` with `WebSearch` and `WebFetch` closes the web.
+- **Codex**: `web_search = "disabled"` in the project's `.codex/config.toml` closes the web search.
+- **Copilot CLI**: start it with `--deny-tool=url`, which wins over every allow rule.
 
 ## Where things are
 
@@ -116,8 +108,9 @@ Everything is plain text and works with Git. PanWrite does not commit for you.
 
 | You see | Do |
 | --- | --- |
-| "waits on a gate" | `/panwrite:check-todos` asks you the open question |
+| A question is open | `/panwrite:check-todos` asks it |
 | A section may not be written | `/panwrite:progress` names the reason: an open question, a plan without your approval, or a missing source |
+| It asks again for a plan you approved | The plan changed after your yes, or an older version did not record which plan you saw |
 | "pandoc is not installed" or the like | Install the program it names and run the step again |
 | A model that wanders off | Run single steps in place of `advance`, or use a larger model |
 | A project from PanWrite 1.x | It keeps working. Add a target with `panwrite-tool target <id> --use`, or go on without one |

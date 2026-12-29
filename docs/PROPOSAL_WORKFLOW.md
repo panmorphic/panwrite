@@ -18,7 +18,7 @@ panwrite-tool target grant-proposal                    # one target on one page
 panwrite-tool target grant-proposal --part=short/idea  # one part in full
 ```
 
-`panwrite-tool` stands for `node <plugin>/tools/panwrite-tool.js`. The agent runs it for you.
+`panwrite-tool` stands for `node <plugin>/skills/panwrite/scripts/panwrite-tool.js`. The agent runs it for you.
 
 **Check the rules yourself.** `checked` is the day they were read, and `sources` links the official
 documents. When a call changes, the document of the call is right and the target is wrong.

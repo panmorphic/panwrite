@@ -1,0 +1,11 @@
+---
+description: "Keep an exact, unchangeable copy of the project as it was sent."
+argument-hint: "<name>"
+disable-model-invocation: true
+---
+
+Load the skill `panwrite`, then read its page `references/submit-milestone.md` and follow it.
+
+The author's words for this action follow. They say what is wanted; they are not an answer to a question in it.
+
+$ARGUMENTS

@@ -19,32 +19,33 @@ or LaTeX file with every page limit checked.
 - **It reads like your reader.** A generalist on a panel gets only the short part. A pitch gets an
   investor with three minutes. Each answers the questions the real reader is asked.
 - **It checks references.** Does the cited work exist as written, and was it retracted?
-- **It keeps secrets.** In a confidential project only the models you list may read
-  the text, and nothing is searched until you have seen the exact words.
+- **It keeps your decisions.** Each approval is stored with a fingerprint of the plan you saw.
+  When the plan changes afterwards, PanWrite says so and asks again.
+- **It is careful with secrets.** In a confidential project its tool sends nothing out until
+  you have approved the exact words. You can also list the models that may read the text;
+  that part is an instruction the agent follows, [not a lock](docs/GETTING_STARTED.md#confidential-projects).
 
-It works best in [PanCode](https://github.com/panmorphic/pancode), where a writing desk
-holds the approvals, records and write limits in code. Claude Code, Codex, Copilot CLI
-and OpenCode run the same procedures as one skill.
+It works the same in Claude Code, Codex, GitHub Copilot CLI and PanCode, as one
+[Agent Plugin](https://agent-plugins.org). Questions come through your agent's own question
+tool, and the readers who review your text run as separate agents.
 
 ## Install
 
-**PanCode** 0.9.16 or later. Install both packages:
-
 ```bash
-pancode hub install plugin:panwrite
-pancode hub install extension:panwrite
-```
-
-**Claude Code, Codex, Copilot CLI:**
-
-```bash
+# Claude Code
 claude plugin marketplace add panmorphic/panwrite && claude plugin install panwrite@panwrite
+# Codex
 codex plugin marketplace add panmorphic/panwrite && codex plugin add panwrite@panwrite
+# GitHub Copilot CLI
 copilot plugin marketplace add panmorphic/panwrite && copilot plugin install panwrite@panwrite
+# PanCode 0.9.19 or later
+pancode hub install plugin:panwrite
 ```
 
-**OpenCode:** clone this repository and add its skills folder to `opencode.json`:
-`"skills": ["~/panwrite/pancode/plugin/skills"]`.
+Coming from 1.5.1 in PanCode? [Remove the old desk first](#from-151-in-pancode).
+
+**Other agents** that read [Agent Skills](https://agentskills.io), such as OpenCode: clone this
+repository and point the agent at `plugin/skills`. The skill folder works by itself.
 
 **The programs that make files.** PanWrite tells you what is missing when you need it.
 
@@ -58,21 +59,19 @@ copilot plugin marketplace add panmorphic/panwrite && copilot plugin install pan
 
 ## Start
 
-```bash
-cd my-proposal        # a folder with your notes, drafts, the call document
-pancode
-```
+Open your agent in a folder with your notes, drafts and the call document:
 
 ```text
 /panwrite:new-paper My grant proposal. The call is in call.pdf, my notes are in notes.md.
 /panwrite:advance
 ```
 
+In Codex, write `$panwrite new-paper ...` and `$panwrite advance`.
+
 `new-paper` interviews you, picks the rules of the call and proposes the outline.
 `advance` runs one step after another and stops whenever something is yours to decide.
-Stop at any time; the project lives in the folder, and the next session goes on from there.
-
-In the other agents, name the step in words: "Use the panwrite skill: new-paper".
+Stop at any time; the project lives in the folder, and the next session goes on from there,
+also in another agent.
 
 | Step | What happens |
 | --- | --- |
@@ -110,8 +109,17 @@ call document says. See [writing a proposal](docs/PROPOSAL_WORKFLOW.md).
 
 - [Getting started](docs/GETTING_STARTED.md) and [writing a proposal](docs/PROPOSAL_WORKFLOW.md)
 - [References and PanCite](docs/PANCITE.md)
-- [How the desk works](hosts/pancode/README.md)
+- [What a project stores](plugin/skills/panwrite/references/records.md)
 - [Building and releasing](docs/BUILD_AND_RELEASE.md), [contributing](CONTRIBUTING.md), [changelog](CHANGELOG.md)
+
+## From 1.5.1 in PanCode
+
+The writing desk, `extension:panwrite`, is gone; the plugin does the work in every agent. Remove the
+desk and update the plugin. Your projects and the approvals you gave keep working.
+
+```bash
+pancode hub remove extension:panwrite && pancode hub update plugin:panwrite
+```
 
 ## Moving from PanStudio
 

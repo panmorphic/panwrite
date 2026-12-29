@@ -1,15 +1,17 @@
 {
   "name": "@panmorphic/panwrite",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "private": true,
-  "description": "Write grant proposals, papers, pitch decks and talks with an agent that asks, words, checks and lays out what you say. For PanCode and other agents.",
+  "description": "Write grant proposals, papers, pitch decks, business plans, posters and talks together with their author.",
   "scripts": {
-    "build:adapters": "node scripts/build-adapters.js",
-    "check:adapters": "node scripts/build-adapters.js --check",
-    "test": "node --test test/*.test.js",
-    "test:desk": "pancode extensions validate pancode/extension && pancode extensions test pancode/extension"
+    "build": "node scripts/build.js",
+    "check": "node scripts/build.js --check",
+    "test": "node --test test/*.test.js"
   },
   "keywords": [
+    "claude-code",
+    "codex",
+    "copilot-cli",
     "pancode",
     "agent-skills",
     "agent-plugins",

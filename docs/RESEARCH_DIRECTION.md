@@ -1,14 +1,14 @@
 # Research direction and competitive evidence
 
-Recorded 2026-10-13. Repository baseline: PanWrite 0.8.0, commit `eff98ba`. Updated 2026-12-01: the reference implementation is PanCode, PanWrite's native host since 0.9.0.
+Recorded 2026-10-13. Repository baseline: PanWrite 0.8.0, commit `eff98ba`. Updated 2026-12-29 for 1.5.2: PanWrite is one plugin for four agents, and none of them is the reference.
 
 ## Maintainer decisions
 
-Anthony Kougkas established these priorities on 2026-10-13:
+Anthony Kougkas established these priorities on 2026-10-13 and changed the first on 2026-12-29:
 
-1. **PanCode is the reference implementation.** Other hosts progressively match its guarantees through the canonical protocol and verified native bindings.
+1. **Claude Code, Codex and Copilot CLI are first-class.** PanCode is one more supported agent. The workflow and its guarantees live in the skill and its tool, which are the same everywhere; each agent adds only its own question tool, role agents and commands. This replaces the decision that PanCode is the reference implementation.
 2. **Separate human gates are essential.** Humans remain in the loop at the writing workflow's consequential boundaries. Improved ergonomics must preserve those decisions and their records.
-3. **The decisive demonstration is a real, citation-grounded paper or proposal completed in PanCode.** After hardening the system, use PanWrite to write about PanWrite and evaluate it against relevant research.
+3. **The decisive demonstration is a real, citation-grounded paper or proposal completed with PanWrite.** After hardening the system, use PanWrite to write about PanWrite and evaluate it against relevant research.
 
 These are confirmed product decisions. The positioning, priorities, and experimental design below are recommendations for achieving them, not approved manuscript claims or a completed evaluation protocol.
 
@@ -16,7 +16,7 @@ These are confirmed product decisions. The positioning, priorities, and experime
 
 Investigate whether a portable academic workflow with explicit author decisions, source-to-claim evidence records, independently checked plans and drafts, and durable project state can improve the reliability of manuscript production at acceptable human effort and runtime cost.
 
-PanCode provides the reference implementation in which to test this proposition. Host portability remains an architectural commitment; equal behavioral guarantees on every host require additional evidence.
+The skill and `panwrite-tool` are the implementation in which to test this proposition. They are the same in every agent, and so is what the tool records and checks. Whether models follow the instructions equally well in each agent requires evidence.
 
 The presence of multiple agents, citation search, human interaction, or provenance alone does not establish novelty. The contribution needs a precise account of the combined mechanism, observable failure modes, and a comparison showing what that mechanism changes.
 
@@ -66,18 +66,18 @@ The authors acknowledge diagram faithfulness failures such as incorrect arrow di
 
 | Priority | Work | Evidence required before claiming completion |
 | --- | --- | --- |
-| 1 | Audit and harden the PanCode lifecycle | Exercise interview, mapping, outline, section discussion, research, plan, write, review, revision, pause/resume, and delivery against an explicit checklist; retain failures and recovery paths. |
-| 2 | Verify evidence and gate behavior | Demonstrate that candidate citations cannot silently become verified support, author choices cannot be fabricated, and changed inputs cannot silently reuse stale approval. Audit runtime tools, native edits, delegated work, and alternative write paths separately. |
+| 1 | Audit and harden the lifecycle in each agent | Exercise interview, mapping, outline, section discussion, research, plan, write, review, revision, pause/resume, and delivery against an explicit checklist; retain failures and recovery paths. |
+| 2 | Verify evidence and gate behavior | Demonstrate that candidate citations cannot silently become verified support, author choices cannot be fabricated, and changed inputs cannot silently reuse stale approval. Approvals and evidence are recorded and checked by the tool, not enforced against the agent, so audit what an agent does when it does not follow them. |
 | 3 | Complete a real manuscript | Finish a real paper or proposal with citations, inspectable artifacts, separate author gates, independent review, and fresh-process resumption. Capture interventions and defects as well as successful steps. |
 | 4 | Establish comparative evidence | Freeze a benchmark and rubric, run matched baselines and targeted ablations, and report quality, reliability, human effort, latency, and cost separately. |
 | 5 | Write the PanWrite paper using PanWrite | Ground every system and evaluation claim in the frozen implementation and retained evidence. Obtain independent assessment; authoring its own paper is a case study, not proof of comparative efficacy. |
-| 6 | Transfer demonstrated guarantees | Extend other host bindings and conformance tests from PanCode's observed behavior. Add visual or executable-paper integrations when a demonstrated authoring need justifies them. |
+| 6 | Compare the agents | Run the same project through Claude Code, Codex, Copilot CLI and PanCode and report where they differ. Add visual or executable-paper integrations when a demonstrated authoring need justifies them. |
 
-These are work items, not findings from a completed security or correctness audit. In particular, declared workflow rules and schema-valid JSON do not prove enforcement or factual support. The [campaign fixture](../evaluation/campaign/README.md) documents a narrower check.
+These are work items, not findings from a completed security or correctness audit. In particular, declared workflow rules and schema-valid JSON do not prove enforcement or factual support.
 
 ## Proposed readiness criteria for the real manuscript
 
-- The full workflow completes on a pinned PanCode/PanWrite build and identified model configuration, with the author making each required decision.
+- The full workflow completes on a pinned agent and PanWrite version and identified model configuration, with the author making each required decision.
 - All factual claims requiring external support resolve to inspected sources and claim-level evidence with usable locators. Unsupported claims are removed or explicitly unresolved; a valid DOI alone is insufficient.
 - Approved plans, manuscript artifacts, reviews, and portable state agree. Rejected and deferred author decisions survive subsequent writing and resumption.
 - A fresh process resumes from durable records without relying on prior chat history. Interruptions or partial writes produce a recoverable state and an honest next action.
@@ -89,11 +89,11 @@ Thresholds and manuscript scope should be fixed before the evaluation campaign, 
 
 ## Proposed evaluation design
 
-The first useful baseline is the same PanCode/model configuration with the same materials and task but without PanWrite. A second baseline can use a documented expert prompt/checklist. Match or explicitly account for model access, evidence access, compute budget, and human assistance. Preserve independent sessions and actual client/model identities.
+The first useful baseline is the same agent and model configuration with the same materials and task but without PanWrite. A second baseline can use a documented expert prompt/checklist. Match or explicitly account for model access, evidence access, compute budget, and human assistance. Preserve independent sessions and actual client/model identities.
 
 Measure unsupported-claim rate, citation-support precision, coverage of claims needing citations, author-decision violations, recovery success, completion rate, and independently judged manuscript quality. Also measure active author minutes, approval/revision effort, latency, and model cost. Gate counts alone cannot show either usefulness or burden.
 
-Use targeted evaluation variants to isolate durable state, evidence tracking, reviewer separation, and runtime enforcement. Any comparison of approval mechanisms should retain human scientific decisions and be confined to an explicitly designed study; removing production gates is not the maintainer's direction.
+Use targeted evaluation variants to isolate durable state, evidence tracking, reviewer separation, and recorded approvals. Any comparison of approval mechanisms should retain human scientific decisions and be confined to an explicitly designed study; removing production gates is not the maintainer's direction.
 
 Compare competing systems only on tasks and inputs they actually support. PaperVizAgent belongs in a figure study; Paper2Agent belongs in an executable-method/reuse study; the writing-partner work informs interaction evaluation; The AI Scientist informs research-generation comparisons. A single score across their different scopes would obscure what was measured.
 

@@ -1,32 +1,36 @@
 'use strict';
-// The built packages: current, complete, and small enough for a prompt.
+// The plugin as agents install it: current, complete, and within the Agent Plugins standard.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { build } = require('../scripts/build-adapters');
+const { build } = require('../scripts/build');
 
-const ROOT = path.join(__dirname, '..');
+const at = (...parts) => path.join(__dirname, '..', ...parts);
+const read = (...parts) => fs.readFileSync(at(...parts), 'utf8');
 const { version } = require('../package.json');
 
-test('the packages in pancode/ are what the sources build', () => {
-  assert.deepEqual(build({ check: true }), []);
-});
+test('the native files of each agent are what the pages build', () => assert.deepEqual(build({ check: true }), []));
 
 test('versions agree', () => {
-  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, 'pancode/plugin/plugin.json'), 'utf8')).version, version);
-  assert.match(fs.readFileSync(path.join(ROOT, 'pancode/extension/pancode-extension.yaml'), 'utf8'), new RegExp(`^version: ${version}$`, 'mu'));
-  assert.match(fs.readFileSync(path.join(ROOT, 'CITATION.cff'), 'utf8'), new RegExp(`^version: "?${version}"?$`, 'mu'));
-  assert.match(fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'), new RegExp(`^## \\[?${version}`, 'mu'));
+  for (const file of ['plugin/plugin.json', 'plugin/.claude-plugin/plugin.json']) assert.equal(JSON.parse(read(file)).version, version, file);
+  assert.match(read('CITATION.cff'), new RegExp(`^version: "?${version}"?$`, 'mu'));
+  assert.match(read('CHANGELOG.md'), new RegExp(`^## \\[?${version}`, 'mu'));
 });
 
-test('every file an action or the skill names is in the plugin', () => {
-  const plugin = path.join(ROOT, 'pancode/plugin');
-  const skill = path.join(plugin, 'skills/panwrite');
-  const texts = fs.readdirSync(skill, { recursive: true }).filter((name) => name.endsWith('.md')).map((name) => path.join(skill, name));
-  for (const file of texts) {
-    const text = fs.readFileSync(file, 'utf8');
-    assert.ok(!text.includes('{{'), `${file} has an open placeholder`);
-    for (const [, link] of text.matchAll(/\]\((?!https?:|#)([^)\s]+)\)/gu)) if (!/figures\/|figure/u.test(link)) assert.ok(fs.existsSync(path.resolve(path.dirname(file), link)), `${file} links ${link}`);
+test('mcp.json holds only what the standard allows, since strict agents drop a server with more', () => {
+  const { $schema, mcpServers, ...rest } = JSON.parse(read('plugin/mcp.json'));
+  assert.deepEqual([$schema, rest], [JSON.parse(read('plugin/plugin.json')).$schema.replace('/plugin.', '/mcp.'), {}]);
+  for (const [name, server] of Object.entries(mcpServers)) assert.deepEqual(Object.keys(server).filter((key) => !['type', 'command', 'args', 'env', 'cwd'].includes(key)), [], name);
+});
+
+test('every marketplace points at the plugin, and every file a page links is there', () => {
+  for (const file of ['.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', '.github/plugin/marketplace.json']) {
+    const [{ source }] = JSON.parse(read(file)).plugins;
+    assert.ok(fs.existsSync(at(source.path ?? source, 'plugin.json')), file);
+  }
+  const skill = at('plugin/skills/panwrite');
+  for (const file of fs.readdirSync(skill, { recursive: true }).filter((name) => name.endsWith('.md'))) {
+    for (const [, link] of read('plugin/skills/panwrite', file).matchAll(/\]\((?!https?:|#)([^)\s]+)\)/gu)) if (!/figure/u.test(link)) assert.ok(fs.existsSync(path.resolve(skill, path.dirname(file), link)), `${file} links ${link}`);
   }
 });

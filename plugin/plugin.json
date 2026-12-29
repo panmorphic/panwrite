@@ -1,0 +1,52 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "panwrite",
+  "version": "1.5.2",
+  "description": "Write grant proposals, papers, pitch decks, business plans, posters and talks together with their author.",
+  "author": {
+    "name": "Anthony Kougkas"
+  },
+  "homepage": "https://github.com/panmorphic/panwrite",
+  "repository": "https://github.com/panmorphic/panwrite",
+  "license": "LicenseRef-Panmorphic-1.0",
+  "keywords": [
+    "writing",
+    "proposal",
+    "grant",
+    "paper",
+    "pitch",
+    "citation"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "PanWrite",
+        "shortDescription": "Write proposals, papers and pitches with their author",
+        "developerName": "Panmorphic",
+        "category": "Productivity",
+        "websiteURL": "https://github.com/panmorphic/panwrite",
+        "defaultPrompt": [
+          "Use $panwrite to start a grant proposal with me.",
+          "Use $panwrite to review my draft against the call."
+        ]
+      }
+    },
+    "dev.pancode": {
+      "manifestVersion": 1,
+      "compatibility": {
+        "pancode": ">=0.9.19"
+      },
+      "starters": [
+        "Start a grant proposal with me",
+        "Turn my notes into a pitch deck",
+        "Review my draft against the call"
+      ],
+      "resources": {
+        "skills": "skills",
+        "prompts": "dev.pancode/prompts",
+        "agents": "dev.pancode/agents",
+        "playbooks": "dev.pancode/playbooks"
+      }
+    }
+  }
+}

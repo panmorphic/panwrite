@@ -14,13 +14,16 @@ pancite-panwrite --check         # starts it once and lists the indexes; asks no
 PanWrite runs `pancite-panwrite` from `PATH`. For another place, set
 `PANWRITE_PANCITE_COMMAND` to its absolute path before you start the agent.
 
-**In PanCode** the plugin also declares PanCite as an MCP server, started with `uvx`. PanCode starts
-it only after your trust: `/mcp trust pancite` in the session, or `pancode mcp trust pancite` in the
-project's folder. An update of the plugin needs the trust again. This is the way to check references
-in PanCode, which asks you before it hands over the `.bib` file. With PanCite 0.6.0 a command in
-PanCode's shell sandbox cannot reach the indexes. If you have `plugin:pancite` as well, PanCode keeps
-one of the two declarations, and PanWrite works with either. Your own entry `pancite` in PanCode's
-user `mcp.yaml` wins over both.
+The plugin also declares PanCite as an MCP server, started with `uvx`, so the agent can search directly:
+
+| Agent | What you do |
+| --- | --- |
+| Claude Code, Codex, Copilot CLI | Nothing beyond the agent's own questions about tools |
+| PanCode | Approve it once in the project's folder: `pancode mcp trust pancite --action-class read`. Every tool of PanCite only reads. An update of the plugin needs the approval again |
+
+In a shell sandbox without network, such as PanCode's or Codex's, `panwrite-tool` cannot reach the
+indexes. The MCP server can. If `plugin:pancite` is installed in PanCode as well, one of the two
+declarations is used, and PanWrite works with either.
 
 ## What asks the indexes
 
